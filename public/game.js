@@ -789,8 +789,15 @@ function rivalClubPanel(op,roster=[]){
 }
 let rivalClubExpanded=false;
 document.addEventListener('toggle',e=>{if(e.target.id==='rival-club-detail')rivalClubExpanded=e.target.open},true);
+// Carpetas de trabajo compartidas por rival; Google Drive conserva sus propios permisos.
+const rivalVideoFolders={KOR:'https://drive.google.com/drive/folders/1PUuhR6-xeeCMiakW9TyjlmLoNOaRhzMv'};
+function rivalVideoLink(op){
+ const url=rivalVideoFolders[op];
+ if(!url)return '';
+ return '<a class="btn secondary rival-video-link" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Informe y videos ↗</a>';
+}
 function rivalView(){
- let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+btn('Plan de partido','nav:tactics','primary')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
+ let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+rivalVideoLink(f.op)+btn('Plan de partido','nav:tactics','primary')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
  if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>')+rivalClubPanel(f.op);
  if(rivalObservedOp!==f.op){rivalMatch=0;rivalObservedOp=f.op;rivalMapMode='auto'}
  let m=r.matches[Math.min(rivalMatch,r.matches.length-1)],ref=positionRef(f.op,m),updates=[...(r.news||[]),...(reality.opponentUpdates||[]).filter(x=>x.op===f.op)].sort((a,b)=>b.date.localeCompare(a.date)),fed=r.federation||'JFA',hasNumbers=r.roster.some(p=>p.number!=null);

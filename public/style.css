@@ -437,3 +437,6 @@
 .squad-page .candidate-position-group+.candidate-position-group{border-top:4px solid #fff}
 .squad-page .candidate-position-group .candidate-section{padding-left:12px;background:#f3f7f8;font-weight:650}
 @media(max-width:900px){.squad-page .candidate-position-control{font-size:13px}.squad-page .candidate-position-control select{min-height:42px;font-size:16px}.squad-page .candidate-position-heading{font-size:15px;padding:10px 12px}}
+
+.rival-actions .rival-video-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:38px;white-space:nowrap}
+@media(max-width:650px){.rival-actions .rival-video-link{min-height:44px}}
