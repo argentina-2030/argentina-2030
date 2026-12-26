@@ -1145,18 +1145,40 @@ function drillFit(p,role){
  const fit=roleScore(p,role);
  return fit>=.8?Math.round(fit*100):0;
 }
-function drillPresetSlots(type){
+// El plan de ataque usa una cancha vertical: girarla 90º para atacar a la derecha.
+function drillPlanSnapshot(){
+ const board=boardsFor(),form=formations[state.formation]||formations['4-3-3'];
+ return form.map(([role],i)=>{
+  const id=state.lineup[i]||'',p=id?player(id):null,point=boardPoint('attack',i,id,board,state.formation);
+  const natural=p?.roles?.[0];
+  // Un jugador elegido libremente conserva exactamente su ubicación, aunque no coincida con el esquema.
+  const matchRole=natural&&drillPresetRoles.includes(natural)&&!p.roles.includes(role)?natural:role;
+  return {role:matchRole,id,x:Math.round(clamp(100-point.y,4,96)*10)/10,y:Math.round(clamp(point.x,5,94)*10)/10};
+ });
+}
+function drillPresetSlots(type,plan=[]){
  const shape=type==='nineplus4'?
   [['POR',7,50],['LE',17,17],['DFC',17,50],['LD',17,83],['MC',30,23],['MD',30,50],['MC',30,77],['EI',42,32],['DC',42,68]]:
   [['POR',7,50],['LE',18,14],['DFC',18,37],['DFC',18,63],['LD',18,86],['MD',29,35],['MD',29,65],['EI',39,14],['MP',39,50],['ED',39,86],['DC',46,50]];
  if(type==='doble'){
-  // En campo entero: mismo arco de ataque, dos jugadores por función.
-  const bases=shape.map(([role,x,y])=>({role,x:8+(x-7)*2.05,y}));
-  return bases.flatMap((q,i)=>[{...q,x:Math.max(4,q.x-3.2),y:Math.max(5,q.y-3.8),color:'celeste',starter:true,base:i},{...q,x:Math.min(96,q.x+3.2),y:Math.min(94,q.y+3.8),color:'blanco',starter:false,base:i}]);
+  const bases=plan.length===11?plan:shape.map(([role,x,y])=>({role,x:8+(x-7)*2.05,y}));
+  return bases.flatMap((q,i)=>[{...q,color:'celeste',starter:true,base:i},{...q,id:'',color:'blanco',starter:false,base:i}]);
  }
  const slots=shape.flatMap(([role,x,y])=>[{role,x,y,color:'celeste'},{role,x:100-x,y:100-y,color:'rojo'}]);
  if(type==='nineplus4')for(const y of [11,36,64,89])slots.push({role:'COM',x:50,y,color:'amarillo'});
  return slots;
+}
+// Sitúa cada reemplazo muy cerca de su titular, sin desplazar a este último.
+// El primer anillo es de ~5–6 m; amplía solo para convocados adicionales.
+function drillPairPoint(anchor,occupied,extra=false){
+ const close=[[4.3,3.8],[-4.3,3.8],[4.3,-3.8],[-4.3,-3.8],[0,6],[0,-6],[5.5,0],[-5.5,0]];
+ const outer=[[7,5],[-7,5],[7,-5],[-7,-5],[0,10],[0,-10],[9,0],[-9,0]];
+ const options=(extra?[...close,...outer]:close).map(([dx,dy],i)=>{
+  const x=Math.round(clamp(anchor.x+dx,4,96)*10)/10,y=Math.round(clamp(anchor.y+dy,5,94)*10)/10;
+  const clearance=Math.min(...occupied.map(t=>Math.hypot((t.x-x)*1.5,t.y-y)));
+  return {x,y,clearance,i};
+ });
+ return options.sort((a,b)=>Number(b.clearance>=6)-Number(a.clearance>=6)||(a.clearance>=6&&b.clearance>=6?a.i-b.i:b.clearance-a.clearance))[0];
 }
 // Asignación óptima de futbolistas a puestos (incluye vacantes), sin duplicar nombres.
 function drillSlotAssignment(slots,players,starters=[],type='presion'){
@@ -1185,33 +1207,42 @@ function drillSlotAssignment(slots,players,starters=[],type='presion'){
  for(let j=1;j<=m;j++)if(p[j]&&j<=players.length&&scores[p[j]-1][j-1]>0)result[p[j]-1]=players[j-1];
  return result;
 }
-function drillPresetTokens(type,available,starters=[]){
- const unique=[...new Map(available.filter(Boolean).map(p=>[p.id,p])).values()],slots=drillPresetSlots(type),assigned=drillSlotAssignment(slots,unique,starters,type);
+function drillPresetTokens(type,available,starters=[],plan=[]){
+ const unique=[...new Map(available.filter(Boolean).map(p=>[p.id,p])).values()],slots=drillPresetSlots(type,plan);
  const token=(slot,p)=>({id:drillId(),kind:p?'player':'vacant',player:p?.id||'',name:p?mapName(p):'',fullName:p?.name||'',x:slot.x,y:slot.y,color:slot.color,slotRole:slot.role});
- const tokens=slots.map((q,i)=>token(q,assigned[i]));
- if(type==='doble'){
-  const used=new Set(assigned.filter(Boolean).map(p=>p.id));
-  // Los 23.º–30.º convocados también entran, cerca de la pareja de su rol.
-  for(const p of unique.filter(p=>!used.has(p.id))){
-   const candidates=slots.filter(q=>q.starter).map(q=>({q,fit:drillFit(p,q.role)})).sort((a,b)=>b.fit-a.fit);
-   const base=candidates[0]?.fit?candidates[0].q:slots.find(q=>q.role==='MD'&&q.starter);
-   const attempts=[[0,-12],[0,12],[8,0],[-8,0],[8,-10],[8,10],[-8,-10],[-8,10],[0,-22],[0,22],[15,0],[-15,0]];
-   const points=attempts.map(([dx,dy],i)=>({x:Math.round(clamp(base.x+dx,4,96)*10)/10,y:Math.round(clamp(base.y+dy,5,94)*10)/10,i}));
-   const free=points.map(q=>({...q,clearance:Math.min(...tokens.map(t=>Math.hypot((t.x-q.x)*1.5,t.y-q.y)))})).sort((a,b)=>Number(b.clearance>=7)-Number(a.clearance>=7)|| (a.clearance>=7?a.i-b.i:b.clearance-a.clearance))[0];
-   tokens.push(token({...free,role:base.role,color:'blanco'},p));
-  }
+ if(type!=='doble'){const assigned=drillSlotAssignment(slots,unique,starters,type);return slots.map((q,i)=>token(q,assigned[i]))}
+ // Las once fichas del plan son vinculantes, no se reclasifican ni se intercambian.
+ const selected=new Map(unique.map(p=>[p.id,p])),fixed=new Map(),locked=new Set();
+ for(const [i,q] of slots.entries())if(q.starter&&q.id&&selected.has(q.id)&&!locked.has(q.id)){fixed.set(i,selected.get(q.id));locked.add(q.id)}
+ const remaining=slots.map((q,i)=>({q,i})).filter(({i})=>!fixed.has(i)),
+       pool=unique.filter(p=>!locked.has(p.id)),
+       allocated=drillSlotAssignment(remaining.map(({q})=>q),pool,starters,type),
+       assigned=new Map([...fixed,...remaining.map(({i},j)=>[i,allocated[j]])]);
+ const tokens=slots.filter(q=>q.starter).map((q,i)=>token(q,assigned.get(i*2)));
+ const anchors=tokens.slice();
+ for(let i=0;i<anchors.length;i++){
+  const q=slots[i*2+1],point=drillPairPoint(anchors[i],tokens);
+  tokens.push(token({...q,x:point.x,y:point.y},assigned.get(i*2+1)));
+ }
+ const used=new Set(tokens.filter(t=>t.kind==='player').map(t=>t.player));
+ for(const p of unique.filter(p=>!used.has(p.id))){
+  const candidates=anchors.map(q=>({q,fit:drillFit(p,q.slotRole)})).sort((a,b)=>b.fit-a.fit);
+  const best=candidates[0]?.fit||0;
+  const matching=best?candidates.filter(q=>q.fit===best).map(q=>q.q):[anchors.find(q=>q.slotRole==='MD')||anchors[5]];
+  const points=matching.map(q=>({q,...drillPairPoint(q,tokens,true)})).sort((a,b)=>b.clearance-a.clearance);
+  const point=points[0];tokens.push(token({role:point.q.slotRole,x:point.x,y:point.y,color:'blanco'},p));
  }
  return tokens;
 }
-function drillPresetRosterKey(available,starters=[]){
- const value=available.map(p=>p.id).join('|')+';'+starters.join('|');let h=2166136261;
+function drillPresetRosterKey(available,starters=[],plan=[]){
+ const value=available.map(p=>p.id).join('|')+';'+starters.join('|')+(plan.length?'|doble-v2|'+JSON.stringify(plan):'');let h=2166136261;
  for(let i=0;i<value.length;i++)h=Math.imul(h^value.charCodeAt(i),16777619);
  return 'v1-'+(h>>>0).toString(16);
 }
 function drillMakeRecord(type,u,f){
  const t=drillTypes[type],unavailable=state.squad.filter(id=>player(id)&&reportedOut(player(id))),available=state.squad.filter(id=>!unavailable.includes(id)).map(player).filter(Boolean),starters=type==='doble'?state.lineup.filter(Boolean):[];
- const preset=drillPresetTypes.includes(type);
- return {id:drillId(),fixture:f.key,rival:f.rival,day:u.day,date:'',title:type==='libre'?'Entrenamiento':t.label,type,shape:t.shape,length:t.length,width:t.width,minutes:12,series:3,rest:60,objective:'',rules:'',notes:'',tokens:preset?drillPresetTokens(type,available,starters):[],marks:[],unavailable,presetKey:preset?drillPresetRosterKey(available,starters):''};
+ const preset=drillPresetTypes.includes(type),plan=type==='doble'?drillPlanSnapshot():[];
+ return {id:drillId(),fixture:f.key,rival:f.rival,day:u.day,date:'',title:type==='libre'?'Entrenamiento':t.label,type,shape:t.shape,length:t.length,width:t.width,minutes:12,series:3,rest:60,objective:'',rules:'',notes:'',tokens:preset?drillPresetTokens(type,available,starters,plan):[],marks:[],unavailable,presetKey:preset?drillPresetRosterKey(available,starters,plan):''};
 }
 function drillActivateRecord(d,u){
  u.fixture=d.fixture;u.active=d.id;drillSelection='';drillSearch='';drillColor='celeste';drillMarkSelection='';drillDrawTool='select';drillDrawPending=null;save();
@@ -1263,14 +1294,15 @@ function drillAvailability(id){const d=activeDrill();if(!d||!state.squad.include
 function drillSetColor(color){if(!Object.hasOwn(drillColors,color))return;drillColor=color;const d=activeDrill(),t=d?.tokens.find(x=>x.id===drillSelection);if(t)t.color=color;save();drillRefresh()}
 function drillMove(id,x,y){const d=activeDrill(),t=d?.tokens.find(q=>q.id===id);if(!t||!Number.isFinite(x)||!Number.isFinite(y))return false;t.x=Math.round(clamp(x,3,97)*10)/10;t.y=Math.round(clamp(y,5,94)*10)/10;save();return true}
 function drillLines(shape){return '<div class="drill-lines" aria-hidden="true">'+(shape==='full'?'<i class="rp-mid"></i><i class="rp-circle"></i><i class="rp-pen left"></i><i class="rp-pen right"></i><i class="rp-six left"></i><i class="rp-six right"></i><i class="drill-goal left"></i><i class="drill-goal right"></i><i class="drill-spot left"></i><i class="drill-spot right"></i>':shape==='half'?'<i class="drill-half-line"></i><i class="rp-pen right"></i><i class="rp-six right"></i><i class="drill-half-circle"></i>':shape==='zones'?'<i class="drill-third first"></i><i class="drill-third second"></i>':shape==='grid'?'<i class="drill-third first"></i><i class="drill-third second"></i><i class="drill-grid-horizontal"></i>':'')+'</div>'}
-function drillTokenHTML(t,readonly=false){
+function drillTokenHTML(t,readonly=false,double=false){
  const colors=drillColors[t.color]||drillColors.celeste,kind=t.kind,name=kind==='player'?t.name||t.fullName:'',full=kind==='player'?t.fullName||t.name:kind==='vacant'?'Vacante '+(t.slotRole||''):({rival:'Ficha rival',neutral:'Comodín',ball:'Pelota',cone:'Cono'})[kind],selected=!readonly&&t.id===drillSelection;
+ const labelAbove=double&&(kind==='player'||kind==='vacant')&&(t.y>88||(t.color==='celeste'&&t.y>8)),labelClass=labelAbove?' label-above':'';
  const content='<i class="drill-dot '+kind+'" style="--token-color:'+colors.hex+'"></i>'+(kind==='player'?'<b>'+escape(name)+'</b>':'')+(kind==='neutral'?'<small>+</small>':'')+(kind==='vacant'?'<b>'+escape(t.slotRole||'+')+'</b>':'');
- return readonly?'<div class="drill-token '+kind+'" style="left:'+t.x+'%;top:'+t.y+'%">'+content+'</div>':'<button type="button" class="drill-token '+kind+(selected?' selected':'')+'" data-drill-token="'+escape(t.id)+'" aria-label="'+escape(full+' · '+colors.label+' · mover con flechas')+'" title="'+escape(full+' · '+colors.label)+'" style="left:'+t.x+'%;top:'+t.y+'%">'+content+'</button>';
+ return readonly?'<div class="drill-token '+kind+labelClass+'" style="left:'+t.x+'%;top:'+t.y+'%">'+content+'</div>':'<button type="button" class="drill-token '+kind+labelClass+(selected?' selected':'')+'" data-drill-token="'+escape(t.id)+'" aria-label="'+escape(full+' · '+colors.label+' · mover con flechas')+'" title="'+escape(full+' · '+colors.label)+'" style="left:'+t.x+'%;top:'+t.y+'%">'+content+'</button>';
 }
 function drillBoard(d,readonly=false){
  const ratio=clamp(d.length/d.width,.65,2.8),max=Math.round(490*ratio);
- return '<div class="drill-canvas-wrap"><div class="drill-board'+(!readonly&&drillDrawTool!=='select'?' draw-mode':'')+'" style="aspect-ratio:'+ratio+';max-width:'+max+'px" aria-label="Pizarra del ejercicio · '+d.length+' × '+d.width+' metros">'+drillLines(d.shape)+(d.type==='doble'?'<span class="drill-attack-direction">Ataque →</span>':'')+drillDrawingSVG(d,readonly)+d.tokens.map(t=>drillTokenHTML(t,readonly)).join('')+'</div></div>';
+ return '<div class="drill-canvas-wrap"><div class="drill-board'+(d.type==='doble'?' double-board':'')+(!readonly&&drillDrawTool!=='select'?' draw-mode':'')+'" style="aspect-ratio:'+ratio+';max-width:'+max+'px" aria-label="Pizarra del ejercicio · '+d.length+' × '+d.width+' metros">'+drillLines(d.shape)+(d.type==='doble'?'<span class="drill-attack-direction">Ataque →</span>':'')+drillDrawingSVG(d,readonly)+d.tokens.map(t=>drillTokenHTML(t,readonly,d.type==='doble')).join('')+'</div></div>';
 }
 function drillPalette(d){
  const inspector=markInspector(d);if(inspector)return inspector;
@@ -1379,7 +1411,7 @@ function drillPNG(mode='png'){const d=activeDrill();if(!d)return;try{
  if(d.shape==='half'){g.strokeRect(ox+pw*.83-8,oy+ph*.23,pw*.17,ph*.54);g.beginPath();g.arc(ox+pw*.01,oy+ph*.5,Math.min(pw,ph)*.14,-Math.PI/2,Math.PI/2);g.stroke()}
  if(['zones','grid'].includes(d.shape)){line(1/3,.01,1/3,.99);line(2/3,.01,2/3,.99);if(d.shape==='grid')line(.01,.5,.99,.5)}
  drawDrillMarksPNG(g,d,ox,oy,pw,ph);
- for(let t of d.tokens){let x=ox+t.x/100*pw,y=oy+t.y/100*ph;g.fillStyle=(drillColors[t.color]||drillColors.celeste).hex;g.beginPath();g.arc(x,y,t.kind==='ball'?7:t.kind==='cone'?8:12,0,Math.PI*2);if(t.kind!=='vacant')g.fill();g.strokeStyle=t.kind==='vacant'?g.fillStyle:'#fff9';g.lineWidth=t.kind==='vacant'?2:1.2;if(t.kind==='vacant')g.setLineDash([4,3]);g.stroke();g.setLineDash([]);if(t.kind==='player'||t.kind==='vacant'){g.font='bold 15px Arial';g.textAlign='center';g.fillStyle='#ffffff';g.strokeStyle='#1b3227';g.lineWidth=3;g.strokeText(t.kind==='vacant'?t.slotRole||'+':t.name,x,y+27);g.fillText(t.kind==='vacant'?t.slotRole||'+':t.name,x,y+27);g.textAlign='left'}}g.fillStyle='#eaf2f6';g.font='16px Arial';const legend=drillPresetColorNames[d.type];g.fillText(legend?Object.entries(legend).map(([color,label])=>label+' ('+drillColors[color].label+') '+d.tokens.filter(t=>['player','vacant','neutral','rival'].includes(t.kind)&&t.color===color).length).join(' · ')+(d.type==='doble'?' · Ataque →':''):d.series+' × '+d.minutes+' min · pausa '+d.rest+' s · '+d.tokens.filter(t=>t.kind==='player').length+' jugadores · '+d.tokens.filter(t=>t.kind==='rival').length+' rivales',25,c.height-31,pw);if(mode==='share'||mode==='jpg'){window.ARG_IMAGE_EXPORT.deliver(c,'entrenamiento-'+slugify(d.title||'ejercicio')+'.jpg',mode==='share',notify).catch(()=>notify('No se pudo crear la imagen.'));return}c.toBlob(blob=>{if(!blob)return notify('No se pudo crear la imagen.');saveFile('entrenamiento-'+slugify(d.title||'ejercicio')+'.png',blob,'image/png')},'image/png')
+ for(let t of d.tokens){let x=ox+t.x/100*pw,y=oy+t.y/100*ph;g.fillStyle=(drillColors[t.color]||drillColors.celeste).hex;g.beginPath();g.arc(x,y,t.kind==='ball'?7:t.kind==='cone'?8:d.type==='doble'?10:12,0,Math.PI*2);if(t.kind!=='vacant')g.fill();g.strokeStyle=t.kind==='vacant'?g.fillStyle:'#fff9';g.lineWidth=t.kind==='vacant'?2:1.2;if(t.kind==='vacant')g.setLineDash([4,3]);g.stroke();g.setLineDash([]);if(t.kind==='player'||t.kind==='vacant'){const yy=d.type==='doble'?(t.y>88||(t.color==='celeste'&&t.y>8)?y-16:y+25):y+27;g.font=d.type==='doble'?'bold 14px Arial':'bold 15px Arial';g.textAlign='center';g.fillStyle='#ffffff';g.strokeStyle='#1b3227';g.lineWidth=3;g.strokeText(t.kind==='vacant'?t.slotRole||'+':t.name,x,yy);g.fillText(t.kind==='vacant'?t.slotRole||'+':t.name,x,yy);g.textAlign='left'}}g.fillStyle='#eaf2f6';g.font='16px Arial';const legend=drillPresetColorNames[d.type];g.fillText(legend?Object.entries(legend).map(([color,label])=>label+' ('+drillColors[color].label+') '+d.tokens.filter(t=>['player','vacant','neutral','rival'].includes(t.kind)&&t.color===color).length).join(' · ')+(d.type==='doble'?' · Ataque →':''):d.series+' × '+d.minutes+' min · pausa '+d.rest+' s · '+d.tokens.filter(t=>t.kind==='player').length+' jugadores · '+d.tokens.filter(t=>t.kind==='rival').length+' rivales',25,c.height-31,pw);if(mode==='share'||mode==='jpg'){window.ARG_IMAGE_EXPORT.deliver(c,'entrenamiento-'+slugify(d.title||'ejercicio')+'.jpg',mode==='share',notify).catch(()=>notify('No se pudo crear la imagen.'));return}c.toBlob(blob=>{if(!blob)return notify('No se pudo crear la imagen.');saveFile('entrenamiento-'+slugify(d.title||'ejercicio')+'.png',blob,'image/png')},'image/png')
  }catch{notify('No se pudo exportar la imagen.')}}
 // Selección, arrastre y teclado. No se usan los slots de las pizarras de partido.
 document.addEventListener('pointerdown',e=>{if(page!=='training'||(e.pointerType==='mouse'&&e.button!==0))return;const board=e.target.closest?.('#drill-board-host .drill-board');if(board&&startDrillDrawing(e,board))return;let el=e.target.closest?.('[data-drill-token]');if(!el)return;let t=activeDrill()?.tokens.find(q=>q.id===el.dataset.drillToken);if(!t)return;let rect=el.closest('.drill-board').getBoundingClientRect();drillSelection=t.id;drillMarkSelection='';drillDrawTool='select';drillDrag={el,id:t.id,pointer:e.pointerId,rect,x:e.clientX,y:e.clientY,start:{x:t.x,y:t.y},moved:false};el.setPointerCapture?.(e.pointerId)});

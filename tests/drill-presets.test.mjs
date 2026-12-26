@@ -6,7 +6,7 @@ const source=readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
 let serial=0;
 const context=vm.createContext({clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),mapName:p=>p.name,drillId:()=>`t${++serial}`});
 vm.runInContext(source.match(/^function roleScore\(.*$/m)[0]+'\n'+source.slice(source.indexOf('const drillPresetTypes='),source.indexOf('function drillMakeRecord(')),context);
-const preset=(type,players,starters=[])=>JSON.parse(JSON.stringify(vm.runInContext('drillPresetTokens',context)(type,players,starters)));
+const preset=(type,players,starters=[],plan=[])=>JSON.parse(JSON.stringify(vm.runInContext('drillPresetTokens',context)(type,players,starters,plan)));
 const roles=['POR','LE','DFC','DFC','LD','MD','MD','EI','MP','ED','DC'];
 const group=r=>r==='POR'?'GK':['LE','LD','DFC'].includes(r)?'DEF':['MD','MC','MP'].includes(r)?'MID':'ATT';
 const roster=Array.from({length:2},(_,i)=>roles.map((r,j)=>({id:'p'+i+'_'+j,name:r+' '+i+' '+j,roles:[r],group:group(r)}))).flat();
@@ -34,4 +34,37 @@ test('incomplete selections keep vacant roles instead of inventing players',()=>
 });
 test('empty selection provides 22 editable vacancies',()=>{
  for(const type of ['nineplus4','presion','doble']){const t=preset(type,[]);assert.equal(t.length,22);assert.ok(t.every(t=>t.kind==='vacant'));}
+});
+
+test('11v0 copies every chosen starter to the exact custom plan position, even in unconventional roles',()=>{
+ const lineup=roster.slice(0,11);
+ const rotated=lineup.map((p,i)=>({role:roles[i],id:lineup[(i+3)%11].id,x:[11,25,30,28,30,50,54,74,77,79,91][i],y:[50,14,37,63,86,35,65,14,50,86,50][i]}));
+ const t=preset('doble',roster,lineup.map(p=>p.id),rotated);
+ for(const anchor of rotated){
+  const starter=t.find(p=>p.player===anchor.id);
+  assert.equal(starter.color,'celeste');assert.equal(starter.x,anchor.x);assert.equal(starter.y,anchor.y);
+ }
+ assert.equal(unique(t),22);
+ // One placeholder or real reserve is paired with each anchor, and it stays visibly nearby.
+ const backups=t.filter(p=>p.color==='blanco');
+ for(const [i,p] of backups.entries()){
+  assert.ok(Math.hypot(p.x-rotated[i].x,p.y-rotated[i].y)<=6.01);
+  assert.ok(Math.hypot(p.x-rotated[i].x,p.y-rotated[i].y)>=3.5);
+ }
+});
+test('plan snapshot rotates the actual with-ball board, preserves IDs and recognizes natural role',()=>{
+ context.state={formation:'custom',lineup:roster.slice(0,11).map(p=>p.id)};
+ context.formations={custom:roles.map((r,i)=>[r,15+i*6,72-i*4])};
+ context.player=id=>roster.find(p=>p.id===id);
+ context.boardsFor=()=>({attack:{}});
+ context.boardPoint=(phase,i,id,board,formation)=>{
+  assert.equal(phase,'attack');assert.equal(id,context.state.lineup[i]);assert.equal(formation,'custom');
+  return {x:i===0?50:15+i*6,y:i===0?89:72-i*4};
+ };
+ const snapshot=JSON.parse(JSON.stringify(vm.runInContext('drillPlanSnapshot()',context)));
+ assert.equal(snapshot[0].x,11);assert.equal(snapshot[0].y,50);assert.equal(snapshot[0].id,roster[0].id);
+ assert.equal(snapshot[1].x,32);assert.equal(snapshot[1].y,21);
+ const key=vm.runInContext('drillPresetRosterKey',context);
+ const original=key(roster,context.state.lineup,snapshot);
+ snapshot[1].x+=1;assert.notEqual(key(roster,context.state.lineup,snapshot),original);
 });
