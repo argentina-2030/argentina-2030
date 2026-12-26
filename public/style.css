@@ -429,3 +429,11 @@
 .weekly-matrix .absent-minute{color:#a1aab3}
 .weekly-window-label select{max-width:180px;font-size:13px}
 @media(max-width:600px){.weekly-matrix th:first-child,.weekly-matrix td:first-child{min-width:120px;max-width:145px;font-size:12px;white-space:normal}.weekly-matrix td,.weekly-matrix th{min-width:52px;padding:8px 9px}}
+
+/* Convocatoria: posición de referencia, sin restricciones en el mapa libre. */
+.squad-page .candidate-position-control{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:650;color:#496b7c}
+.squad-page .candidate-position-control select{flex:1;min-width:0;min-height:34px;font:inherit;font-weight:650;color:#214c64;background:#fff;border:1px solid #d2e0e5;border-radius:6px;padding:5px 8px;cursor:pointer}
+.squad-page .candidate-position-heading{margin:0;padding:10px 12px 8px;background:#dcecf3;color:#214c64;font-size:13px;font-weight:780;border-bottom:1px solid #c6dde7}
+.squad-page .candidate-position-group+.candidate-position-group{border-top:4px solid #fff}
+.squad-page .candidate-position-group .candidate-section{padding-left:12px;background:#f3f7f8;font-weight:650}
+@media(max-width:900px){.squad-page .candidate-position-control{font-size:13px}.squad-page .candidate-position-control select{min-height:42px;font-size:16px}.squad-page .candidate-position-heading{font-size:15px;padding:10px 12px}}

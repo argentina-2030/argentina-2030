@@ -100,3 +100,21 @@ test('editorial goal improves game form and the chance of being scorer without a
  // A great defensive display affects the level even without goals.
  ctx.acts=[{...match,goals:0,rating:8.8}];assert(ctx.clubFormSignal(p,now).bonus>0);
 });
+
+test('convocatoria groups by main position without losing priority or unassigned players',()=>{
+ const game=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
+ const code=game.slice(game.indexOf('const candidatePositionGroups='),game.indexOf('function playerTable()'));
+ const ctx=vm.createContext({candidatePosition:'all'});
+ vm.runInContext(code,ctx);
+ const list=[{id:'med1',group:'M'},{id:'def1',group:'D'},{id:'gk',group:'GK'},{id:'att',group:'F'},{id:'med2',group:'M'},{id:'new',group:'U'},{id:'unknown'}];
+ const inspect=value=>JSON.parse(JSON.stringify(value));
+ const groups=inspect(ctx.groupCandidatesByPosition(list));
+ assert.deepEqual(groups.map(g=>g.key),['GK','D','M','F','U']);
+ assert.deepEqual(groups[2].players.map(p=>p.id),['med1','med2']);
+ assert.deepEqual(groups[4].players.map(p=>p.id),['new','unknown']);
+ assert.equal(groups.flatMap(g=>g.players).length,list.length);
+ assert.deepEqual(inspect(ctx.groupCandidatesByPosition(list,'D')).map(g=>g.players.map(p=>p.id)),[['def1']]);
+ assert.equal(ctx.groupCandidatesByPosition([], 'GK').length,0);
+ ctx.candidatePosition='M';
+ assert.match(ctx.candidatePositionControl(),/value="M" selected>Mediocampistas/);
+});
