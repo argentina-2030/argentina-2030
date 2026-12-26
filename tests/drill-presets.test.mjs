@@ -16,10 +16,10 @@ test('9v9+4 creates 9 celeste, 9 red, 4 yellow, no repeat players',()=>{
  const t=preset('nineplus4',roster);
  assert.equal(t.length,22);assert.equal(counts(t,'celeste'),9);assert.equal(counts(t,'rojo'),9);assert.equal(counts(t,'amarillo'),4);assert.equal(unique(t),22);assert.equal(t.filter(p=>p.kind==='vacant').length,0);
 });
-test('Pressing against build-up uses two opposed, role-balanced 4-2-3-1 teams',()=>{
+test('Pressing against build-up uses two opposed role-balanced 4-2-3-1 teams within one half',()=>{
  const t=preset('presion',roster);
- assert.equal(unique(t),22);
- for(const color of ['celeste','rojo']) {const team=t.filter(t=>t.color===color);assert.equal(team.length,11);assert.deepEqual(team.map(t=>t.slotRole),roles);const keeper=team.find(t=>t.slotRole==='POR');assert.ok(color==='celeste'?keeper.x<15:keeper.x>85);assert.equal(roster.find(p=>p.id===keeper.player).group,'GK');}
+ assert.equal(unique(t),22);assert.ok(t.every(p=>p.x>=3&&p.x<50));assert.equal(new Set(t.map(p=>p.x+','+p.y)).size,22);
+ for(const color of ['celeste','rojo']) {const team=t.filter(t=>t.color===color);assert.equal(team.length,11);assert.deepEqual(team.map(t=>t.slotRole),roles);const keeper=team.find(t=>t.slotRole==='POR');assert.ok(color==='celeste'?keeper.x<10:keeper.x>40&&keeper.x<50);assert.equal(roster.find(p=>p.id===keeper.player).group,'GK');}
 });
 test('11v0 includes 28 players, prioritizes the actual XI and both pairs attack to the right',()=>{
  const extras=roles.slice(0,6).map((r,i)=>({id:'extra'+i,name:'Extra '+i,roles:[r],group:group(r)}));
@@ -67,4 +67,13 @@ test('plan snapshot rotates the actual with-ball board, preserves IDs and recogn
  const key=vm.runInContext('drillPresetRosterKey',context);
  const original=key(roster,context.state.lineup,snapshot);
  snapshot[1].x+=1;assert.notEqual(key(roster,context.state.lineup,snapshot),original);
+});
+
+test('pressing fills all 22 places even with a shortage of natural profiles, without putting outfield players in goal',()=>{
+ const uneven=roster.map(p=>p.group==='GK'?p:{...p,group:'F',roles:['DC']});
+ const t=preset('presion',uneven);
+ assert.equal(unique(t),22);assert.ok(t.every(p=>p.x<50));assert.equal(t.filter(p=>p.kind==='vacant').length,0);
+ for(const k of t.filter(p=>p.slotRole==='POR'))assert.equal(uneven.find(p=>p.id===k.player).group,'GK');
+ const key=vm.runInContext('drillPresetRosterKey',context);
+ assert.notEqual(key(roster,[],[],'presion'),key(roster,[],[]));
 });
