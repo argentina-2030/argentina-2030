@@ -472,3 +472,5 @@
 .double-board .drill-token.player b,.double-board .drill-token.vacant b{font-size:10px;top:21px;line-height:1.1;padding:1px 2px}
 .double-board .drill-token.label-above b{top:auto;bottom:21px}
 @media(max-width:720px){.double-board .drill-token.player,.double-board .drill-token.vacant{width:20px;height:20px}.double-board .drill-token.player .drill-dot,.double-board .drill-token.vacant .drill-dot{width:13px;height:13px}.double-board .drill-token.player b,.double-board .drill-token.vacant b{font-size:9px;top:17px}.double-board .drill-token.label-above b{top:auto;bottom:17px}}
+
+.board-preset-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 12px 6px}.board-preset-toolbar .preset-selected{border-color:#2f92c4;color:#175b86;background:#e7f4fb}

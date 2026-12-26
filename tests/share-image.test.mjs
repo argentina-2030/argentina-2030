@@ -40,6 +40,7 @@ test('export layout distinguishes entire squad and one or two vertical tactical 
  assert.equal(api.layout({kind:'squad',boards:[{}]}).boards.length,1);
  assert.equal(api.layout({kind:'attack',boards:[{}]}).boards.length,1);
  assert.equal(api.layout({kind:'plan',boards:[{},{}]}).boards.length,2);
+ const quad=api.layout({kind:'plan',boards:[{},{},{},{}]});assert.equal(quad.boards.length,4);assert.ok(quad.boards.every(b=>b.x+b.w<=quad.width&&b.y+b.h<=quad.height));assert.ok(quad.boards[2].y>quad.boards[0].y+quad.boards[0].h);
 });
 test('export snapshot keeps exact player coordinates, rival markers, ball, arrows and numbers without internal notes',()=>{
  const game=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
@@ -48,14 +49,14 @@ test('export snapshot keeps exact player coordinates, rival markers, ball, arrow
  const points={p:{x:31,y:42},q:{x:8,y:48}};
  const attack={p:{x:70,y:20},q:{x:50,y:90}},defense={p:{x:35,y:60},q:{x:50,y:90}};
  const marks={attack:{arrows:[{from:{x:30,y:20},to:{x:65,y:32}}],ball:{x:68,y:28}},defense:{arrows:[],ball:null}};
- const rivals={attack:[{x:50,y:10,keeper:true}],defense:[]};
- const ctx=vm.createContext({state:{manager:'Seleccionador',squad:['p','q'],squadLinks:[['p','q']],lineup:['p','q',null],notes:['no exportar']},player:id=>people[id],squadPositions:()=>points,mapName:p=>p.name,displayShort:p=>p.name,cleanLinks:x=>x,planContext:()=>({op:'KOR'}),teams:{KOR:{name:'Corea del Sur'}},loc:x=>x,boardsFor:()=>({attack,defense,annotations:marks,rivals}),cleanBoardAnnotations:x=>x,cleanRivals:x=>x,phases:['attack','defense'],phaseName:{attack:'Con balón',defense:'Sin balón'},boardPoint:(phase,i,id,board)=>board[phase][id],shirtNumber:id=>id==='p'?8:23,nextLabel:()=> '25/03/2027'});
+ const press={p:{x:50,y:41},q:{x:50,y:90}},build={p:{x:25,y:64},q:{x:50,y:90}};marks.press={arrows:[],ball:{x:50,y:12}};marks.build={arrows:[],ball:{x:50,y:86}};const rivals={attack:[{x:50,y:10,keeper:true}],defense:[],press:[{x:50,y:8,keeper:true}],build:[{x:49,y:76}]};
+ const ctx=vm.createContext({state:{manager:'Seleccionador',squad:['p','q'],squadLinks:[['p','q']],lineup:['p','q',null],notes:['no exportar']},player:id=>people[id],squadPositions:()=>points,mapName:p=>p.name,displayShort:p=>p.name,cleanLinks:x=>x,planContext:()=>({op:'KOR'}),teams:{KOR:{name:'Corea del Sur'}},loc:x=>x,boardsFor:()=>({attack,defense,press,build,annotations:marks,rivals}),cleanBoardAnnotations:x=>x,cleanRivals:x=>x,phases:['attack','defense','press','build'],phaseName:{attack:'Con balón',defense:'Sin balón',press:'Presión vs Salida rival',build:'Salida nuestra vs Presión'},boardPoint:(phase,i,id,board)=>board[phase][id],shirtNumber:id=>id==='p'?8:23,nextLabel:()=> '25/03/2027'});
  vm.runInContext(code,ctx);
  const roster=ctx.imageSnapshot('squad');assert.equal(roster.boards[0].players[0].x,31);
  assert.equal(roster.boards[0].players[1].keeper,true);assert(!JSON.stringify(roster).includes('no exportar'));
  const plan=ctx.imageSnapshot('plan');
- assert.equal(plan.boards.length,2);assert.equal(plan.boards[0].players[0].x,70);assert.equal(plan.boards[1].players[0].x,35);
+ assert.equal(plan.boards.length,4);assert.equal(plan.boards[0].players[0].x,70);assert.equal(plan.boards[1].players[0].x,35);
  assert.equal(plan.boards[0].players[0].number,8);assert.equal(plan.boards[0].rivals[0].keeper,true);
  assert.equal(plan.boards[0].ball.x,68);assert.equal(plan.boards[0].arrows[0].to.y,32);
- assert.equal(ctx.imageSnapshot('defense').boards.length,1);assert(!JSON.stringify(plan).includes('no exportar'));
+ assert.equal(ctx.imageSnapshot('defense').boards.length,1);assert.equal(ctx.imageSnapshot('press').boards[0].ball.y,12);assert.equal(ctx.imageSnapshot('build').boards[0].players[0].x,25);assert(!JSON.stringify(plan).includes('no exportar'));
 });

@@ -75,6 +75,7 @@ window.ARG_IMAGE_EXPORT=(()=>{
  }
  function layout(spec){
   if(spec.kind==='squad')return {width:1280,height:860,boards:[{x:24,y:108,w:1232,h:728}]};
+  if(spec.boards.length===4)return {width:1280,height:1950,boards:[{x:24,y:145,w:604,h:860},{x:652,y:145,w:604,h:860},{x:24,y:1066,w:604,h:860},{x:652,y:1066,w:604,h:860}]};
   if(spec.boards.length===2)return {width:1280,height:1050,boards:[{x:24,y:160,w:604,h:866},{x:652,y:160,w:604,h:866}]};
   return {width:820,height:1190,boards:[{x:24,y:108,w:772,h:1058}]};
  }
@@ -84,7 +85,7 @@ window.ARG_IMAGE_EXPORT=(()=>{
   g.fillStyle='#69c4f1';g.fillRect(24,19,9,62);
   g.font='bold 35px Arial,sans-serif';g.fillStyle='#fff';g.fillText(spec.title,48,48,c.width-80);
   g.font='20px Arial,sans-serif';g.fillStyle='#dcecf5';g.fillText(spec.subtitle||'',48,77,c.width-80);
-  spec.boards.forEach((b,i)=>{const rect=l.boards[i];if(spec.boards.length===2){g.font='bold 24px Arial,sans-serif';g.fillStyle='#fff';g.fillText(b.label,rect.x,rect.y-19,rect.w)}drawBoard(g,b,rect,spec.boards.length===2)});
+  spec.boards.forEach((b,i)=>{const rect=l.boards[i];if(spec.boards.length>1){g.font='bold 24px Arial,sans-serif';g.fillStyle='#fff';g.fillText(b.label,rect.x,rect.y-19,rect.w)}drawBoard(g,b,rect,spec.boards.length>1)});
   return c;
  }
  // Codificación sin esperar: conserva el gesto del usuario para compartir archivos en iOS y Android.
