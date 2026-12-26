@@ -1,0 +1,19 @@
+{
+  "name": "argentina-2030-cloudflare",
+  "version": "19.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "publicar": "node scripts/publicar.mjs",
+    "build": "node scripts/build.mjs && npm test",
+    "deploy": "node scripts/deploy-ci.mjs",
+    "db:migrations:apply": "wrangler d1 migrations apply DB --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.45.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

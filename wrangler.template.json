@@ -1,0 +1,23 @@
+{
+  "name": "argentina-2030",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/.netlify/functions/*"
+    ]
+  },
+  "triggers": {
+    "crons": [
+      "*/2 0,1 * * *",
+      "* 9 * * 1,2",
+      "0,3,6,9,12,15,18,21 10 * * 1,2",
+      "0 11 * * 1,2",
+      "0,5,10,15,20,25,30,35 2 * * *"
+    ]
+  }
+}

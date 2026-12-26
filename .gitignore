@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+.argentina-editorial-token
+*.db
+backups/
+.cloudflare-first-login
+.editorial-secret-configured
+public/Argentina-2030.html
