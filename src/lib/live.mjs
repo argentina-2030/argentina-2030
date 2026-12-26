@@ -29,7 +29,7 @@ export function parseProfile(d,slug,now=Date.now()){
  const rated=season.filter(r=>num(r.rating)>0&&num(r.appearances)>0),den=rated.reduce((n,r)=>n+num(r.appearances),0);
  return {status:'ok',availability:injuryEvidence(d,slug,now),slug,updated:now,name:str(d.name),club:str(d.club?.name),clubSlug:str(d.club?.slug),dob:str(d.dob),nationality:str(d.nationality?.name),height:num(d.height_cm),foot:str(d.foot),latest:matches[0]?.date||null,recentCount:matches.length,recentAvg:avg(matches.map(m=>m.rating).filter(Number.isFinite)),recentMinutes:sum(matches,'min'),recentGoals:sum(matches,'goals'),recentAssists:sum(matches,'assists'),matches,season:{apps:sum(season,'appearances'),minutes:sum(season,'minutes'),goals:sum(season,'goals'),assists:sum(season,'assists'),rating:den?rated.reduce((n,r)=>n+num(r.rating)*num(r.appearances),0)/den:null},stats:{duels:num(d.stats?.duel_won),duels90:num(d.stats?.duels_p90),tackles90:num(d.stats?.tackles_p90),interceptions90:num(d.stats?.interceptions_p90),passes90:num(d.stats?.passes_p90),key90:num(d.stats?.key_passes_p90),goals90:num(d.stats?.goals_p90),sample:num(d.stats?.matches)}};
 }
-export async function refreshPart(part,store,{fetcher=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms)),clock=()=>Date.now(),playerSlot=null,tracked=roster}={}){
+export async function refreshPart(part,store,{fetcher=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms)),clock=()=>Date.now(),playerSlot=null,tracked=roster,onProfile=null}={}){
  const group=groupsFor(tracked)[PARTS.indexOf(part)];if(!group)throw new Error('unknown segment');
  const wanted=playerSlot===null?group:group.slice(playerSlot,playerSlot+1);
  const old=await store.get(part,{type:'json'})||{},profiles={...(old.profiles||{})},checks=playerSlot===null?{}:{...(old.checks||{})};let ok=0,missing=0,errors=0,rateLimited=false;
@@ -47,6 +47,7 @@ export async function refreshPart(part,store,{fetcher=fetch,pause=ms=>new Promis
     const d=(await res.json()).data;
     if(!identityMatches(p,d)){missing++;checks[p.id]={status:'identity',at:clock()};return}
     const profile=parseProfile(d,p.slug,clock());profiles[p.id]=profile;checks[p.id]={status:'ok',at:clock()};ok++;
+    if(onProfile)await onProfile(p,d,p.slug,clock());
    }catch(e){errors++;checks[p.id]={status:'error',at:clock()};console.warn('football data',p.id,e?.message);}
   })();pending.push(job);
  }

@@ -28,14 +28,14 @@ export function rivalIdentity(p,d){
  if(p.nationality)return n===norm(p.nationality);
  return p.op==='KOR'?['south korea','korea republic','korea republic of','republic of korea','korea south'].includes(n):p.op==='JPN'?n==='japan':false;
 }
-export async function refreshRivalProfile(store,editorial,{now=Date.now(),fetcher=fetch}={}){
+export async function refreshRivalProfile(store,editorial,{now=Date.now(),fetcher=fetch,onProfile=null}={}){
  const items=rivalRoster(editorial,now),state=await store.get('profiles')||{cursor:0,players:{},checks:{}};
  if(!items.length)return state;
  const cursor=state.cursor||0,p=items[cursor%items.length],attempt=Math.floor(cursor/items.length),tries=[p.slug,p.name.split(/\s+/).slice(1).concat(p.name.split(/\s+/)[0]).join('-').toLowerCase()].filter(Boolean);
  const slug=state.players[p.key]?.slug||tries[attempt%tries.length];let status='missing';
  try{
   const r=await fetcher(PROVIDER+encodeURIComponent(slug)+'/profile',{headers:{accept:'application/json'},signal:AbortSignal.timeout(7000)});
-  if(r.ok){const d=(await r.json()).data;if(rivalIdentity(p,d)){state.players[p.key]=parseProfile(d,slug,now);status='ok'}else status='identity'}
+  if(r.ok){const d=(await r.json()).data;if(rivalIdentity(p,d)){state.players[p.key]=parseProfile(d,slug,now);status='ok';if(onProfile)await onProfile(p,d,slug,now)}else status='identity'}
   else if(r.status!==404)status='error';
  }catch{status='error'}
  state.checks[p.key]={at:now,status};state.cursor=cursor+1;state.checkedAt=now;
@@ -51,7 +51,7 @@ export function playersForMatch(detail,tracked){
   if(sides.length!==1)continue;
   const side=sides[0],other=side==='home'?'away':'home',matches=(detail['lineup_'+side]||[]).filter(r=>idMatch(p,r));
   const injury=(detail.injuries||[]).filter(r=>r.side===side&&/injur/i.test(r.reason||'')&&(fullname(r.player,p.name)||initialName(r.player,p.name)));
-  const row={key:p.key,op:p.op,id:p.id,club:detail[side].name,updatedAt:0};
+  const row={key:p.key,op:p.op,id:p.id,name:p.name,priority:p.priority,club:detail[side].name,updatedAt:0};
   if(matches.length===1){
    const stats=matches[0],min=num(stats.minutes,130);
    if(min!=null){row.match={mid:detail.mid,date,clubMatch:true,club:detail[side].name,opponent:detail[other].name,competition:typeof detail.league==='string'?detail.league:detail.league?.name||'',min,goals:num(stats.goals,20),assists:num(stats.assists,20),rating:num(stats.rating,10)>0?num(stats.rating,10):null,source:'AlmanacStats',url}}
@@ -68,7 +68,7 @@ export function mergeObservation(previous,row,now){
  if(row.match?.min>0&&next.availability&&row.match.date>next.availability.date)delete next.availability;
  return next;
 }
-export async function refreshClubCurrent(store,editorial,daily,trackedRoster,{now=Date.now(),fetcher=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+export async function refreshClubCurrent(store,editorial,daily,trackedRoster,{now=Date.now(),fetcher=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms)),onMatches=null}={}){
  const saved=await store.get('current')||{arg:{},rivals:{},queue:{},checkedAt:0,lastVerified:0};
  const ps=await store.get('profiles')||{players:{}};
  const arg=trackedRoster.map(p=>{const f=daily.profiles?.[p.id];return {...p,key:p.id,club:f?.club||editorial.clubs?.[p.id],clubSlug:f?.clubSlug,verifiedSlug:f?.slug}});
@@ -80,7 +80,7 @@ export async function refreshClubCurrent(store,editorial,daily,trackedRoster,{no
  const hasTrackedClub=t=>clubSlugs.has(t.slug)||clubNames.has(clubNorm(t.name))||clubNames.has(clubNorm(t.slug));
  const local=localDay(now),yesterday=shift(local,-1);
  const out={...saved,arg:{...saved.arg},rivals:{...saved.rivals},queue:{...saved.queue},checkedAt:now,online:true};
- let requests=0;const read=async path=>{if(requests++)await pause(1200);const r=await fetcher(API+path,{headers:{accept:'application/json'},signal:AbortSignal.timeout(6500)});if(!r.ok)throw Error('Club HTTP '+r.status);return (await r.json()).data};
+ const observations=[];let requests=0;const read=async path=>{if(requests++)await pause(1200);const r=await fetcher(API+path,{headers:{accept:'application/json'},signal:AbortSignal.timeout(6500)});if(!r.ok)throw Error('Club HTTP '+r.status);return (await r.json()).data};
  try{
   const utc=new Date(now),date=utc.getUTCHours()<3&&utc.getUTCMinutes()%20===5?shift(utc.toISOString().slice(0,10),-1):utc.toISOString().slice(0,10);
   const list=await read('/matches?date='+date+'&limit=200&prio=1');if(!Array.isArray(list))throw Error('Lista no disponible');
@@ -98,12 +98,12 @@ export async function refreshClubCurrent(store,editorial,daily,trackedRoster,{no
     q.checked=now;if(!FINAL.has(d.status))continue;q.final=true;
     const rows=playersForMatch(d,tracked);q.complete=rows.some(r=>r.match?.min>0&&r.match?.rating!=null);
     for(const r of rows){let dest=r.op?(out.rivals[r.op]??={}):out.arg;dest[r.id]=mergeObservation(dest[r.id],r,now);}
-    if(rows.length)out.lastVerified=now;
+    if(rows.length){out.lastVerified=now;observations.push(...rows)}
    }catch{out.online=false;break}
   }
  }catch{out.online=false}
  const active=new Set(rivals.map(p=>p.op));for(const c of Object.keys(out.rivals))if(!active.has(c))delete out.rivals[c];
- await store.setJSON('current',out);return out;
+ await store.setJSON('current',out);if(onMatches&&observations.length)await onMatches(observations,now);return out;
 }
 export async function currentView(store,editorial,daily,now=Date.now()){
  const current=await store.get('current')||{arg:{},rivals:{},checkedAt:0,lastVerified:0,online:null},profiles=await store.get('profiles')||{players:{},checks:{}},arg={...current.arg},rivals={};

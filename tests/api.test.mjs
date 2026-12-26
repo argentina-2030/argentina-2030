@@ -11,13 +11,14 @@ import {refreshPart,getDaily} from '../src/lib/live.mjs';
 import {refreshWeekGroup,previousWeek} from '../src/lib/weekly.mjs';
 import roster from '../src/lib/priority-roster.mjs';
 function makeEnv(){
- const sql=new DatabaseSync(':memory:');sql.exec(fs.readFileSync(new URL('../migrations/0001_initial.sql',import.meta.url),'utf8'));
+ const sql=new DatabaseSync(':memory:');for(const name of ['0001_initial.sql','0002_club_minutes.sql'])sql.exec(fs.readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
  const wrap=(query,args=[])=>({bind:(...a)=>wrap(query,a),first:async()=>sql.prepare(query).get(...args)||null,all:async()=>({results:sql.prepare(query).all(...args)}),run:async()=>{const r=sql.prepare(query).run(...args);return {meta:{changes:Number(r.changes)}}}});
  return {DB:{prepare:wrap},EDITORIAL_TOKEN:'test-secret',ASSETS:{fetch:()=>new Response('Argentina 2030')}};
 }
 const base='https://arg.test';
 async function req(env,route,init={}){return worker.fetch(new Request(base+route,init),env,{waitUntil(){}})}
-test('static, health, initial verified editorial, weekly and daily routes',async()=>{
+test('static, health, initial verified editorial, weekly and daily routes',async(t)=>{
+ t.mock.method(Date,'now',()=>Date.parse('2026-12-26T20:00:00Z'));
  const env=makeEnv();
  assert(validateEditorial(seed));
  assert.equal(await (await req(env,'/')).text(),'Argentina 2030');
@@ -28,6 +29,8 @@ test('static, health, initial verified editorial, weekly and daily routes',async
  assert.equal(editorial.nationalMinutes.length,5);
  assert((await (await req(env,'/api/weekly-data')).json()).reports.length>=1);
  assert.equal((await (await req(env,'/api/daily-data')).json()).total,54);
+ const rivalWeek=await(await req(env,'/api/club-weekly?team=KOR&week=2026-12-14')).json();assert(rivalWeek.teams.includes('JPN'));assert.equal(rivalWeek.report.rows.find(p=>p.id==='lee-kang-in').matches.reduce((n,m)=>n+m.minutes,0),146);
+ const archive=await(await req(env,'/api/club-weekly?team=ARG')).json();assert(archive.weeks.includes('2026-12-14'));assert(archive.history.some(p=>p.player==='alexis'&&p.minutes===90&&p.week==='2026-12-21'));
  assert.equal((await req(env,'/.netlify/functions/editorial')).status,200);
 });
 test('D1 chat writes, reads, origin check, rate limiting',async(t)=>{

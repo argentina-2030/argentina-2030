@@ -418,3 +418,14 @@
 .rival-current-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(140px,1.4fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line,#dbe1e6);font-size:13px}
 .rival-current-row small{display:block;margin-top:4px;line-height:1.35}.rival-current-row:last-child{border-bottom:0}
 @media(max-width:600px){.rival-current-row{grid-template-columns:1fr;gap:4px}.rival-current-row small{font-size:12px}}
+.weekly-matrix{max-height:580px;overflow:auto}
+.weekly-matrix table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+.weekly-matrix th,.weekly-matrix td{min-width:68px;text-align:center;font-variant-numeric:tabular-nums}
+.weekly-matrix th:first-child,.weekly-matrix td:first-child{position:sticky;left:0;z-index:1;background:var(--card,#fff);text-align:left;min-width:160px}
+.weekly-matrix thead th{position:sticky;top:0;z-index:2;background:var(--card,#fff)}
+.weekly-matrix thead th:first-child{z-index:3}
+.weekly-matrix th small{display:block;font-weight:400;color:var(--muted,#7b8794);font-size:10px}
+.weekly-matrix .weekly-selected{background:#eaf5fb;color:#17618a}
+.weekly-matrix .absent-minute{color:#a1aab3}
+.weekly-window-label select{max-width:180px;font-size:13px}
+@media(max-width:600px){.weekly-matrix th:first-child,.weekly-matrix td:first-child{min-width:120px;max-width:145px;font-size:12px;white-space:normal}.weekly-matrix td,.weekly-matrix th{min-width:52px;padding:8px 9px}}
