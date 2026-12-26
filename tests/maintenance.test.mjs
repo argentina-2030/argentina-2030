@@ -54,3 +54,27 @@ test('public average-position maps preserve the opponent roster and distinguish 
  assert.equal(Object.keys(data.rival.KOR).length,1);
  assert.equal(Object.keys(data.club).length,0);
 });
+
+test('editorial focus prioritizes candidates after the last call-up, including a previously reserved candidate',()=>{
+ const id='a_moreno',row=['a_moreno','Aníbal Moreno',1999,'M','MD,MC',80,82,'anibal-moreno','Club'];
+ const doc={...seed,editorialFocus:[id],reserve:[...new Set([...seed.reserve,id])],candidates:[...seed.candidates.filter(r=>r[0]!==id),row]};
+ const tracked=dailyRoster(doc);
+ assert(tracked.some(p=>p.id===id));
+ const alternatives=tracked.filter(p=>!doc.latest.ids.includes(p.id));
+ if(!doc.latest.ids.includes(id))assert.equal(alternatives[0].id,id);
+ assert.equal(tracked[0].id,doc.latest.ids[0]);
+});
+
+test('convocatoria keeps the previous squad first and manual observations distinct from performance',()=>{
+ const game=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
+ const fn=game.slice(game.indexOf('function candidateGroups('),game.indexOf('function candidateList('));
+ const people=['official','manual','a','b','c','d','e','f'].map(id=>({id,name:id}));
+ const ctx=vm.createContext({players:people,player:id=>people.find(p=>p.id===id),isHabitual:p=>p.id==='official',latestIds:new Set(['official']),reality:{latest:{ids:['official']},editorialFocus:['manual']},callsFor:()=>[],compareCandidates:()=>0,spotlightEvidence:p=>p.id==='manual'?null:{score:100,date:'2026-12-26'},youthIds:new Set()});
+ const result=vm.runInContext(fn+'\ncandidateGroups(0)',ctx);
+ assert.equal(result.habitual[0].id,'official');
+ assert.equal(result.spotlight.length,5);
+ assert.equal(result.spotlight[0].id,'manual');
+ assert.equal(result.evidence.get('manual').manual,true);
+ assert.equal(result.evidence.get('a').manual,undefined);
+ assert(result.more.some(p=>p.id==='e'));
+});

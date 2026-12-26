@@ -85,3 +85,13 @@ test('radar and per-player position endpoints show honest activation status',asy
  const p=await (await req(env,'/api/club-positions?id=alexis')).json();assert.equal(p.status.enabled,false);assert.deepEqual(p.rows,[]);
  assert.equal((await req(env,'/api/club-positions?id=../bad')).status,400);
 });
+
+test('manual focus accepts up to five unique priorities and optional provider stays off even with a configured key',async()=>{
+ const env=makeEnv();
+ assert(validateEditorial({...seed,editorialFocus:['a_moreno','echeverri']}));
+ assert(!validateEditorial({...seed,editorialFocus:['a_moreno','a_moreno']}));
+ assert(!validateEditorial({...seed,editorialFocus:['a','b','c','d','e','f']}));
+ env.SPORTSAPI_KEY='test-placeholder-not-real-key';
+ const p=await (await req(env,'/api/club-positions?id=alexis')).json();
+ assert.equal(p.status.enabled,false);assert.equal(p.status.mode,'editorial');
+});

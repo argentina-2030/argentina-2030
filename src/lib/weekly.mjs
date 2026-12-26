@@ -15,9 +15,10 @@ const inside=(d,w)=>d>=w.start&&d<=w.end;
 export function weeklyRoster(doc={}){
  const latest=Array.isArray(doc.latest?.ids)&&doc.latest.ids.length?doc.latest.ids:priority.slice(0,28).map(p=>p.id),pmap=new Map(allPlayers.map(p=>[p.id,p]));
  for(const r of doc.candidates||[])if(Array.isArray(r)&&r[0]&&r[1])pmap.set(r[0],{id:r[0],name:r[1],y:r[2],slug:r[7]||slug(r[1])});
- const extras=[...(doc.priorityExtra||[]),...priority.map(p=>p.id),...['nico_gonzalez','echeverri','barrenechea','oconnell','kevin','soler','benitez']];
+ const focus=Array.isArray(doc.editorialFocus)?doc.editorialFocus.slice(0,5):[];
+ const extras=[...focus,...(doc.priorityExtra||[]),...priority.map(p=>p.id),...['nico_gonzalez','echeverri','barrenechea','oconnell','kevin','soler','benitez']];
  const reserve=new Set(doc.reserve||[]);
- const ids=[...new Set([...latest,...extras])].filter(id=>(latest.includes(id)||!reserve.has(id))&&(pmap.has(id)||priority.some(p=>p.id===id))).slice(0,60);
+ const ids=[...new Set([...latest,...extras])].filter(id=>(latest.includes(id)||focus.includes(id)||!reserve.has(id))&&(pmap.has(id)||priority.some(p=>p.id===id))).slice(0,60);
  return ids.map(id=>pmap.get(id)||priority.find(p=>p.id===id)).filter(Boolean).map(p=>({...p,priority:latest.includes(p.id)}));
 }
 export const dailyRoster=doc=>weeklyRoster(doc).slice(0,54);

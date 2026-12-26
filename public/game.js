@@ -364,7 +364,11 @@ function candidateGroups(now=Date.now()){
   return callsFor(b).length-callsFor(a).length||compareCandidates(a,b,'priority');
  });
  const ids=new Set(habitual.map(p=>p.id));
- const ranked=players.filter(p=>!ids.has(p.id)).map(p=>({p,e:spotlightEvidence(p,now)})).filter(q=>q.e).sort((a,b)=>b.e.score-a.e.score||b.e.date.localeCompare(a.e.date)||a.p.name.localeCompare(b.p.name,'es')).slice(0,5);
+ const focus=(reality.editorialFocus||[]).map(player).filter(p=>p&&!ids.has(p.id)).slice(0,5);
+ const focusIds=new Set(focus.map(p=>p.id));
+ const manual=focus.map(p=>({p,e:{...(spotlightEvidence(p,now)||{}),manual:true,reason:'Prioridad de seguimiento · no implica convocatoria ni rendimiento verificado'}}));
+ const automatic=players.filter(p=>!ids.has(p.id)&&!focusIds.has(p.id)).map(p=>({p,e:spotlightEvidence(p,now)})).filter(q=>q.e).sort((a,b)=>b.e.score-a.e.score||b.e.date.localeCompare(a.e.date)||a.p.name.localeCompare(b.p.name,'es')).slice(0,5-focus.length);
+ const ranked=[...manual,...automatic];
  const spotlight=ranked.map(q=>q.p),evidence=new Map(ranked.map(q=>[q.p.id,q.e]));
  for(const p of spotlight)ids.add(p.id);
  const projectedOrder=['juvenil_ignacio_ovando','facundo_herrera','juvenil_matias_satas','tobias_andrada','juvenil_santiago_espindola','juvenil_tomas_aranda','leonel_flores','juvenil_juan_cruz_meza','juvenil_lautaro_pereyra','juvenil_lucas_silva','juvenil_juan_miguel_arrayago','juvenil_giovanni_cantizano'];
@@ -387,7 +391,7 @@ function playerTable(){
  const main=candidateScope==='all'&&!search.trim(),groups=main||candidateScope==='more'&&!search.trim()?candidateGroups():null,list=candidateList(groups);let lastSection='';
  return list.map(p=>{
  const selected=state.squad.includes(p.id),n=availabilityOf(p),f=feedFor(p),alert=n&&['baja','duda'].includes(n.status);
- const section=main?(groups.evidence.has(p.id)?'En buen momento':groups.projected.includes(p)?'Proyección · Sub-20 y jóvenes':'Habituales'):'';
+ const section=main?(groups.evidence.has(p.id)?(groups.evidence.get(p.id).manual?'En observación':'En buen momento'):groups.projected.includes(p)?'Proyección · Sub-20 y jóvenes':'Habituales'):'';
  const heading=section&&section!==lastSection?'<div class="candidate-section">'+section+'</div>':'';lastSection=section;
  const info=groups?.evidence.get(p.id),rad=radarEvidence[p.id]?.matches?.find(m=>Date.parse(m.date)>=Date.now()-21*864e5),reason=info?' title="'+escape(info.reason)+'"':'';
  return heading+'<article class="candidate-row free-candidate-row '+(selected?'is-selected':'')+'" data-squad-candidate="'+escape(p.id)+'">'+
@@ -722,7 +726,7 @@ function radarProfile(p){
 }
 function clubPositionPanel(p){
  const rows=clubPositionRows(p);
- return '<details class="club-position-detail" data-player="'+escape(p.id)+'"><summary>Posiciones promedio en su club'+(rows.length?' · '+rows.length+' partidos':'')+'</summary>'+(rows.length?'<label class="note" for="club-position-match">Partido</label><select id="club-position-match" data-player="'+escape(p.id)+'">'+rows.map((q,i)=>'<option value="'+i+'">'+escape(q.date+' · '+(q.club||'Club')+' vs. '+(q.opponent||'Rival'))+'</option>').join('')+'</select><div id="club-position-card" class="club-position-grid">'+clubPositionCard(p,rows[0])+'</div>':'<p class="note">'+(remotePositionStatus[p.id]?.enabled===false?'Fuente de posiciones automáticas pendiente de activación.':remotePositionStatus[p.id]?.enabled?'Sin posiciones observadas disponibles para este jugador todavía.':'Buscando mapas verificados…')+' No se usa la alineación inicial como posición promedio.</p>')+'<p class="note">Referencia de su función en cada partido. No modifica el lugar que elijas para él en Argentina ni su valoración.</p>'+btn('Cargar referencias privadas','privateposition','secondary small')+'</details>';
+ return '<details class="club-position-detail" data-player="'+escape(p.id)+'"><summary>Posiciones promedio en su club'+(rows.length?' · '+rows.length+' partidos':'')+'</summary>'+(rows.length?'<label class="note" for="club-position-match">Partido</label><select id="club-position-match" data-player="'+escape(p.id)+'">'+rows.map((q,i)=>'<option value="'+i+'">'+escape(q.date+' · '+(q.club||'Club')+' vs. '+(q.opponent||'Rival'))+'</option>').join('')+'</select><div id="club-position-card" class="club-position-grid">'+clubPositionCard(p,rows[0])+'</div>':'<p class="note">'+('Sin mapas promedio verificados en la revisión de fuentes públicas para este jugador todavía.')+' No se usa la alineación inicial como posición promedio.</p>')+'<p class="note">Referencia de su función en cada partido. No modifica el lugar que elijas para él en Argentina ni su valoración.</p>'+btn('Cargar referencias privadas','privateposition','secondary small')+'</details>';
 }
 document.addEventListener('change',e=>{if(e.target.id!=='club-position-match')return;const p=player(e.target.dataset.player),q=p&&clubPositionRows(p)[Number(e.target.value)],card=$('#club-position-card');if(q&&card)card.innerHTML=clubPositionCard(p,q)});
 function rivalChooser(f){const known=state.fixtures.filter(q=>q.op!=='TBD'&&q.slot);return known.length>1?'<select id="board-rival-choice" aria-label="Elegir rival">'+known.map(q=>'<option value="'+escape(q.slot)+'" '+(q.slot===f.slot?'selected':'')+'>'+escape(loc(teams[q.op].name))+' · '+escape(nextLabel(q)||q.range)+'</option>').join('')+'</select>':''}
@@ -1780,6 +1784,7 @@ function mergeEditorial(b){
   if(marchAgendaRevision&&marchSlots.includes(slot)&&(b.reviewed<=marchAgendaRevision.date||fixture.status!=='Confirmado'||!fixture.date))continue;
   reality.matches[slot]=fixture;
  }
+ if(Array.isArray(b.editorialFocus))reality.editorialFocus=[...new Set(b.editorialFocus)].slice(0,5);
  if(b.priorityExtra?.length){reality.priorityExtra=b.priorityExtra;priorityExtra.clear();b.priorityExtra.forEach(x=>priorityExtra.add(x))}
  if(Array.isArray(b.reserve)){reality.reserve=b.reserve;reserveIds.clear();b.reserve.forEach(x=>reserveIds.add(x))}
  if(Array.isArray(b.candidates))for(const row of b.candidates){if(!Array.isArray(row)||row.length<7||!validateRow({id:row[0],name:row[1],y:row[2],group:row[3],roles:String(row[4]).split(','),rating:row[5]}))continue;const i=nationalData.ARG.findIndex(r=>r[0]===row[0]);if(i>=0)nationalData.ARG[i]=row;else nationalData.ARG.push(row)}

@@ -1,6 +1,6 @@
 import {storage} from './store.mjs';
 import {refreshRadarSlot,radarView} from './lib/radar.mjs';
-import {refreshPositionSlot,positionStatus} from './lib/position-provider.mjs';
+import {positionStatus} from './lib/position-provider.mjs';
 import {getDaily,refreshPart,PARTS} from './lib/live.mjs';
 import {getClubLive} from './lib/club-live.mjs';
 import {refreshAgendaSlot,mergeAgenda} from './lib/agenda-refresh.mjs';
@@ -12,7 +12,7 @@ import weeklySeed from './lib/weekly-seed.mjs';
 import editorialSeed from './seed/editorial.json' with {type:'json'};
 import reportSeed from './seed/weekly-data.json' with {type:'json'};
 
-const VERSION='19.5.3-cf.4';
+const VERSION='19.5.4-cf.5';
 const headers={'x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow','referrer-policy':'same-origin'};
 const json=(value,status=200,cache='no-store')=>Response.json(value,{status,headers:{...headers,'cache-control':cache}});
 const noMethod=()=>json({error:'Método no permitido'},405);
@@ -101,7 +101,7 @@ async function weekly(env) {
 const CRON_DAILY='*/2 0,1 * * *';
 const CRON_WEEKLY='* 9 * * 1,2';
 const CRON_FIXTURES='0,3,6,9,12,15,18,21 10 * * 1,2';
-const CRON_AGENDA='*/5 2,3,4,5,6,7,8 * * *';
+const CRON_AGENDA='*/5 2,3,4,5 * * *';
 const CRON_PUBLISH='0 11 * * 1,2';
 async function runJob(s,name,key,run){
   const previous=await s.jobs.get(name);
@@ -141,14 +141,7 @@ export async function scheduled(controller,env){
       const index=(hour-3)*12+slot;
       if(index<=30)return runJob(s,'radar/'+index,today,async()=>refreshRadarSlot(index,s.radar,{now:controller.scheduledTime,tracked:index===0?(await getDaily(s.daily,dailyRoster(await s.editorial.get('latest')))).profiles:{}}));
     }
-    if(hour>=6&&hour<=8&&env.SPORTSAPI_KEY){
-      const index=(hour-6)*12+slot;
-      return runJob(s,'positions/'+index,today,async()=>{
-        let profiles={},radar=[];
-        if(index<4){profiles=(await getDaily(s.daily,dailyRoster(await s.editorial.get('latest')))).profiles;radar=(await readRadar(env,s)).players}
-        return refreshPositionSlot(index,s.positions,{key:env.SPORTSAPI_KEY,profiles,radar,now:controller.scheduledTime});
-      });
-    }
+    // SportsAPI Pro job deliberately disabled: public-map editorial review only.
   }
   if(controller.cron===CRON_PUBLISH)return runJob(s,'weekly/publish',today,()=>publishWeek(s.weekly,s.editorial,{maxDetails:4}));
 }
@@ -180,7 +173,7 @@ export default {
         const id=url.searchParams.get('id')||'';
         if(!/^[a-z0-9_áéíóúñ-]{1,150}$/i.test(id))return json({error:'Jugador inválido'},400);
         const rows=await s.positions.get('player/'+id)||[];
-        return json({rows,status:await positionStatus(s.positions,env.SPORTSAPI_KEY)},200,'public,max-age=300');
+        return json({rows,status:{...await positionStatus(s.positions,false),mode:'editorial'}},200,'public,max-age=300');
       }
       if(name==='weekly-data')return json(await weekly(env),200,'public,max-age=120');
       if(name==='club-live'){
@@ -196,7 +189,7 @@ export default {
       if(name==='status'){
         // Exposes task timestamps, not secret keys or personal messages.
         const daily=await getDaily(s.daily,dailyRoster(await s.editorial.get('latest'))),agenda=await s.agenda.get('current'),publish=await s.jobs.get('weekly/publish');
-        return json({version:VERSION,now:new Date().toISOString(),daily:{lastAttempt:daily.lastAttempt,lastVerified:daily.lastVerified,total:daily.total,parts:daily.parts},agendaChecked:agenda?.checkedAt||null,weekly:publish,radar:(await s.radar.get('status'))?.attemptedAt||null,positions:await positionStatus(s.positions,env.SPORTSAPI_KEY)});
+        return json({version:VERSION,now:new Date().toISOString(),daily:{lastAttempt:daily.lastAttempt,lastVerified:daily.lastVerified,total:daily.total,parts:daily.parts},agendaChecked:agenda?.checkedAt||null,weekly:publish,radar:(await s.radar.get('status'))?.attemptedAt||null,positions:{...await positionStatus(s.positions,false),mode:'editorial'}});
       }
       return json({error:'No encontrado'},404);
     }catch(error){console.warn('Argentina 2030 API',name,error?.name);return json({error:'Servicio temporalmente no disponible'},503)}
