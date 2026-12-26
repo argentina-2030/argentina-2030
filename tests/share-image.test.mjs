@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+const source=fs.readFileSync(new URL('../public/share-image.js',import.meta.url),'utf8');
+function setup(navigator={}){
+ let clicks=0;const notices=[];
+ const anchor={click(){clicks++},remove(){}};
+ const ctx=vm.createContext({window:{},navigator,File,atob,Uint8Array,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},document:{createElement:()=>anchor,body:{appendChild(){}}},setTimeout:()=>{}});
+ vm.runInContext(source,ctx);
+ const canvas={toDataURL:(type,q)=>'data:image/jpeg;base64,/9j/2Q=='};
+ return {api:ctx.window.ARG_IMAGE_EXPORT,canvas,notices,clicks:()=>clicks,notify:s=>notices.push(s)};
+}
+test('image sharing sends a real JPG file in the native share sheet, not a link or message',async()=>{
+ let shared;
+ const s=setup({canShare:({files})=>files[0] instanceof File,share:async data=>{shared=data}});
+ assert.equal(await s.api.deliver(s.canvas,'convocatoria.jpg',true,s.notify),'shared');
+ assert.equal(shared.files[0].name,'convocatoria.jpg');
+ assert.equal(shared.files[0].type,'image/jpeg');
+ assert.equal(shared.text,undefined);
+ assert.equal(s.clicks(),0);
+});
+test('desktop fallback downloads in one click and share cancellation does not download',async()=>{
+ const s=setup();assert.equal(await s.api.deliver(s.canvas,'plan.jpg',true,s.notify),'downloaded');
+ assert.equal(s.clicks(),1);assert.match(s.notices[0],/WhatsApp/);
+ assert.equal(await s.api.deliver(s.canvas,'plan.jpg',false,s.notify),'downloaded');
+ assert.equal(s.clicks(),2);
+ const cancelled=setup({canShare:()=>true,share:async()=>{throw Object.assign(new Error(),{name:'AbortError'})}});
+ assert.equal(await cancelled.api.deliver(cancelled.canvas,'plan.jpg',true,cancelled.notify),'cancelled');
+ assert.equal(cancelled.clicks(),0);
+ const rejected=setup({canShare:()=>true,share:async()=>{throw Error('permission')}});
+ assert.equal(await rejected.api.deliver(rejected.canvas,'plan.jpg',true,rejected.notify),'downloaded');
+ assert.equal(rejected.clicks(),1);
+});
+test('export layout distinguishes entire squad and one or two vertical tactical boards; labels stay inside the field',()=>{
+ const {api}=setup(),b={x:24,y:108,w:400,h:400};
+ const labels=api.labelLayout([{id:'a',cx:30,cy:110,tw:110,th:25,r:12},{id:'b',cx:30,cy:110,tw:110,th:25,r:12}],b,[{x:20,y:100,w:24,h:24}]);
+ assert.equal(labels.length,2);assert.notDeepEqual([labels[0].x,labels[0].y],[labels[1].x,labels[1].y]);
+ for(const q of labels){assert(q.x>=b.x&&q.y>=b.y&&q.x+q.w<=b.x+b.w&&q.y+q.h<=b.y+b.h)}
+ assert.equal(api.layout({kind:'squad',boards:[{}]}).boards.length,1);
+ assert.equal(api.layout({kind:'attack',boards:[{}]}).boards.length,1);
+ assert.equal(api.layout({kind:'plan',boards:[{},{}]}).boards.length,2);
+});
+test('export snapshot keeps exact player coordinates, rival markers, ball, arrows and numbers without internal notes',()=>{
+ const game=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
+ const code=game.slice(game.indexOf('function imageSnapshot('),game.indexOf('function exportTacticalImage('));
+ const people={p:{id:'p',name:'Jugador',group:'M'},q:{id:'q',name:'Arquero',group:'GK'}};
+ const points={p:{x:31,y:42},q:{x:8,y:48}};
+ const attack={p:{x:70,y:20},q:{x:50,y:90}},defense={p:{x:35,y:60},q:{x:50,y:90}};
+ const marks={attack:{arrows:[{from:{x:30,y:20},to:{x:65,y:32}}],ball:{x:68,y:28}},defense:{arrows:[],ball:null}};
+ const rivals={attack:[{x:50,y:10,keeper:true}],defense:[]};
+ const ctx=vm.createContext({state:{manager:'Seleccionador',squad:['p','q'],squadLinks:[['p','q']],lineup:['p','q',null],notes:['no exportar']},player:id=>people[id],squadPositions:()=>points,mapName:p=>p.name,displayShort:p=>p.name,cleanLinks:x=>x,planContext:()=>({op:'KOR'}),teams:{KOR:{name:'Corea del Sur'}},loc:x=>x,boardsFor:()=>({attack,defense,annotations:marks,rivals}),cleanBoardAnnotations:x=>x,cleanRivals:x=>x,phases:['attack','defense'],phaseName:{attack:'Con balón',defense:'Sin balón'},boardPoint:(phase,i,id,board)=>board[phase][id],shirtNumber:id=>id==='p'?8:23,nextLabel:()=> '25/03/2027'});
+ vm.runInContext(code,ctx);
+ const roster=ctx.imageSnapshot('squad');assert.equal(roster.boards[0].players[0].x,31);
+ assert.equal(roster.boards[0].players[1].keeper,true);assert(!JSON.stringify(roster).includes('no exportar'));
+ const plan=ctx.imageSnapshot('plan');
+ assert.equal(plan.boards.length,2);assert.equal(plan.boards[0].players[0].x,70);assert.equal(plan.boards[1].players[0].x,35);
+ assert.equal(plan.boards[0].players[0].number,8);assert.equal(plan.boards[0].rivals[0].keeper,true);
+ assert.equal(plan.boards[0].ball.x,68);assert.equal(plan.boards[0].arrows[0].to.y,32);
+ assert.equal(ctx.imageSnapshot('defense').boards.length,1);assert(!JSON.stringify(plan).includes('no exportar'));
+});

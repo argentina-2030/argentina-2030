@@ -440,3 +440,16 @@
 
 .rival-actions .rival-video-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:38px;white-space:nowrap}
 @media(max-width:650px){.rival-actions .rival-video-link{min-height:44px}}
+
+/* Compartir fichas tácticas como imágenes, sin abrir formularios ni pedir identificación. */
+.board-image-actions{gap:4px;flex-wrap:wrap}
+.board-image-actions .btn,.squad-confirm .btn.image-download{white-space:nowrap}
+.board-card .board-image-actions .btn{font-size:11px;min-height:32px;padding:6px 9px}
+@media(max-width:900px){.board-card .board-image-actions .btn{min-height:40px}}
+@media(max-width:650px){
+ .squad-page .squad-confirm{flex:1 1 160px}
+ .squad-page .squad-confirm .btn{min-width:0;padding:6px 5px}
+ .squad-page .squad-confirm .btn.image-download{flex-shrink:0}
+ .board-image-actions .btn{min-height:40px}
+}
+@media(max-width:360px){.squad-page .squad-confirm{flex-basis:100%;justify-content:stretch}.squad-page .squad-summary{padding-bottom:6px}.squad-page .squad-confirm .btn{flex:1 1 auto}.squad-page{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}}
