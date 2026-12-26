@@ -415,3 +415,6 @@
 #club-position-match{width:100%;margin:8px 0}.club-position-grid .club-position-pitch{width:min(100%,240px);max-height:320px;margin:auto}.club-position-meta{display:grid;text-align:center}
 
 .candidate-form{display:flex;flex-direction:column;align-items:center;line-height:1.05;font-size:14px;min-width:24px;color:#233e55}.candidate-level-delta{font-size:10px;font-weight:700;margin-top:2px}.candidate-level-delta.positive{color:#167a4a}.candidate-level-delta.negative{color:#b4443b}
+.rival-current-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(140px,1.4fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line,#dbe1e6);font-size:13px}
+.rival-current-row small{display:block;margin-top:4px;line-height:1.35}.rival-current-row:last-child{border-bottom:0}
+@media(max-width:600px){.rival-current-row{grid-template-columns:1fr;gap:4px}.rival-current-row small{font-size:12px}}

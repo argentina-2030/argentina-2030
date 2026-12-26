@@ -83,7 +83,7 @@ test('editorial goal improves game form and the chance of being scorer without a
  const game=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
  const code=game.slice(game.indexOf('function clubFormSignal('),game.indexOf('function gameLevel('))+game.slice(game.indexOf('function goalWeight('),game.indexOf('function scorer('));
  const p={id:'alexis'},now=Date.parse('2026-12-26T19:30:00Z');
- const ctx=vm.createContext({acts:[],feed:null,radarEvidence:{},feedFor:()=>ctx.feed,activitiesFor:()=>ctx.acts,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),effective:()=>91});
+ const ctx=vm.createContext({acts:[],feed:null,radarEvidence:{},clubCurrent:{arg:{}},feedFor:()=>ctx.feed,activitiesFor:()=>ctx.acts,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),effective:()=>91});
  vm.runInContext(code,ctx);
  const before=ctx.clubFormSignal(p,now);
  assert.equal(before.bonus,0);assert.equal(before.scoring,1);
@@ -92,6 +92,8 @@ test('editorial goal improves game form and the chance of being scorer without a
  assert(after.bonus>1);assert(after.scoring>1);assert(after.scoring<=1.8);
  ctx.feed={status:'ok',matches:[{...match,clubMatch:true,min:90}]};const duplicate=ctx.clubFormSignal(p,now);
  assert.equal(duplicate.bonus,after.bonus);assert.equal(duplicate.scoring,after.scoring);
+ ctx.clubCurrent.arg.alexis={matches:[{...match,clubMatch:true,min:90}]};assert.equal(ctx.clubFormSignal(p,now).bonus,after.bonus);
+ ctx.acts=[];ctx.feed=null;assert(ctx.clubFormSignal(p,now).bonus>1);ctx.clubCurrent.arg={};ctx.acts=[match];
  assert.equal(ctx.clubFormSignal(p,now+22*86400000).bonus,0);
  ctx.acts=[{...match,goals:0,rating:5.5}];ctx.feed=null;
  assert(ctx.clubFormSignal(p,now).bonus<0);

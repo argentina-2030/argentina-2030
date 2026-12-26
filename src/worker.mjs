@@ -2,6 +2,7 @@ import {storage} from './store.mjs';
 import {refreshRadarSlot,radarView} from './lib/radar.mjs';
 import {positionStatus} from './lib/position-provider.mjs';
 import {getDaily,refreshPart,PARTS} from './lib/live.mjs';
+import {refreshClubCurrent,refreshRivalProfile,currentView} from './lib/club-current.mjs';
 import {getClubLive} from './lib/club-live.mjs';
 import {refreshAgendaSlot,mergeAgenda} from './lib/agenda-refresh.mjs';
 import {previousWeek,refreshWeekFixtures,refreshWeekGroup,publishWeek,dailyRoster} from './lib/weekly.mjs';
@@ -12,7 +13,7 @@ import weeklySeed from './lib/weekly-seed.mjs';
 import editorialSeed from './seed/editorial.json' with {type:'json'};
 import reportSeed from './seed/weekly-data.json' with {type:'json'};
 
-const VERSION='19.5.4-cf.5';
+const VERSION='19.5.5-cf.6';
 const headers={'x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow','referrer-policy':'same-origin'};
 const json=(value,status=200,cache='no-store')=>Response.json(value,{status,headers:{...headers,'cache-control':cache}});
 const noMethod=()=>json({error:'Método no permitido'},405);
@@ -39,7 +40,8 @@ const stores=env=>({
  jobs:storage(env.DB,'jobs'),
  agenda:storage(env.DB,'agenda'),
  radar:storage(env.DB,'radar'),
- positions:storage(env.DB,'positions')
+ positions:storage(env.DB,'positions'),
+ current:storage(env.DB,'club-current')
 });
 async function authorized(req,env) {
   const bearer=req.headers.get('authorization')||'';
@@ -101,7 +103,7 @@ async function weekly(env) {
 const CRON_DAILY='*/2 0,1 * * *';
 const CRON_WEEKLY='* 9 * * 1,2';
 const CRON_FIXTURES='0,3,6,9,12,15,18,21 10 * * 1,2';
-const CRON_AGENDA='*/5 2,3,4,5 * * *';
+const CRON_AGENDA='*/5 * * * *';
 const CRON_PUBLISH='0 11 * * 1,2';
 async function runJob(s,name,key,run){
   const previous=await s.jobs.get(name);
@@ -135,12 +137,13 @@ export async function scheduled(controller,env){
   }
   if(controller.cron===CRON_FIXTURES){const slot=minute/3;return runJob(s,'weekly/fixtures/'+slot,today,()=>refreshWeekFixtures(s.weekly,{daySlot:slot}));}
   if(controller.cron===CRON_AGENDA){
-    const slot=minute/5;
-    if(hour===2&&slot<8)return runJob(s,'agenda/'+slot,today,async()=>{const tracked=dailyRoster(await s.editorial.get('latest'));return refreshAgendaSlot(slot,s.agenda,async()=>(await getDaily(s.daily,tracked)).profiles,{tracked})});
-    if(hour>=3&&hour<=5){
-      const index=(hour-3)*12+slot;
-      if(index<=30)return runJob(s,'radar/'+index,today,async()=>refreshRadarSlot(index,s.radar,{now:controller.scheduledTime,tracked:index===0?(await getDaily(s.daily,dailyRoster(await s.editorial.get('latest')))).profiles:{}}));
-    }
+    // Interleave the original agenda/radar jobs with continuous match polling.
+    if(minute%10===5)return runJob(s,'club-current',scheduledAt.toISOString().slice(0,16),async()=>{const doc=await s.editorial.get('latest'),tracked=dailyRoster(doc);return refreshClubCurrent(s.current,doc,await getDaily(s.daily,tracked),tracked,{now:controller.scheduledTime})});
+    const agendaSlot=(hour-2)*6+minute/10;
+    if(hour>=2&&agendaSlot>=0&&agendaSlot<8)return runJob(s,'agenda/'+agendaSlot,today,async()=>{const tracked=dailyRoster(await s.editorial.get('latest'));return refreshAgendaSlot(agendaSlot,s.agenda,async()=>(await getDaily(s.daily,tracked)).profiles,{tracked})});
+    const index=(hour-3)*6+minute/10-2;
+    if(index>=0&&index<=30)return runJob(s,'radar/'+index,today,async()=>refreshRadarSlot(index,s.radar,{now:controller.scheduledTime,tracked:index===0?(await getDaily(s.daily,dailyRoster(await s.editorial.get('latest')))).profiles:{}}));
+    if(hour>=8&&!(hour>=9&&hour<=11&&[1,2].includes(scheduledAt.getUTCDay())))return runJob(s,'rival-profiles',scheduledAt.toISOString().slice(0,16),async()=>refreshRivalProfile(s.current,await s.editorial.get('latest'),{now:controller.scheduledTime}));
     // SportsAPI Pro job deliberately disabled: public-map editorial review only.
   }
   if(controller.cron===CRON_PUBLISH)return runJob(s,'weekly/publish',today,()=>publishWeek(s.weekly,s.editorial,{maxDetails:4}));
@@ -168,6 +171,7 @@ export default {
       if(name==='chat')return await chat(req,env,url);
       if(req.method!=='GET')return noMethod();
       if(name==='daily-data')return json(await getDaily(s.daily,dailyRoster(await s.editorial.get('latest'))),200,'public,max-age=180');
+      if(name==='club-current'){const doc=await s.editorial.get('latest');return json(await currentView(s.current,doc,await getDaily(s.daily,dailyRoster(doc))),200,'public,max-age=60');}
       if(name==='radar')return json(await readRadar(env,s),200,'public,max-age=300');
       if(name==='club-positions'){
         const id=url.searchParams.get('id')||'';

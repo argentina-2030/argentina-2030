@@ -1,0 +1,337 @@
+{
+  "KOR": [
+    {
+      "id": "kim-seung-gyu",
+      "name": "Kim Seung-gyu",
+      "club": "FC Tokyo",
+      "slug": "kim-seung-gyu"
+    },
+    {
+      "id": "jo-hyeon-woo",
+      "name": "Jo Hyeon-woo",
+      "club": "Ulsan HD",
+      "slug": "jo-hyeon-woo"
+    },
+    {
+      "id": "song-bum-keun",
+      "name": "Song Bum-keun",
+      "club": "Jeonbuk Hyundai",
+      "slug": "song-bum-keun"
+    },
+    {
+      "id": "seol-young-woo",
+      "name": "Seol Young-woo",
+      "club": "Augsburg",
+      "slug": "seol-young-woo"
+    },
+    {
+      "id": "choi-jun",
+      "name": "Choi Jun",
+      "club": "FC Seoul",
+      "slug": "choi-jun"
+    },
+    {
+      "id": "lee-han-beom",
+      "name": "Lee Han-beom",
+      "club": "Club Brujas",
+      "slug": "lee-han-beom"
+    },
+    {
+      "id": "kim-min-jae",
+      "name": "Kim Min-jae",
+      "club": "Bayern Múnich",
+      "slug": "kim-min-jae"
+    },
+    {
+      "id": "kim-ji-soo",
+      "name": "Kim Ji-soo",
+      "club": "Brentford",
+      "slug": "kim-ji-soo"
+    },
+    {
+      "id": "shin-min-ha",
+      "name": "Shin Min-ha",
+      "club": "Gangwon FC",
+      "slug": "shin-min-ha"
+    },
+    {
+      "id": "cho-hyun-taek",
+      "name": "Cho Hyun-taek",
+      "club": "Ulsan HD",
+      "slug": "cho-hyun-taek"
+    },
+    {
+      "id": "lee-myung-jae",
+      "name": "Lee Myung-jae",
+      "club": "Daejeon Hana Citizen",
+      "slug": "lee-myung-jae"
+    },
+    {
+      "id": "park-jin-seob",
+      "name": "Park Jin-seob",
+      "club": "Zhejiang FC",
+      "slug": "park-jin-seob"
+    },
+    {
+      "id": "kim-bong-soo",
+      "name": "Kim Bong-soo",
+      "club": "Daejeon Hana Citizen",
+      "slug": "kim-bong-soo"
+    },
+    {
+      "id": "son-jeong-beom",
+      "name": "Son Jeong-beom",
+      "club": "FC Seoul",
+      "slug": "son-jeong-beom"
+    },
+    {
+      "id": "hwang-in-beom",
+      "name": "Hwang In-beom",
+      "club": "FC Porto",
+      "slug": "hwang-in-beom"
+    },
+    {
+      "id": "park-tae-joon",
+      "name": "Park Tae-joon",
+      "club": "Gimcheon Sangmu",
+      "slug": "park-tae-joon"
+    },
+    {
+      "id": "lee-jae-sung",
+      "name": "Lee Jae-sung",
+      "club": "Mainz 05",
+      "slug": "lee-jae-sung"
+    },
+    {
+      "id": "lee-kang-in",
+      "name": "Lee Kang-in",
+      "club": "Atlético de Madrid",
+      "slug": "lee-kang-in"
+    },
+    {
+      "id": "jeong-woo-yeong",
+      "name": "Jeong Woo-yeong",
+      "club": "Union Berlin",
+      "slug": "jeong-woo-yeong"
+    },
+    {
+      "id": "eom-ji-sung",
+      "name": "Eom Ji-sung",
+      "club": "Swansea City",
+      "slug": "eom-ji-sung"
+    },
+    {
+      "id": "song-min-kyu",
+      "name": "Song Min-kyu",
+      "club": "CD Nacional",
+      "slug": "song-min-kyu"
+    },
+    {
+      "id": "hwang-hee-chan",
+      "name": "Hwang Hee-chan",
+      "club": "Schalke 04",
+      "slug": "hwang-hee-chan"
+    },
+    {
+      "id": "lee-dong-gyeong",
+      "name": "Lee Dong-gyeong",
+      "club": "Ulsan HD",
+      "slug": "lee-dong-gyeong"
+    },
+    {
+      "id": "son-heung-min",
+      "name": "Son Heung-min",
+      "club": "LAFC",
+      "slug": "son-heung-min"
+    },
+    {
+      "id": "oh-hyeon-gyu",
+      "name": "Oh Hyeon-gyu",
+      "club": "Beşiktaş",
+      "slug": "oh-hyeon-gyu"
+    },
+    {
+      "id": "oh-se-hun",
+      "name": "Oh Se-hun",
+      "club": "Shimizu S-Pulse",
+      "slug": "oh-se-hun"
+    }
+  ],
+  "JPN": [
+    {
+      "id": "tomoki-hayakawa",
+      "name": "Tomoki Hayakawa",
+      "club": "Kashima Antlers",
+      "slug": "tomoki-hayakawa"
+    },
+    {
+      "id": "leo-brian-kokubo",
+      "name": "Leo Brian Kokubo",
+      "club": "Sint-Truiden",
+      "slug": "leo-brian-kokubo"
+    },
+    {
+      "id": "zion-suzuki",
+      "name": "Zion Suzuki",
+      "club": "Aston Villa",
+      "slug": "zion-suzuki"
+    },
+    {
+      "id": "ko-itakura",
+      "name": "Ko Itakura",
+      "club": "Borussia Mönchengladbach",
+      "slug": "ko-itakura"
+    },
+    {
+      "id": "tsuyoshi-watanabe",
+      "name": "Tsuyoshi Watanabe",
+      "club": "Feyenoord",
+      "slug": "tsuyoshi-watanabe"
+    },
+    {
+      "id": "koki-machida",
+      "name": "Koki Machida",
+      "club": "Hoffenheim",
+      "slug": "koki-machida"
+    },
+    {
+      "id": "hiroki-ito",
+      "name": "Hiroki Ito",
+      "club": "Bayern Múnich",
+      "slug": "hiroki-ito"
+    },
+    {
+      "id": "ayumu-seko",
+      "name": "Ayumu Seko",
+      "club": "Le Havre",
+      "slug": "ayumu-seko"
+    },
+    {
+      "id": "shuto-nakano",
+      "name": "Shuto Nakano",
+      "club": "Sanfrecce Hiroshima",
+      "slug": "shuto-nakano"
+    },
+    {
+      "id": "yukinari-sugawara",
+      "name": "Yukinari Sugawara",
+      "club": "Cagliari",
+      "slug": "yukinari-sugawara"
+    },
+    {
+      "id": "junnosuke-suzuki",
+      "name": "Junnosuke Suzuki",
+      "club": "FC Copenhague",
+      "slug": "junnosuke-suzuki"
+    },
+    {
+      "id": "junya-ito",
+      "name": "Junya Ito",
+      "club": "Genk",
+      "slug": "junya-ito"
+    },
+    {
+      "id": "takumi-minamino",
+      "name": "Takumi Minamino",
+      "club": "Monaco",
+      "slug": "takumi-minamino"
+    },
+    {
+      "id": "daichi-kamada",
+      "name": "Daichi Kamada",
+      "club": "Crystal Palace",
+      "slug": "daichi-kamada"
+    },
+    {
+      "id": "tatsuhiro-sakamoto",
+      "name": "Tatsuhiro Sakamoto",
+      "club": "Coventry",
+      "slug": "tatsuhiro-sakamoto"
+    },
+    {
+      "id": "yuki-soma",
+      "name": "Yuki Soma",
+      "club": "Machida Zelvia",
+      "slug": "yuki-soma"
+    },
+    {
+      "id": "koki-ogawa",
+      "name": "Koki Ogawa",
+      "club": "Machida Zelvia",
+      "slug": "koki-ogawa"
+    },
+    {
+      "id": "daizen-maeda",
+      "name": "Daizen Maeda",
+      "club": "Ipswich Town",
+      "slug": "daizen-maeda"
+    },
+    {
+      "id": "ritsu-doan",
+      "name": "Ritsu Doan",
+      "club": "Eintracht Frankfurt",
+      "slug": "ritsu-doan"
+    },
+    {
+      "id": "ao-tanaka",
+      "name": "Ao Tanaka",
+      "club": "Leeds United",
+      "slug": "ao-tanaka"
+    },
+    {
+      "id": "keito-nakamura",
+      "name": "Keito Nakamura",
+      "club": "Lyon",
+      "slug": "keito-nakamura"
+    },
+    {
+      "id": "kaishu-sano",
+      "name": "Kaishu Sano",
+      "club": "Mainz 05",
+      "slug": "kaishu-sano"
+    },
+    {
+      "id": "takefusa-kubo",
+      "name": "Takefusa Kubo",
+      "club": "Real Sociedad",
+      "slug": "takefusa-kubo"
+    },
+    {
+      "id": "yuito-suzuki",
+      "name": "Yuito Suzuki",
+      "club": "Freiburg",
+      "slug": "yuito-suzuki"
+    },
+    {
+      "id": "kuryu-matsuki",
+      "name": "Kuryu Matsuki",
+      "club": "Southampton",
+      "slug": "kuryu-matsuki"
+    },
+    {
+      "id": "kodai-sano",
+      "name": "Kodai Sano",
+      "club": "PSV",
+      "slug": "kodai-sano"
+    },
+    {
+      "id": "shio-fukuda",
+      "name": "Shio Fukuda",
+      "club": "Karlsruher",
+      "slug": "shio-fukuda"
+    },
+    {
+      "id": "keisuke-goto",
+      "name": "Keisuke Goto",
+      "club": "Freiburg",
+      "slug": "keisuke-goto"
+    },
+    {
+      "id": "kaoru-mitoma",
+      "name": "Kaoru Mitoma",
+      "club": "Brighton",
+      "slug": "kaoru-mitoma",
+      "watch": true
+    }
+  ]
+}

@@ -12,6 +12,7 @@ const editorialCache=storage('argentina2030-editorial-cache-v1',null);
 let dailyStatus=storage('argentina2030-daily-status-v1',{lastAttempt:0,total:54,parts:[]}),dailyBusy=false;
 let editorialLoaded=false,showUniverse=false;
 const radarRows=storage('argentina2030-radar-rows-v1',[]),radarEvidence=storage('argentina2030-radar-evidence-v1',{});
+let clubCurrent=storage('argentina2030-club-current-v1',{arg:{},rivals:{},checkedAt:0}),clubCurrentBusy=false;
 let radarStatus=storage('argentina2030-radar-status-v1',null);
 const remoteClubPositions={},remotePositionStatus={};
 let proposalRole=storage('argentina2030-proposer-role','Integrante'),planSlot='',lockedToken='';
@@ -40,7 +41,12 @@ const watchPlayer=p=>reality.news.some(n=>n.player===p.id&&n.watch)||personalNew
 const callsFor=p=>[...(latestIds.has(p.id)?[reality.latest]:[]),...reality.calls.filter(c=>c.ids.includes(p.id))];
 const ageOf=p=>p.y?currentStage().year-p.y:'—';
 const isPriority=p=>priority(p)<3;
-function availabilityOf(p){return reality.availability?.[p.id]||null}
+function availabilityOf(p){
+ const a=reality.availability?.[p.id],b=clubCurrent.arg?.[p.id]?.availability;
+ const n=a&&(!b||a.date>=b.date)?a:b;if(!n)return null;
+ if(['duda','baja'].includes(n.status)&&(clubCurrent.arg?.[p.id]?.matches||[]).some(m=>m.min>0&&m.date>n.date))return {...n,status:'seguimiento',title:'Volvió a registrar minutos',body:'Hay una participación posterior al parte. Confirmar disponibilidad actual; no equivale a alta médica.',expectedReturn:null,fifa:null};
+ return n;
+}
 function availabilityLabel(p){
  const n=availabilityOf(p);if(!n)return 'Sin informe reciente';
  const labels={duda:'En duda',baja:'Baja informada',recuperado:'Regreso informado',seguimiento:'En seguimiento'};
@@ -60,13 +66,14 @@ function clubFormSignal(p,now=Date.now()){
   const date=String(m?.date||'').slice(0,10),time=Date.parse(date+'T00:00:00Z');
   if(!Number.isFinite(time)||time>now||now-time>21*864e5)return;
   const min=finite(m.minutes??m.min),goals=finite(m.goals),assists=finite(m.assists),rating=finite(m.rating);
-  if(!(min>0)&&!(goals>0)&&!(assists>0))return;
+  if(min==null&&!(goals>0)&&!(assists>0))return;
   // A club appearance is counted once, even when the same match has multiple sources.
   const old=records.get(date)||{};const fields={date,club:m.club,opponent:m.opponent,minutes:min,goals,assists,rating:rating>0&&rating<=10?rating:null,impact:finite(m.impact),source};
   records.set(date,{...old,...Object.fromEntries(Object.entries(fields).filter(([,v])=>v!==null&&v!==undefined&&v!==''))});
  };
  const f=feedFor(p);if(f?.status==='ok')for(const m of f.matches||[])if(m.clubMatch===true)record(m,'AlmanacStats');
  for(const m of radarEvidence[p.id]?.matches||[])if(m.clubMatch===true)record(m,'AlmanacStats');
+ for(const m of clubCurrent.arg?.[p.id]?.matches||[])if(m.clubMatch===true)record(m,m.source||'AlmanacStats');
  for(const m of activitiesFor(p.id))if(m.status==='jugado'&&m.club&&/^https:\/\//.test(m.url||'')&&!/^(argentina|selecci[oó]n)/i.test(m.club))record(m,m.source||'Revisión editorial');
  const rows=[...records.values()].sort((a,b)=>b.date.localeCompare(a.date));
  let rsum=0,rden=0,goals=0,assists=0;
@@ -77,7 +84,8 @@ function clubFormSignal(p,now=Date.now()){
  }
  const latest=rows[0],fresh=latest?Math.max(0,1-(now-Date.parse(latest.date+'T00:00:00Z'))/(21*864e5)):0;
  const recent=(goals*.85+assists*.45)+(latest?(Math.max(0,latest.goals||0)*.65+Math.max(0,latest.assists||0)*.25)*fresh:0);
- const bonus=clamp((rden?rsum/rden:0)+Math.min(3.1,recent),-3.5,5);
+ const bench=rows.slice(0,3).filter(m=>m.minutes===0).length;
+ const bonus=clamp((rden?rsum/rden:0)+Math.min(3.1,recent)-bench*.22,-3.5,5);
  const scoring=clamp(1+goals*.16+assists*.035+bonus*.045,.82,1.80);
  return {bonus:Math.round(bonus*10)/10,scoring,latest:latest||null};
 }
@@ -417,7 +425,7 @@ function playerTable(){
  const info=groups?.evidence.get(p.id),rad=radarEvidence[p.id]?.matches?.find(m=>Date.parse(m.date)>=Date.now()-21*864e5),reason=info?' title="'+escape(info.reason)+'"':'';
  return heading+'<article class="candidate-row free-candidate-row '+(selected?'is-selected':'')+'" data-squad-candidate="'+escape(p.id)+'">'+
  (!state.match?'<button type="button" class="candidate-drag" data-squad-candidate="'+escape(p.id)+'" title="Arrastrar al mapa" aria-label="Arrastrar '+escape(p.name)+' al mapa">⠿</button>':'')+
- '<button type="button" class="candidate-pick" data-action="call:'+escape(p.id)+'" aria-pressed="'+selected+'" aria-label="'+(selected?'Quitar ':'Convocar ')+escape(p.name)+'" '+(state.match?'disabled':'')+'><span class="candidate-body"><span class="candidate-name">'+escape(p.name)+'</span><span class="candidate-meta"'+reason+'>'+escape(displayClub(p))+(clubForm.latest&&!rad&&(clubForm.latest.rating!=null||clubForm.latest.goals||clubForm.latest.assists)?' · '+escape([clubForm.latest.rating!=null?'Nota '+Number(clubForm.latest.rating).toFixed(1):'',clubForm.latest.goals?clubForm.latest.goals+' G':'',clubForm.latest.assists?clubForm.latest.assists+' A':''].filter(Boolean).join(' · ')):'')+(rad?' · '+escape((Number.isFinite(rad.rating)?rad.rating.toFixed(1)+' · ':'')+(rad.min||0)+' min vs. '+rad.opponent):'')+((youthIds.has(p.id)||p.id==='facundo_herrera')&&!latestIds.has(p.id)&&candidateScope!=='youth'?' · Proyección':'')+'</span>'+(alert?'<span class="candidate-alert">'+escape(availabilityLabel(p))+'</span>':'')+'</span><span class="candidate-right">'+('<span class="candidate-form" title="Nivel de simulación: '+level+' · base '+attrs(p).rating+' · forma '+(clubForm.bonus>=0?'+':'')+clubForm.bonus.toFixed(1)+'">'+level+(delta?'<small class="candidate-level-delta '+(delta>0?'positive':'negative')+'">'+(delta>0?'+':'')+delta+'</small>':'')+'</span>')+'<span class="candidate-toggle '+(selected?'selected':'')+'" aria-hidden="true">'+(selected?'✓':'+')+'</span></span></button>'+
+ '<button type="button" class="candidate-pick" data-action="call:'+escape(p.id)+'" aria-pressed="'+selected+'" aria-label="'+(selected?'Quitar ':'Convocar ')+escape(p.name)+'" '+(state.match?'disabled':'')+'><span class="candidate-body"><span class="candidate-name">'+escape(p.name)+'</span><span class="candidate-meta"'+reason+'>'+escape(displayClub(p))+(clubForm.latest&&(!rad||clubForm.latest.date>=String(rad.date).slice(0,10))?' · '+escape([clubForm.latest.minutes!=null?clubForm.latest.minutes+' min':'',clubForm.latest.rating!=null?'Nota '+Number(clubForm.latest.rating).toFixed(1):'',clubForm.latest.goals?clubForm.latest.goals+' G':'',clubForm.latest.assists?clubForm.latest.assists+' A':''].filter(Boolean).join(' · ')):'')+(rad&&(!clubForm.latest||String(rad.date).slice(0,10)>clubForm.latest.date)?' · '+escape((Number.isFinite(rad.rating)?rad.rating.toFixed(1)+' · ':'')+(rad.min||0)+' min vs. '+rad.opponent):'')+((youthIds.has(p.id)||p.id==='facundo_herrera')&&!latestIds.has(p.id)&&candidateScope!=='youth'?' · Proyección':'')+'</span>'+(alert?'<span class="candidate-alert">'+escape(availabilityLabel(p))+'</span>':'')+'</span><span class="candidate-right">'+('<span class="candidate-form" title="Nivel de simulación: '+level+' · base '+attrs(p).rating+' · forma '+(clubForm.bonus>=0?'+':'')+clubForm.bonus.toFixed(1)+'">'+level+(delta?'<small class="candidate-level-delta '+(delta>0?'positive':'negative')+'">'+(delta>0?'+':'')+delta+'</small>':'')+'</span>')+'<span class="candidate-toggle '+(selected?'selected':'')+'" aria-hidden="true">'+(selected?'✓':'+')+'</span></span></button>'+
  '<button type="button" class="candidate-info" data-action="profile:'+escape(p.id)+'" aria-label="Ficha de '+escape(p.name)+'" title="Ver ficha">ⓘ</button></article>';
  }).join('')+(!list.length?'<div class="candidate-empty">'+(search.trim()&&!state.match?btn('Sumar '+escape(search.trim()),'quickadd','primary block'):'Sin resultados')+'</div>':'');
 }
@@ -751,13 +759,29 @@ function clubPositionPanel(p){
 }
 document.addEventListener('change',e=>{if(e.target.id!=='club-position-match')return;const p=player(e.target.dataset.player),q=p&&clubPositionRows(p)[Number(e.target.value)],card=$('#club-position-card');if(q&&card)card.innerHTML=clubPositionCard(p,q)});
 function rivalChooser(f){const known=state.fixtures.filter(q=>q.op!=='TBD'&&q.slot);return known.length>1?'<select id="board-rival-choice" aria-label="Elegir rival">'+known.map(q=>'<option value="'+escape(q.slot)+'" '+(q.slot===f.slot?'selected':'')+'>'+escape(loc(teams[q.op].name))+' · '+escape(nextLabel(q)||q.range)+'</option>').join('')+'</select>':''}
+function currentMatchText(m){
+ return [m.date?.split('-').reverse().join('/'),m.opponent?'vs. '+m.opponent:'',m.min===0?'Sin minutos':m.min!=null?m.min+' min':'',m.goals?m.goals+' G':'',m.assists?m.assists+' A':'',m.rating!=null?Number(m.rating).toFixed(1):''].filter(Boolean).join(' · ');
+}
+function currentMatchRows(rows){return '<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Rival</th><th>Min.</th><th>G</th><th>A</th><th>Nota</th></tr></thead><tbody>'+rows.map(m=>'<tr><td>'+escape(m.date.split('-').reverse().join('/'))+'</td><td>'+escape(m.opponent||'—')+'</td><td>'+fmt(m.min)+'</td><td>'+fmt(m.goals)+'</td><td>'+fmt(m.assists)+'</td><td>'+fmt(m.rating,1)+'</td></tr>').join('')+'</tbody></table></div>'}
+function latestClubPanel(p){const rows=clubCurrent.arg?.[p.id]?.matches||[];return rows.length?'<h3>Partidos de club · actualización durante el día</h3>'+currentMatchRows(rows):'';}
+function rivalClubPanel(op,roster=[]){
+ const rows=clubCurrent.rivals?.[op]||[];
+ const known=rows.filter(p=>p.matches?.some(m=>Date.parse(m.date)>=Date.now()-30*864e5)||p.availability),alerts=known.filter(p=>p.availability),rest=known.filter(p=>!p.availability).sort((a,b)=>(b.matches[0]?.date||'').localeCompare(a.matches[0]?.date||'')||(b.matches[0]?.rating||0)-(a.matches[0]?.rating||0));
+ const brief=p=>'<article class="rival-current-row"><div><b>'+escape(p.name)+'</b><small class="note">'+escape(p.club||'')+(p.watch?' · En observación':'')+'</small></div><div>'+ (p.availability?'<span class="reality-pill watch">'+escape(p.availability.title)+'</span><small class="note">'+escape(p.availability.date+' · '+p.availability.body)+'</small>':p.matches?.length?escape(currentMatchText(p.matches[0])):'<span class="note">Sin datos recientes verificados</span>')+'</div></article>';
+ const table=rows.length?'<div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Club</th><th>Último partido</th><th>Min. en 21 días registrados</th><th>Disponibilidad</th></tr></thead><tbody>'+rows.map(p=>{const m=p.matches?.[0],recent=(p.matches||[]).filter(x=>Date.parse(x.date)>=Date.now()-21*864e5);return '<tr><td><b>'+escape(p.name)+'</b>'+(p.watch?'<small class="note"> · En observación</small>':'')+'</td><td>'+escape(p.club||'—')+'</td><td>'+(m?escape(currentMatchText(m)):'—')+'</td><td>'+(recent.length?recent.reduce((n,x)=>n+(x.min||0),0):'—')+'</td><td>'+(p.availability?'<span class="reality-pill watch" title="'+escape(p.availability.body)+'">'+escape(p.availability.title)+'</span>':'Sin parte reciente')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="note">Seguimiento pendiente de la primera revisión de las fichas.</p>';
+ const checked=clubCurrent.checkedAt?new Date(clubCurrent.checkedAt).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'}):'Primera consulta automática pendiente';
+ return block('Estado actual · clubes y disponibilidad','<p class="note">'+escape(checked)+' · '+known.length+'/'+(rows.length||roster.length)+' con observaciones recientes. No es una previsión de convocatoria ni de alta médica.</p>'+[...alerts,...rest.slice(0,Math.max(0,3-alerts.length))].map(brief).join('')+'<details id="rival-club-detail" class="club-position-detail" '+(rivalClubExpanded?'open':'')+'><summary>Ver seguimiento de todos los jugadores</summary>'+table+'</details>','<span class="badge '+(clubCurrent.online===false?'yellow':'')+'">'+(clubCurrent.online===false?'Últimos datos conservados':'Seguimiento')+'</span>');
+}
+let rivalClubExpanded=false;
+document.addEventListener('toggle',e=>{if(e.target.id==='rival-club-detail')rivalClubExpanded=e.target.open},true);
 function rivalView(){
  let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+btn('Plan de partido','nav:tactics','primary')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
- if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>');
+ if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>')+rivalClubPanel(f.op);
  if(rivalObservedOp!==f.op){rivalMatch=0;rivalObservedOp=f.op;rivalMapMode='auto'}
  let m=r.matches[Math.min(rivalMatch,r.matches.length-1)],ref=positionRef(f.op,m),updates=[...(r.news||[]),...(reality.opponentUpdates||[]).filter(x=>x.op===f.op)].sort((a,b)=>b.date.localeCompare(a.date)),fed=r.federation||'JFA',hasNumbers=r.roster.some(p=>p.number!=null);
  return top(teamSmall(f.op)+' '+escape(side),subtitle,right)+
  '<div class="card pad rival-head"><div><h2>'+escape(r.coach.name)+'</h2><p><b>'+escape(r.coach.status)+'</b></p><p>'+escape(r.coach.bio)+'</p>'+sourceLink(r.coach.official,'Nombramiento '+fed)+' · '+sourceLink(r.coach.url,'Declaraciones / información')+'</div><div><small class="note">Revisión · '+escape(r.date)+'</small><p class="note">'+escape(r.context||'La evidencia corresponde al ciclo Moriyasu. Se actualizará con el primer material de Oiwa.')+'</p></div></div>'+
+ rivalClubPanel(f.op,r.roster)+
  (r.recentResults?block('Últimos partidos','<div class="rival-results">'+r.recentResults.map(q=>'<div><small>'+escape(q.date)+'</small><b>'+escape(q.score)+'</b><span>'+escape(q.op)+'</span></div>').join('')+'</div>'+sourceLink(r.resultsSource,'Historial oficial')):'')+
  '<div class="rival-layout"><section class="card"><div class="table-top"><div><h2>'+(ref?'Posiciones promedio':'Once inicial observado')+'</h2><small class="note">'+escape(m.date)+' · '+escape(m.shape||'Amistoso')+'</small></div><select id="rival-match" aria-label="Partido del rival">'+r.matches.map((q,i)=>'<option value="'+i+'" '+(i===rivalMatch?'selected':'')+'>'+escape(q.title)+'</option>').join('')+'</select></div>'+rivalMapControls(f.op,m)+rivalPitch(r,m,ref)+'<div class="pad"><p>'+escape(m.summary)+'</p>'+(m.subs?'<p class="note"><b>Cambios:</b> '+escape(m.subs)+'</p>':'')+sourceLink(m.url,'Informe '+fed)+(m.lineupSource?' · '+sourceLink(m.lineupSource,'Once oficial'):'')+'<div class="row-actions" style="margin-top:8px">'+btn('Cargar referencia privada','privateposition','secondary small')+'</div></div></section>'+block('Novedades',updates.map(n=>'<article class="rival-news"><small>'+escape(n.date)+' · '+escape(n.source)+'</small><h3>'+escape(n.title)+'</h3><p>'+escape(n.body)+'</p>'+sourceLink(n.url,'Fuente')+'</article>').join(''))+'</div>'+
  block('Cómo juega · ideas para Argentina','<p class="note">Observaciones de partidos y propuestas de preparación; contrastar con vídeo y con la convocatoria de marzo.</p><div class="rival-analysis">'+r.analysis.map((a,i)=>'<article><span class="badge">'+escape(PLAN_FIELDS.find(([k])=>k===a.phase)?.[1]||a.phase)+'</span><h3>'+escape(a.title)+'</h3><b>Observación</b><p>'+escape(a.evidence)+' '+sourceLink(a.url,fed)+'</p><b>Propuesta Argentina</b><p>'+escape(a.idea)+'</p>'+btn('Añadir idea a mi plan','rivalidea:'+i,'secondary small')+'</article>').join('')+'</div>')+
@@ -1413,7 +1437,7 @@ function profileModal(id){
  let p=player(id);if(!p)return;let f=feedFor(p),ok=f?.status==='ok';
  const stat=(lab,val)=>'<div><small>'+lab+'</small><b>'+val+'</b></div>';
  const details=ok?'<div class="scout-detail">'+stat('Club según proveedor',escape(f.club||'—'))+stat('Últimos 5 · nota',fmt(f.recentAvg,2))+stat('Últimos 5 · minutos',fmt(f.recentMinutes))+stat('Últimos 5 · goles',fmt(f.recentGoals))+stat('Últimos 5 · asistencias',fmt(f.recentAssists))+stat('Último partido',dateLabel(f.latest))+'</div><p class="note">Consultado '+dateLabel(f.updated)+' · Fuente: <a class="data-link" href="'+sourceHost+'/es/player/'+encodeURIComponent(f.slug)+'" target="_blank" rel="noopener">AlmanacStats</a>. Los partidos pueden incluir club y selección. Las fichas del proveedor pueden estar atrasadas y discrepar del club editorial; se indica la última aparición publicada.</p><div class="table-wrap" style="margin:14px 0"><table><thead><tr><th>Fecha</th><th>Rival</th><th>Min.</th><th>G</th><th>A</th><th>Nota</th></tr></thead><tbody>'+(f.matches||[]).map(m=>'<tr><td>'+dateLabel(m.date)+'</td><td>'+escape(m.opponent)+'</td><td>'+fmt(m.min)+'</td><td>'+fmt(m.goals)+'</td><td>'+fmt(m.assists)+'</td><td>'+fmt(m.rating,2)+'</td></tr>').join('')+'</tbody></table></div><h3>Estadísticas de carrera disponibles</h3><div class="scout-detail">'+stat('Duelos ganados %',fmt(f.stats.duels))+stat('Duelos / 90',fmt(f.stats.duels90,2))+stat('Entradas / 90',fmt(f.stats.tackles90,2))+stat('Intercepciones / 90',fmt(f.stats.interceptions90,2))+stat('Pases / 90',fmt(f.stats.passes90,2))+stat('Pases clave / 90',fmt(f.stats.key90,2))+'</div><p class="note">Muestra histórica de '+fmt(f.stats.sample)+' partidos registrados por la fuente; no corresponde necesariamente a la temporada actual. No hay datos físicos de velocidad.</p>':'<p class="notice">'+escape(f?.issue||'Todavía no hay datos en línea para este jugador.')+' La valoración '+attrs(p).rating+' es un parámetro de simulación, no una nota real.</p>';
- modal(p.name,'<div class="row-actions" style="margin-bottom:10px">'+btn('Editar ficha','editplayer:'+p.id,'secondary',state.match?'disabled':'')+btn('Registrar novedad','playernote:'+p.id,'primary')+'</div><div class="pill-summary"><span class="badge">'+escape(p.roles.join(' / '))+'</span><span class="badge">Nac. '+(p.y||'pendiente')+'</span><span class="badge">Juego '+gameLevel(p)+' / 100 · base '+attrs(p).rating+'</span></div>'+candidateDossier(p)+radarProfile(p)+clubPositionPanel(p)+details+'<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><label for="profile-slug" style="font-weight:700;font-size:13px">Identificador de la ficha (o enlace de AlmanacStats)</label><input id="profile-slug" style="width:100%;margin:7px 0 12px" value="'+escape(feedLinks[feedKey(p)]||p.slug||slugify(p.name))+'"><div class="row-actions">'+btn('Vincular ficha','linkslug:'+p.id,'secondary')+btn('Consultar datos','syncplayer:'+p.id,'primary',syncing?'disabled':'')+btn(state.squad.includes(id)?'Quitar de convocatoria':'Convocar','call:'+id,'secondary',state.match?'disabled':'')+btn('Archivar candidato','archive:'+id,'danger',state.match?'disabled':'')+'</div><p class="note" style="margin-top:12px">Verificamos nombre y año cuando el proveedor los informa. Los datos de juego y la elegibilidad siguen sujetos a revisión manual.</p>');
+ modal(p.name,'<div class="row-actions" style="margin-bottom:10px">'+btn('Editar ficha','editplayer:'+p.id,'secondary',state.match?'disabled':'')+btn('Registrar novedad','playernote:'+p.id,'primary')+'</div><div class="pill-summary"><span class="badge">'+escape(p.roles.join(' / '))+'</span><span class="badge">Nac. '+(p.y||'pendiente')+'</span><span class="badge">Juego '+gameLevel(p)+' / 100 · base '+attrs(p).rating+'</span></div>'+candidateDossier(p)+radarProfile(p)+clubPositionPanel(p)+latestClubPanel(p)+details+'<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><label for="profile-slug" style="font-weight:700;font-size:13px">Identificador de la ficha (o enlace de AlmanacStats)</label><input id="profile-slug" style="width:100%;margin:7px 0 12px" value="'+escape(feedLinks[feedKey(p)]||p.slug||slugify(p.name))+'"><div class="row-actions">'+btn('Vincular ficha','linkslug:'+p.id,'secondary')+btn('Consultar datos','syncplayer:'+p.id,'primary',syncing?'disabled':'')+btn(state.squad.includes(id)?'Quitar de convocatoria':'Convocar','call:'+id,'secondary',state.match?'disabled':'')+btn('Archivar candidato','archive:'+id,'danger',state.match?'disabled':'')+'</div><p class="note" style="margin-top:12px">Verificamos nombre y año cuando el proveedor los informa. Los datos de juego y la elegibilidad siguen sujetos a revisión manual.</p>');
  loadClubPositions(p);
 }
 function linkSlug(id){let p=player(id),el=$('#profile-slug');if(!p||!el)return;let value=el.value.trim();try{if(value.startsWith('http')){let u=new URL(value);if(!['almanacstats.com','www.almanacstats.com','api.almanacstats.com'].includes(u.hostname))throw Error();let m=u.pathname.match(/(?:\/player\/)([a-z0-9-]+)/);if(!m)throw Error();value=m[1]}if(!/^[a-z0-9-]{2,100}$/.test(value))throw Error();feedLinks[feedKey(p)]=value;put('argentina2030-feed-links-v1',feedLinks);delete feedCache[feedKey(p)];put('argentina2030-public-feed-v1',feedCache);notify('Identificador vinculado. Consultá la ficha.');profileModal(id)}catch{notify('Introducí un identificador o enlace válido de AlmanacStats.')}}
@@ -1794,9 +1818,9 @@ function activityToday(limit=12){
 function dailySummary(){
  const n=(dailyStatus.parts||[]).reduce((t,p)=>t+(p.ok||0),0),total=dailyStatus.total||54;
  const date=dailyStatus.lastAttempt?new Date(dailyStatus.lastAttempt).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'}):'Primera consulta nocturna pendiente';
- return '<div class="daily-status"><div><strong>Actualización diaria</strong><small>Informe editorial: '+escape(reality.reviewed||reality.updated)+' · Estadísticas compartidas: '+escape(date)+'</small></div><span class="badge '+(n?'green':'yellow')+'">'+n+'/'+total+' fichas consultadas</span></div><p class="note">Consulta del proveedor al cierre del día, desde las 21 h de Argentina. Una ficha sin actualizar queda pendiente; no se inventan estadísticas, lesiones ni altas.</p>';
+ return '<div class="daily-status"><div><strong>Actualización diaria</strong><small>Informe editorial: '+escape(reality.reviewed||reality.updated)+' · Estadísticas compartidas: '+escape(date)+'</small></div><span class="badge '+(n?'green':'yellow')+'">'+n+'/'+total+' fichas consultadas</span></div><p class="note">Consulta de partidos finalizados cada 10 minutos; revisión de fichas completa al cierre del día. Una ficha sin actualizar queda pendiente; no se inventan estadísticas, lesiones ni altas.</p>';
 }
-function dailyUpdates(){return dailySummary()+block('Agenda de clubes y actuaciones',activityToday(),btn('Ver seguimiento','nav:scouting','secondary small'))+block('Disponibilidad y lesiones',Object.entries(reality.availability||{}).filter(([id])=>player(id)&&isPriority(player(id))).map(([id])=>'<article class="activity-row"><div><button class="text-player" data-action="profile:'+escape(id)+'"><b>'+escape(player(id).name)+'</b></button>'+availabilityPanel(player(id))+'</div></article>').join('')||'<p class="note">No hay partes documentados incorporados en esta revisión. No equivale a que todos estén disponibles.</p>')}
+function dailyUpdates(){return dailySummary()+currentArgentinaPanel()+block('Agenda de clubes y actuaciones',activityToday(),btn('Ver seguimiento','nav:scouting','secondary small'))+block('Disponibilidad y lesiones',[...new Set([...Object.keys(reality.availability||{}),...Object.keys(clubCurrent.arg||{}).filter(id=>clubCurrent.arg[id].availability)])].map(id=>[id,player(id)?availabilityOf(player(id)):null]).filter(([id,n])=>n&&player(id)&&isPriority(player(id))).map(([id])=>'<article class="activity-row"><div><button class="text-player" data-action="profile:'+escape(id)+'"><b>'+escape(player(id).name)+'</b></button>'+availabilityPanel(player(id))+'</div></article>').join('')||'<p class="note">No hay partes documentados incorporados en esta revisión. No equivale a que todos estén disponibles.</p>')}
 function refreshVisibleData(){updateShell();if($('#modal').hidden&&(page==='home'||page==='news'||page==='competition'||page==='rival'||page==='minutes'||page==='history'))render();else if(page==='squad'&&$('#player-table')&&!squadDrag)refreshSquadCandidates();else if(page==='scouting'&&$('#scout-table'))$('#scout-table').innerHTML=scoutTable();}
 function mergeEditorial(b){
  if(!b?.reviewed||b.reviewed<(reality.reviewed||reality.updated)||!Array.isArray(b.news)||!Array.isArray(b.activity))return;
@@ -1827,6 +1851,18 @@ function mergeRadarData(d){
  if(d.status)radarStatus=d.status;
  put('argentina2030-radar-rows-v1',radarRows);put('argentina2030-radar-evidence-v1',radarEvidence);put('argentina2030-radar-status-v1',radarStatus);put('argentina2030-public-feed-v1',feedCache);
  players=buildPlayers(teamCode);for(const p of players)if(!state.playerData[p.id])state.playerData[p.id]={rating:p.rating,fitness:98,form:70,caps:0,goals:0};
+}
+function currentArgentinaPanel(){
+ const rows=Object.entries(clubCurrent.arg||{}).flatMap(([id,p])=>(p.matches||[]).map(m=>({id,m}))).filter(x=>player(x.id)&&isPriority(player(x.id))&&Date.parse(x.m.date)>=Date.now()-3*864e5).sort((a,b)=>b.m.date.localeCompare(a.m.date)||(b.m.mid||0)-(a.m.mid||0)).slice(0,12);
+ return rows.length?block('Últimas actuaciones',rows.map(({id,m})=>'<article class="rival-current-row"><div><button class="text-player" data-action="profile:'+escape(id)+'"><b>'+escape(player(id).name)+'</b></button><small class="note">'+escape(m.club)+'</small></div><div>'+escape(currentMatchText(m))+'<small class="note">Nivel de juego '+gameLevel(player(id))+'</small></div></article>').join('')):'';
+}
+async function loadClubCurrent(){
+ if(clubCurrentBusy||document.hidden||!navigator.onLine||!/^https?:$/.test(location.protocol))return;
+ clubCurrentBusy=true;try{
+  const r=await fetch('/api/club-current',{cache:'no-cache',signal:AbortSignal.timeout(12000)});if(!r.ok)return;const d=await r.json();
+  if(!d.arg||!d.rivals)return;
+  const changed=JSON.stringify(d)!==JSON.stringify(clubCurrent);if(changed){clubCurrent=d;put('argentina2030-club-current-v1',d);refreshVisibleData()}
+ }catch{}finally{clubCurrentBusy=false}
 }
 async function loadDailyData(){
  if(dailyBusy||typeof location==='undefined'||!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1981,6 +2017,10 @@ render();
 receiveShareLink();
 receiveDrillLink();
 setTimeout(loadDailyData,300);
+setTimeout(loadClubCurrent,450);
+setInterval(loadClubCurrent,90*1000);
+window.addEventListener('online',loadClubCurrent);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadClubCurrent()});
 setTimeout(autoSyncCheck,2200);
 setInterval(loadDailyData,10*60*1000);
 setInterval(autoSyncCheck,60*1000);

@@ -30,7 +30,8 @@ test('static, health, initial verified editorial, weekly and daily routes',async
  assert.equal((await (await req(env,'/api/daily-data')).json()).total,54);
  assert.equal((await req(env,'/.netlify/functions/editorial')).status,200);
 });
-test('D1 chat writes, reads, origin check, rate limiting',async()=>{
+test('D1 chat writes, reads, origin check, rate limiting',async(t)=>{
+ t.mock.method(Date,'now',()=>Date.parse('2026-12-26T19:30:00Z'));
  const env=makeEnv(),url='/api/chat?team=ARG',input={author:'Prueba',text:'Mensaje comprobado'};
  const init={method:'POST',headers:{origin:base,'CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify(input)};
  assert.equal((await req(env,url,init)).status,201);
