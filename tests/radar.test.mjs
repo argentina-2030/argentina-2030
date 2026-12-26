@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {refreshRadarSlot,verifiedCandidate,noteworthy,radarView} from '../src/lib/radar.mjs';
+import {fixtureTargets,matchTargets,extractPositions,refreshPositionSlot,positionStatus} from '../src/lib/position-provider.mjs';
+const mockStore=()=>{const m=new Map();return {get:async k=>m.get(k)||null,setJSON:async(k,v)=>m.set(k,structuredClone(v)),m}};
+const now=Date.parse('2026-12-27T03:00:00Z');
+const match={mid:21,status:'FT',start_at:'2026-12-26 18:00:00+00',league:{name:'Premier League',country:'England'},home:{slug:'test-club',name:'Test Club',national:false},away:{slug:'other-city',name:'Other City',national:false},lineup_home:[{slug:'prueba-nuevo',name:'Prueba Nuevo',position:'Defender',rating:'8.1',minutes:90,goals:0,assists:0},{slug:'prueba-otro',name:'Prueba Otro',position:'Attack',rating:'9.0',minutes:70,goals:2,assists:0}],lineup_away:[]};
+const profile={slug:'prueba-nuevo',name:'Prueba Nuevo',dob:'2003-03-02',position:'Defender',nationality:{name:'Argentina'},club:{name:'Test Club',slug:'test-club'},form:[],season:[]};
+test('radar verifies nationality, scans unlisted high-rated defenders, preserves earlier records and no false callups',async()=>{
+ assert(noteworthy(match.lineup_home[0]));assert(!noteworthy({rating:9,minutes:5,goals:0}));
+ assert.equal(verifiedCandidate(match.lineup_home[0],{...profile,nationality:{name:'Spain'}},match,'home',now),null);
+ const store=mockStore();let paths=[];
+ const fetcher=async url=>{paths.push(url);return Response.json({data:url.includes('/matches?')?[match]:url.includes('/match/')?match:url.includes('prueba-nuevo')?profile:{...profile,slug:'prueba-otro',name:'Prueba Otro',nationality:{name:'Uruguay'}}})};
+ await refreshRadarSlot(0,store,{now,fetcher,pause:async()=>{}});
+ await refreshRadarSlot(1,store,{now,fetcher,pause:async()=>{}});
+ const found=await store.get('player/radar-prueba-nuevo');assert(found);assert.equal(found.match.rating,8.1);assert.equal(found.group,'D');assert.equal(found.role,'PD');
+ assert.equal(await store.get('player/radar-prueba-otro'),null);
+ assert.equal(radarView([found],await store.get('status'),now).players[0].matches.length,1);
+ assert(paths.some(p=>p.includes('/profile')));
+});
+test('position integration checks club + opponent, date, exact player and observed keeper; no synthetic or incomplete position',async()=>{
+ const date='2026-12-26',profileMap={p:{name:'Prueba Nuevo',slug:'prueba-nuevo',matches:[{club:'Test Club',opponent:'Other City',clubMatch:true,date:'2026-12-26 18:00:00+00',min:90}]}};
+ const targets=fixtureTargets(profileMap,[],date);
+ const e={id:12,startTimestamp:Date.parse('2026-12-26T18:00:00Z')/1000,status:{type:'finished'},homeTeam:{name:'Test FC'},awayTeam:{name:'Other City'}};
+ const item=matchTargets([e],targets,date)[0];assert(item);assert.equal(item.targets[0].side,'home');
+ const data={home:[{player:{position:'G'},averageX:9,averageY:48,pointsCount:12},{player:{name:'Prueba Nuevo',slug:'prueba-nuevo',position:'D'},averageX:38,averageY:21,pointsCount:35}],away:[]};
+ const rows=extractPositions(data,item);assert.equal(rows[0].row.x,21);assert.equal(rows[0].row.y,62);assert.equal(rows[0].row.samples,35);
+ assert.deepEqual(extractPositions({home:data.home.slice(1)},item),[]);
+ assert.deepEqual(matchTargets([{...e,awayTeam:{name:'Other Rovers'}}],targets,date),[]);
+ const store=mockStore();let calls=0;
+ await refreshPositionSlot(0,store,{now,key:null,fetcher:async()=>{calls++}});assert.equal(calls,0);
+ const fetcher=async(u,opt)=>{assert.equal(opt.headers['x-api-key'],'example-test-key');calls++;return Response.json(u.includes('/schedule/')?{success:true,events:[e],totalPages:1}:{success:true,matchId:12,data})};
+ await refreshPositionSlot(0,store,{now,key:'example-test-key',profiles:profileMap,fetcher});
+ await refreshPositionSlot(4,store,{now,key:'example-test-key',fetcher});
+ assert.equal((await store.get('player/p'))[0].y,62);assert.equal(calls,2);
+ assert.equal((await positionStatus(store,true)).mapped,1);
+ assert(!JSON.stringify(await positionStatus(store,true)).includes('example-test-key'));
+});

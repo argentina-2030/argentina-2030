@@ -78,3 +78,10 @@ test('a newer versioned editorial is visible even if an older D1 edit exists',as
  await store.setJSON('latest',{...seed,reviewed:'2026-12-25'});
  assert.equal((await (await req(env,'/api/editorial')).json()).reviewed,seed.reviewed);
 });
+
+test('radar and per-player position endpoints show honest activation status',async()=>{
+ const env=makeEnv();
+ const r=await (await req(env,'/api/radar')).json();assert.deepEqual(r.players,[]);assert.equal(r.status,null);
+ const p=await (await req(env,'/api/club-positions?id=alexis')).json();assert.equal(p.status.enabled,false);assert.deepEqual(p.rows,[]);
+ assert.equal((await req(env,'/api/club-positions?id=../bad')).status,400);
+});
