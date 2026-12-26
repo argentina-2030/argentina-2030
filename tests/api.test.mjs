@@ -72,3 +72,9 @@ test('agenda only includes tracked, verified clubs and keeps manual fixtures',()
  const merged=mergeAgenda(seed.clubAgenda,{days:{'2026-12-26':rows}},now);
  assert.equal(merged.filter(x=>x.date==='2026-12-26'&&x.players.includes('alexis')).length,1);
 });
+
+test('a newer versioned editorial is visible even if an older D1 edit exists',async()=>{
+ const env=makeEnv(),store=storage(env.DB,'editorial');
+ await store.setJSON('latest',{...seed,reviewed:'2026-12-25'});
+ assert.equal((await (await req(env,'/api/editorial')).json()).reviewed,seed.reviewed);
+});

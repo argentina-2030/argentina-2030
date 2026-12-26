@@ -2,7 +2,7 @@ import {storage} from './store.mjs';
 import {getDaily,refreshPart,PARTS} from './lib/live.mjs';
 import {getClubLive} from './lib/club-live.mjs';
 import {refreshAgendaSlot,mergeAgenda} from './lib/agenda-refresh.mjs';
-import {previousWeek,refreshWeekFixtures,refreshWeekGroup,publishWeek} from './lib/weekly.mjs';
+import {previousWeek,refreshWeekFixtures,refreshWeekGroup,publishWeek,dailyRoster} from './lib/weekly.mjs';
 import {validateEditorial,mergeNationalMinutes} from './lib/editorial-schema.mjs';
 import clubAgenda from './lib/club-agenda.mjs';
 import nationalMinutes from './lib/national-minutes.mjs';
@@ -10,13 +10,27 @@ import weeklySeed from './lib/weekly-seed.mjs';
 import editorialSeed from './seed/editorial.json' with {type:'json'};
 import reportSeed from './seed/weekly-data.json' with {type:'json'};
 
-const VERSION='19.5.0-cf.1';
+const VERSION='19.5.1-cf.2';
 const headers={'x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow','referrer-policy':'same-origin'};
 const json=(value,status=200,cache='no-store')=>Response.json(value,{status,headers:{...headers,'cache-control':cache}});
 const noMethod=()=>json({error:'Método no permitido'},405);
 const clean=(str,max)=>typeof str==='string'?str.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,'').trim().slice(0,max):'';
+// A validated editorial seed committed to GitHub is the daily publish path. Preserve
+// newer authenticated D1 edits; use the newer Git revision when the day or revision advances.
+function editorialStorage(env){
+ const raw=storage(env.DB,'editorial');
+ return {...raw,async get(key){
+  const saved=await raw.get(key);
+  if(key!=='latest')return saved;
+  if(!saved)return structuredClone(editorialSeed);
+  const seedNewer=editorialSeed.reviewed>saved.reviewed||
+    editorialSeed.reviewed===saved.reviewed&&Date.parse(editorialSeed.publishedAt||'')>Date.parse(saved.publishedAt||'');
+  if(!seedNewer)return saved;
+  return {...editorialSeed,nationalMinutes:mergeNationalMinutes(saved.nationalMinutes,editorialSeed.nationalMinutes)};
+ }};
+}
 const stores=env=>({
- editorial:storage(env.DB,'editorial',{latest:editorialSeed}),
+ editorial:editorialStorage(env),
  daily:storage(env.DB,'daily'),
  weekly:storage(env.DB,'weekly'),
  live:storage(env.DB,'club-live'),
@@ -73,7 +87,7 @@ async function chat(req,env,url){
 }
 async function weekly(env) {
   // The database keeps all weeks. Read the latest reports without issuing one D1 query per week.
-  const {results}=await env.DB.prepare("SELECT value FROM kv WHERE namespace='weekly' AND key LIKE 'report/%' ORDER BY key DESC LIMIT 110").all();
+  const {results}=await env.DB.prepare("SELECT value FROM kv WHERE namespace='weekly' AND key LIKE 'report/%' ORDER BY key DESC LIMIT 240").all();
   const map=new Map([...weeklySeed,...(reportSeed.reports||[])].map(x=>[x.start,x]));
   for(const row of results){const report=JSON.parse(row.value);if(report?.start&&Array.isArray(report.rows))map.set(report.start,report)}
   return {reports:[...map.values()].sort((a,b)=>b.start.localeCompare(a.start)),source:'AlmanacStats',publication:'Lunes 08:00 (Argentina)'};
@@ -109,14 +123,14 @@ export async function scheduled(controller,env){
   if(controller.cron===CRON_DAILY){
     const index=hour*30+Math.floor(minute/2);
     const group=index<14?0:index<28?1:index<40?2:3;
-    if(index<54){const offset=[0,14,28,40][group],part=PARTS[group];return runJob(s,'daily/'+part+'/'+(index-offset),today,()=>refreshPart(part,s.daily,{playerSlot:index-offset}))}
+    if(index<54){const offset=[0,14,28,40][group],part=PARTS[group];return runJob(s,'daily/'+part+'/'+(index-offset),today,async()=>refreshPart(part,s.daily,{playerSlot:index-offset,tracked:dailyRoster(await s.editorial.get('latest'))}))}
   }
   if(controller.cron===CRON_WEEKLY){
     const i=Math.floor(minute/15),slot=minute%15;
     return runJob(s,'weekly/group-'+i+'/'+slot,today,()=>refreshWeekGroup(i,s.weekly,s.editorial,{playerSlot:slot}));
   }
   if(controller.cron===CRON_FIXTURES){const slot=minute/3;return runJob(s,'weekly/fixtures/'+slot,today,()=>refreshWeekFixtures(s.weekly,{daySlot:slot}));}
-  if(controller.cron===CRON_AGENDA){const slot=minute/5;return runJob(s,'agenda/'+slot,today,()=>refreshAgendaSlot(slot,s.agenda,async()=>(await getDaily(s.daily)).profiles));}
+  if(controller.cron===CRON_AGENDA){const slot=minute/5;return runJob(s,'agenda/'+slot,today,async()=>{const tracked=dailyRoster(await s.editorial.get('latest'));return refreshAgendaSlot(slot,s.agenda,async()=>(await getDaily(s.daily,tracked)).profiles,{tracked})});}
   if(controller.cron===CRON_PUBLISH)return runJob(s,'weekly/publish',today,()=>publishWeek(s.weekly,s.editorial,{maxDetails:4}));
 }
 
@@ -137,7 +151,7 @@ export default {
       if(name==='editorial')return await editorial(req,env,s);
       if(name==='chat')return await chat(req,env,url);
       if(req.method!=='GET')return noMethod();
-      if(name==='daily-data')return json(await getDaily(s.daily),200,'public,max-age=180');
+      if(name==='daily-data')return json(await getDaily(s.daily,dailyRoster(await s.editorial.get('latest'))),200,'public,max-age=180');
       if(name==='weekly-data')return json(await weekly(env),200,'public,max-age=120');
       if(name==='club-live'){
         // Lock each minute to avoid duplicate provider calls from several viewers.
@@ -151,8 +165,8 @@ export default {
       }
       if(name==='status'){
         // Exposes task timestamps, not secret keys or personal messages.
-        const daily=await getDaily(s.daily),agenda=await s.agenda.get('current'),publish=await s.jobs.get('weekly/publish');
-        return json({version:VERSION,now:new Date().toISOString(),daily:{lastAttempt:daily.lastAttempt,total:daily.total,parts:daily.parts},agendaChecked:agenda?.checkedAt||null,weekly:publish});
+        const daily=await getDaily(s.daily,dailyRoster(await s.editorial.get('latest'))),agenda=await s.agenda.get('current'),publish=await s.jobs.get('weekly/publish');
+        return json({version:VERSION,now:new Date().toISOString(),daily:{lastAttempt:daily.lastAttempt,lastVerified:daily.lastVerified,total:daily.total,parts:daily.parts},agendaChecked:agenda?.checkedAt||null,weekly:publish});
       }
       return json({error:'No encontrado'},404);
     }catch(error){console.warn('Argentina 2030 API',name,error?.name);return json({error:'Servicio temporalmente no disponible'},503)}

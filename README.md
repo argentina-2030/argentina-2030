@@ -1,7 +1,7 @@
 # Argentina 2030
 
 Plataforma de trabajo de fútbol y simulación de la Selección Argentina.
-Versión 19.5, adaptada a Cloudflare Workers y D1.
+Versión 19.5.1, adaptada a Cloudflare Workers y D1.
 
 ## Publicación automática
 Repositorio público de un juego de fútbol, sin credenciales ni datos privados. Desde Cloudflare Dashboard → Workers & Pages → Create application → Import a repository, seleccionar este repositorio y la rama `main`. Nombre del Worker: `argentina-2030`. Plan Workers Free. Directorio raíz: `/`.
@@ -18,3 +18,11 @@ Repositorio público de un juego de fútbol, sin credenciales ni datos privados.
 - Para migrar borradores locales anteriores, exportar partida y volver a importarla en la nueva URL. Conservar el sitio anterior hasta completar la verificación.
 
 Más detalles en `LEEME.md`.
+
+## Mantenimiento 2027–2030
+
+- URL de producción: https://argentina-2030.matiasmanna.workers.dev/. Mantener Worker, rama main y D1 sin cambios de identidad.
+- El cron consulta 54 prioridades que se recalculan desde la convocatoria y candidatos editoriales vigentes. La agenda se genera a partir de clubes comprobados; el reporte semanal conserva hasta 240 semanas visibles, además del histórico de minutos de la Selección.
+- El informe editorial diario se versiona en `src/seed/editorial.json` por GitHub; un commit a main despliega una revisión en la misma URL. Usar fechas y evidencia verificadas; los cambios posteriores de calendario requieren adaptar el año y rivales a los anuncios oficiales.
+- `/api/status` muestra la última consulta y la última observación válida por separado; la disponibilidad de datos depende de las fuentes externas. Si no hay nuevos registros válidos, se conserva lo anterior.
+- La síntesis táctica propia de Corea se incorpora en `public/rival-scout.js`; es una referencia histórica, no una convocatoria futura. No publicar informes internos ni archivos originales.

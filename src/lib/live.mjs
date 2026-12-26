@@ -2,7 +2,7 @@ import roster from './priority-roster.mjs';
 export const SOURCE='https://almanacstats.com';
 export const PROVIDER='https://api.almanacstats.com/v1/player/';
 export const PARTS=['core-a','core-b','alternatives-a','alternatives-b'];
-const groups=[roster.slice(0,14),roster.slice(14,28),roster.slice(28,40),roster.slice(40,56)];
+const groupsFor=tracked=>[tracked.slice(0,14),tracked.slice(14,28),tracked.slice(28,40),tracked.slice(40,54)];
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const num=v=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?null:Number(v);
 const str=(v,max=140)=>typeof v==='string'?v.trim().slice(0,max):null;
@@ -21,8 +21,8 @@ export function parseProfile(d,slug,now=Date.now()){
  const rated=season.filter(r=>num(r.rating)>0&&num(r.appearances)>0),den=rated.reduce((n,r)=>n+num(r.appearances),0);
  return {status:'ok',slug,updated:now,name:str(d.name),club:str(d.club?.name),clubSlug:str(d.club?.slug),dob:str(d.dob),nationality:str(d.nationality?.name),height:num(d.height_cm),foot:str(d.foot),latest:matches[0]?.date||null,recentCount:matches.length,recentAvg:avg(matches.map(m=>m.rating).filter(Number.isFinite)),recentMinutes:sum(matches,'min'),recentGoals:sum(matches,'goals'),recentAssists:sum(matches,'assists'),matches,season:{apps:sum(season,'appearances'),minutes:sum(season,'minutes'),goals:sum(season,'goals'),assists:sum(season,'assists'),rating:den?rated.reduce((n,r)=>n+num(r.rating)*num(r.appearances),0)/den:null},stats:{duels:num(d.stats?.duel_won),duels90:num(d.stats?.duels_p90),tackles90:num(d.stats?.tackles_p90),interceptions90:num(d.stats?.interceptions_p90),passes90:num(d.stats?.passes_p90),key90:num(d.stats?.key_passes_p90),goals90:num(d.stats?.goals_p90),sample:num(d.stats?.matches)}};
 }
-export async function refreshPart(part,store,{fetcher=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms)),clock=()=>Date.now(),playerSlot=null}={}){
- const group=groups[PARTS.indexOf(part)];if(!group)throw new Error('unknown segment');
+export async function refreshPart(part,store,{fetcher=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms)),clock=()=>Date.now(),playerSlot=null,tracked=roster}={}){
+ const group=groupsFor(tracked)[PARTS.indexOf(part)];if(!group)throw new Error('unknown segment');
  const wanted=playerSlot===null?group:group.slice(playerSlot,playerSlot+1);
  const old=await store.get(part,{type:'json'})||{},profiles={...(old.profiles||{})},checks=playerSlot===null?{}:{...(old.checks||{})};let ok=0,missing=0,errors=0,rateLimited=false;
  const started=clock(),pending=[];
@@ -43,13 +43,23 @@ export async function refreshPart(part,store,{fetcher=fetch,pause=ms=>new Promis
   })();pending.push(job);
  }
  await Promise.all(pending);
- if(playerSlot!==null){const date=new Date(clock()).toISOString().slice(0,10),today=Object.values(checks).filter(q=>q.at&&new Date(q.at).toISOString().slice(0,10)===date);ok=today.filter(q=>q.status==='ok').length;missing=today.filter(q=>q.status==='missing'||q.status==='identity').length;errors=today.filter(q=>q.status==='error').length;}
+ if(playerSlot!==null){const date=new Date(clock()).toISOString().slice(0,10),today=group.map(p=>checks[p.id]).filter(q=>q?.at&&new Date(q.at).toISOString().slice(0,10)===date);ok=today.filter(q=>q.status==='ok').length;missing=today.filter(q=>q.status==='missing'||q.status==='identity').length;errors=today.filter(q=>q.status==='error').length;}
  const snapshot={part,attemptedAt:clock(),target:group.length,ok,missing,errors,profiles,checks};
  await store.setJSON(part,snapshot);
  return snapshot;
 }
-export async function getDaily(store){
+export async function getDaily(store,tracked=roster){
  const parts=await Promise.all(PARTS.map(key=>store.get(key,{type:'json'})));
- const valid=parts.filter(Boolean);
- return {source:SOURCE,lastAttempt:Math.max(0,...valid.map(x=>x.attemptedAt||0)),total:roster.length,parts:valid.map(({part,attemptedAt,target,ok,missing,errors})=>({part,attemptedAt,target,ok,missing,errors})),profiles:Object.assign({},...valid.map(p=>p.profiles||{})),checks:Object.assign({},...valid.map(p=>p.checks||{}))};
+ const valid=parts.filter(Boolean),profiles={},checks={};
+ // A player can move to another segment after a new call-up; use only the newest observation.
+ for(const p of valid){
+  for(const [id,v] of Object.entries(p.profiles||{}))if(!profiles[id]||v.updated>profiles[id].updated)profiles[id]=v;
+  for(const [id,v] of Object.entries(p.checks||{}))if(!checks[id]||v.at>checks[id].at)checks[id]=v;
+ }
+ const groups=groupsFor(tracked),today=new Date(Math.max(0,...valid.map(x=>x.attemptedAt||0))).toISOString().slice(0,10);
+ const counts=groups.map((group,i)=>{
+  const current=group.map(p=>checks[p.id]).filter(q=>q?.at&&new Date(q.at).toISOString().slice(0,10)===today);
+  return {part:PARTS[i],attemptedAt:parts[i]?.attemptedAt||0,target:group.length,ok:current.filter(q=>q.status==='ok').length,missing:current.filter(q=>q.status==='missing'||q.status==='identity').length,errors:current.filter(q=>q.status==='error').length};
+ });
+ return {source:SOURCE,lastAttempt:Math.max(0,...valid.map(x=>x.attemptedAt||0)),lastVerified:Math.max(0,...Object.values(profiles).map(p=>p.updated||0)),total:tracked.length,parts:valid.length?counts:[],profiles,checks};
 }

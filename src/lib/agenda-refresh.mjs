@@ -7,8 +7,8 @@ const normalize=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').
 const verifiedClub=(p,t)=>p.clubSlug&&t?.slug&&p.clubSlug===t.slug||p.club&&t?.name&&normalize(p.club)===normalize(t.name);
 const parseKick=m=>Date.parse(String(m.start_at||'').replace(' ','T').replace(/\+00$/,'Z'));
 const stage=s=>['FT','AET','PEN'].includes(s)?'finished':['PST','POSTPONED'].includes(s)?'postponed':['CANC','ABD','AWD','WO'].includes(s)?'cancelled':'scheduled';
-export function fromFixtures(raw,profiles,now=Date.now()){
- const tracked=roster.filter(p=>profiles[p.id]?.status==='ok'&&now-profiles[p.id].updated<14*86400000);
+export function fromFixtures(raw,profiles,now=Date.now(),trackedRoster=roster){
+ const tracked=trackedRoster.filter(p=>profiles[p.id]?.status==='ok'&&now-profiles[p.id].updated<14*86400000);
  const result=[];
  for(const m of Array.isArray(raw)?raw:[]){
   const kick=parseKick(m);if(!Number.isSafeInteger(m?.mid)||!Number.isFinite(kick)||!m.home?.name||!m.away?.name||!m.home.slug||!m.away.slug||m.home.national||m.away.national||m.home.slug==='argentina'||m.away.slug==='argentina')continue;
@@ -20,12 +20,12 @@ export function fromFixtures(raw,profiles,now=Date.now()){
  }
  return result;
 }
-export async function refreshAgendaSlot(daySlot,store,daily,{now=Date.now(),fetcher=fetch}={}){
+export async function refreshAgendaSlot(daySlot,store,daily,{now=Date.now(),fetcher=fetch,tracked=roster}={}){
  const date=shift(localDay(now),daySlot),response=await fetcher(API+'/matches?date='+date+'&limit=200&prio=1',{headers:{accept:'application/json'},signal:AbortSignal.timeout(8000)});
  if(!response.ok)throw Error('Agenda HTTP '+response.status);
  const raw=(await response.json()).data;if(!Array.isArray(raw))throw Error('Agenda incompleta');
  const profiles=await daily(),current=await store.get('current')||{days:{}};
- const rows=fromFixtures(raw,profiles,now);
+ const rows=fromFixtures(raw,profiles,now,tracked);
  // Keep previous observations if no qualified clubs were obtained. Never erase a confirmed source record because the feed is partial.
  const days={...current.days};
  const merged=new Map((days[date]||[]).map(m=>[m.id,m]));for(const r of rows)merged.set(r.id,r);if(merged.size)days[date]=[...merged.values()];
