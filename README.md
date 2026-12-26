@@ -1,7 +1,7 @@
 # Argentina 2030
 
 Plataforma de trabajo de fútbol y simulación de la Selección Argentina.
-Versión 19.5.1, adaptada a Cloudflare Workers y D1.
+Versión 19.5.2, adaptada a Cloudflare Workers y D1.
 
 ## Publicación automática
 Repositorio público de un juego de fútbol, sin credenciales ni datos privados. Desde Cloudflare Dashboard → Workers & Pages → Create application → Import a repository, seleccionar este repositorio y la rama `main`. Nombre del Worker: `argentina-2030`. Plan Workers Free. Directorio raíz: `/`.
@@ -26,3 +26,9 @@ Más detalles en `LEEME.md`.
 - El informe editorial diario se versiona en `src/seed/editorial.json` por GitHub; un commit a main despliega una revisión en la misma URL. Usar fechas y evidencia verificadas; los cambios posteriores de calendario requieren adaptar el año y rivales a los anuncios oficiales.
 - `/api/status` muestra la última consulta y la última observación válida por separado; la disponibilidad de datos depende de las fuentes externas. Si no hay nuevos registros válidos, se conserva lo anterior.
 - La síntesis táctica propia de Corea se incorpora en `public/rival-scout.js`; es una referencia histórica, no una convocatoria futura. No publicar informes internos ni archivos originales.
+
+## Referencias de posiciones promedio
+
+- `public/position-data.js` archiva mapas públicos comprobados por partido, coordenadas 0–100 (arco propio abajo; ataque hacia arriba). La lectura de un gráfico debe calificarse como aproximada. No estimar a partir de onces nominales; no equiparar posiciones promedio y mapas de calor.
+- `ARG_POSITION_DATA.club[id]` admite registros por aparición de club con `date,club,opponent,x,y,minutes,url,source,method`. Mantener la serie histórica, comprobar identidad, participación y fuente. Priorizar última convocatoria y alternativas en foco. El mapa no determina una posición fija, la nota ni el rendimiento.
+- Los archivos de referencia privada (schema `argentina2030-positions-v1`) se importan localmente con el selector de Rival o de una ficha. No se alojan en el sitio, no se copian a las pizarras compartibles ni se incorporan a los enlaces.

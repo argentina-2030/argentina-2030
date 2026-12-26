@@ -37,3 +37,20 @@ test('Korea report loads without altering the official squad or changing other r
  assert(kor.analysis.some(a=>a.evidence.includes('cinco defensores')));
  assert(!JSON.stringify(kor).includes('Wyscout'));
 });
+
+test('public average-position maps preserve the opponent roster and distinguish missing data',()=>{
+ const context=vm.createContext({window:{}});
+ vm.runInContext(fs.readFileSync(new URL('../public/reality.js',import.meta.url),'utf8'),context);
+ const kor=context.window.ARG_REALITY.opponents.KOR,roster=JSON.stringify(kor.roster),japan=JSON.stringify(context.window.ARG_REALITY.opponents.JPN);
+ vm.runInContext(fs.readFileSync(new URL('../public/position-data.js',import.meta.url),'utf8'),context);
+ assert.equal(JSON.stringify(kor.roster),roster);
+ assert.equal(JSON.stringify(context.window.ARG_REALITY.opponents.JPN),japan);
+ const data=context.window.ARG_POSITION_DATA,points=data.rival.KOR['2026-11-17'].points;
+ assert.equal(points.length,11);
+ assert.equal(points.filter(p=>p.keeper).length,1);
+ assert.equal(new Set(points.map(p=>p.id)).size,11);
+ assert(points.every(p=>kor.roster.some(q=>q.id===p.id)&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100));
+ assert.equal(kor.matches.length,5);
+ assert.equal(Object.keys(data.rival.KOR).length,1);
+ assert.equal(Object.keys(data.club).length,0);
+});
