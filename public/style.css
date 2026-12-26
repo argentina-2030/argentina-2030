@@ -481,3 +481,12 @@
 .drill-token.miniGoal .drill-porteria{width:10px;height:23px;border-width:1.3px;border-right-width:2.5px}
 .drill-token.selected .drill-porteria{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:720px){.drill-token.goal{width:38px;height:38px}.drill-token.goal .drill-porteria{width:13px;height:32px}.drill-token.miniGoal{width:26px;height:26px}.drill-token.miniGoal .drill-porteria{width:9px;height:19px}}
+
+/* Training equipment: distinct, touch-friendly markers sharing the field palette. */
+.drill-token.cone,.drill-token.pica{width:32px;height:32px}
+.drill-token .drill-dot.cone{width:17px;height:19px;clip-path:polygon(50% 0,100% 100%,0 100%);border:0;border-radius:0;box-shadow:none;background:linear-gradient(0deg,#fff8 0 2px,transparent 2px 6px,#fff6 6px 8px,transparent 8px),var(--token-color)}
+.drill-token .drill-dot.pica{position:relative;width:5px;height:25px;border:1px solid #ffffffc9;border-radius:3px;box-shadow:1px 1px 2px #193b2caa;background:var(--token-color)}
+.drill-token .drill-dot.pica::after{content:'';position:absolute;left:50%;bottom:-2px;width:10px;height:5px;transform:translateX(-50%);background:#1e382b;border-radius:50%;z-index:-1}
+.drill-token.cone.selected,.drill-token.pica.selected{outline:2px solid #fff;border-radius:5px;outline-offset:-2px}
+.draw-line-palette{gap:4px;flex-wrap:wrap}
+.draw-line-palette .drill-swatch{width:25px;height:25px;min-width:25px}
