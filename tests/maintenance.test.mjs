@@ -78,3 +78,23 @@ test('convocatoria keeps the previous squad first and manual observations distin
  assert.equal(result.evidence.get('a').manual,undefined);
  assert(result.more.some(p=>p.id==='e'));
 });
+
+test('editorial goal improves game form and the chance of being scorer without an external feed; duplicates and old games do not inflate it',()=>{
+ const game=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
+ const code=game.slice(game.indexOf('function clubFormSignal('),game.indexOf('function gameLevel('))+game.slice(game.indexOf('function goalWeight('),game.indexOf('function scorer('));
+ const p={id:'alexis'},now=Date.parse('2026-12-26T19:30:00Z');
+ const ctx=vm.createContext({acts:[],feed:null,radarEvidence:{},feedFor:()=>ctx.feed,activitiesFor:()=>ctx.acts,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),effective:()=>91});
+ vm.runInContext(code,ctx);
+ const before=ctx.clubFormSignal(p,now);
+ assert.equal(before.bonus,0);assert.equal(before.scoring,1);
+ const match={date:'2026-12-26',status:'jugado',club:'Liverpool',opponent:'Hull City',minutes:90,goals:1,assists:0,rating:7.38,url:'https://almanacstats.com/match/example',source:'AlmanacStats'};
+ ctx.acts=[match];const after=ctx.clubFormSignal(p,now);
+ assert(after.bonus>1);assert(after.scoring>1);assert(after.scoring<=1.8);
+ ctx.feed={status:'ok',matches:[{...match,clubMatch:true,min:90}]};const duplicate=ctx.clubFormSignal(p,now);
+ assert.equal(duplicate.bonus,after.bonus);assert.equal(duplicate.scoring,after.scoring);
+ assert.equal(ctx.clubFormSignal(p,now+22*86400000).bonus,0);
+ ctx.acts=[{...match,goals:0,rating:5.5}];ctx.feed=null;
+ assert(ctx.clubFormSignal(p,now).bonus<0);
+ // A great defensive display affects the level even without goals.
+ ctx.acts=[{...match,goals:0,rating:8.8}];assert(ctx.clubFormSignal(p,now).bonus>0);
+});
