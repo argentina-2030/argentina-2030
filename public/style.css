@@ -453,3 +453,15 @@
  .board-image-actions .btn{min-height:40px}
 }
 @media(max-width:360px){.squad-page .squad-confirm{flex-basis:100%;justify-content:stretch}.squad-page .squad-summary{padding-bottom:6px}.squad-page .squad-confirm .btn{flex:1 1 auto}.squad-page{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}}
+
+/* Plantillas de entrenamiento de un toque. */
+.drill-presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.drill-presets .drill-preset{min-height:39px;font-weight:750;white-space:nowrap}
+.drill-preset-count{display:inline-flex;align-items:center;gap:5px}
+.drill-preset-count i{display:inline-block;width:11px;height:11px;background:var(--swatch);border:1px solid #33566b55;border-radius:50%}
+.drill-token.vacant .drill-dot{background:transparent!important;border:2px dashed var(--token-color);box-shadow:none}
+.drill-token.vacant b{color:#fff;font-weight:650;opacity:.85}
+@media(max-width:650px){.drill-presets{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}.drill-presets .drill-preset{font-size:12px;min-height:42px;white-space:normal;padding:8px 5px}.drill-exercises{align-items:stretch}}
+@media(max-width:370px){.drill-presets .drill-preset{font-size:11px}}
+
+.drill-attack-direction{position:absolute;left:50%;top:3%;transform:translateX(-50%);z-index:2;color:#f5f8eb;font-size:11px;font-weight:800;letter-spacing:.05em;pointer-events:none;text-shadow:0 1px 2px #304f30}
