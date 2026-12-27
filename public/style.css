@@ -490,3 +490,12 @@
 .drill-token.cone.selected,.drill-token.pica.selected{outline:2px solid #fff;border-radius:5px;outline-offset:-2px}
 .draw-line-palette{gap:4px;flex-wrap:wrap}
 .draw-line-palette .drill-swatch{width:25px;height:25px;min-width:25px}
+
+/* A single navigation row: presets open saved exercises, green creates a new one. */
+.drill-unified-presets{justify-content:flex-start;width:100%;gap:7px}
+.drill-unified-presets .drill-design{background:#176b53;border:1px solid #176b53;color:#fff;box-shadow:none}
+.drill-unified-presets .drill-design:hover{background:#125b46;border-color:#125b46;color:#fff}
+.drill-unified-presets .drill-design:focus-visible{outline:2px solid #176b53;outline-offset:2px}
+.drill-unified-presets .drill-custom-tab{max-width:220px;white-space:normal;overflow-wrap:anywhere}
+.drill-exercise-select{font:inherit;font-size:12px;font-weight:650;color:var(--ink);background:#fff;border:1px solid #cbdde4;border-radius:8px;min-height:39px;min-width:0;max-width:220px;padding:7px 12px}
+@media(max-width:650px){.drill-unified-presets .drill-custom-tab,.drill-exercise-select{max-width:100%;width:100%}.drill-exercise-select{min-height:42px;padding:7px 5px}}
