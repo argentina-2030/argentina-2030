@@ -689,3 +689,9 @@
 .rival-chat-content .chat-messages{min-height:140px;max-height:340px}
 .rival-chat-content .chat-composer{grid-template-columns:1fr;max-width:720px}.rival-chat-content #chat-author{max-width:320px}
 @media(max-width:600px){.sp-facts{grid-template-columns:1fr}.sp-clip{padding:9px}.sp-steps{grid-template-columns:1fr}.sp-player b{font-size:10px}}
+.abp-plan{margin-top:18px}
+.abp-plan>summary{cursor:pointer;font-size:20px;font-weight:750;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.abp-plan>summary::-webkit-details-marker{display:none}
+.abp-plan>summary::after{content:'+';font-size:25px;font-weight:500;color:var(--muted)}
+.abp-plan[open]>summary::after{content:'−'}
+.abp-plan{margin-bottom:14px}

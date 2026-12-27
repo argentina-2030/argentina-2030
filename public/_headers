@@ -2,3 +2,7 @@
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
+
+/banco-sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /banco.html
