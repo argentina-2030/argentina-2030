@@ -50,7 +50,8 @@ window.ARG_IMAGE_EXPORT=(()=>{
  }
  function drawBoard(g,board,b,combined=false){
   pitch(g,b,board.horizontal);
-  const radius=board.horizontal?12:combined?16:19,font=board.horizontal?22:combined?19:23;
+  const squad=board.horizontal&&!board.players.some(p=>p.number!=null)&&!board.rivalKit;
+  const radius=squad?12:combined?16:19,font=squad?22:combined?19:23;
   const pts=new Map(board.players.map(p=>[p.id,{...pixel(p,b),...{p}}]));
   for(const [a,z] of board.links||[]){const p=pts.get(a),q=pts.get(z);if(p&&q)path(g,[[p.x,p.y],[q.x,q.y]],'#9ddaf1c0',3)}
   for(const a of board.arrows||[])arrow(g,pixel(a.from,b),pixel(a.to,b));
@@ -60,12 +61,12 @@ window.ARG_IMAGE_EXPORT=(()=>{
   for(const q of pts.values()){
    const color=q.p.keeper?'#e0448d':'#21b7ec';
    circle(g,q.x,q.y,radius,color,'#e9faff',2);
-   if(!board.horizontal&&q.p.number!=null){g.font='bold '+Math.round(radius*1.05)+'px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#122f43';g.fillText(String(q.p.number),q.x,q.y)}
+   if(q.p.number!=null){g.font='bold '+Math.round(radius*1.05)+'px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#122f43';g.fillText(String(q.p.number),q.x,q.y)}
   }
   const ball=board.ball?pixel(board.ball,b):null;
   if(ball){circle(g,ball.x,ball.y,9,'#fff','#253b32',2);circle(g,ball.x,ball.y,3,'#263e32')}
   g.font='bold '+font+'px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
-  const maxWidth=board.horizontal?220:Math.min(205,b.w*.32),items=[...pts.values()].map(q=>({id:q.p.id,cx:q.x,cy:q.y,tw:Math.min(maxWidth,g.measureText(q.p.name).width)+6,th:font+4,r:radius}));
+  const maxWidth=squad?220:Math.min(205,b.w*.32),items=[...pts.values()].map(q=>({id:q.p.id,cx:q.x,cy:q.y,tw:Math.min(maxWidth,g.measureText(q.p.name).width)+6,th:font+4,r:radius}));
   const obstacles=[...pts.values(),...rivals,...(ball?[ball]:[])].map(q=>({x:q.x-radius,y:q.y-radius,w:radius*2,h:radius*2}));
   const labels=labelLayout(items,b,obstacles);
   for(const l of labels){const q=pts.get(l.id),tx=l.x+l.w/2,ty=l.y+l.h/2,d=Math.hypot(tx-l.cx,ty-l.cy);
@@ -76,6 +77,11 @@ window.ARG_IMAGE_EXPORT=(()=>{
  }
  function layout(spec){
   if(spec.kind==='squad')return {width:1280,height:860,boards:[{x:24,y:108,w:1232,h:728}]};
+  if(spec.boards.every(b=>b.horizontal)){
+   const count=spec.boards.length,columns=count===1?1:2,rows=Math.ceil(count/columns),width=count===1?1280:1760,w=(width-24*(columns+1))/columns,h=w*68/105;
+   const top=count===1?108:145,step=h+68;
+   return {width,height:Math.ceil(top+(rows-1)*step+h+24),boards:spec.boards.map((_,i)=>({x:24+i%columns*(w+24),y:top+Math.floor(i/columns)*step,w,h}))};
+  }
   if(spec.boards.length===4)return {width:1280,height:1950,boards:[{x:24,y:145,w:604,h:860},{x:652,y:145,w:604,h:860},{x:24,y:1066,w:604,h:860},{x:652,y:1066,w:604,h:860}]};
   if(spec.boards.length===2)return {width:1280,height:1050,boards:[{x:24,y:160,w:604,h:866},{x:652,y:160,w:604,h:866}]};
   return {width:820,height:1190,boards:[{x:24,y:108,w:772,h:1058}]};

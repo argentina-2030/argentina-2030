@@ -7,8 +7,8 @@ const exporter=readFileSync(new URL('../public/share-image.js',import.meta.url),
 const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
 const points=[{x:50,y:10,keeper:true},{x:25,y:20,keeper:false}];
 function setup(){
- const ctx=vm.createContext({planContext:()=>({op:'KOR'}),cleanRivals:v=>v,selectedRival:{attack:-1},rivalsFor:()=>({attack:points}),btn:()=>'',escape:s=>String(s),shortName:s=>s,fieldLines:()=>'',boardRelations:()=>'',boardMarksHTML:()=>'',state:{lineup:[],formation:'4-3-3'},boardsFor:()=>({rivals:{attack:points}}),player:()=>null,phaseName:{attack:'Con balón'},page:'tactics',arrowMode:{attack:false}});
- vm.runInContext([slice('const teams=','const catalanStages='),slice('function rivalTokens(','function boardPoint('),slice('function validPos(','function rivalMapControls('),slice('function boardHTML(','function duplicateNumbers(')].join('\n'),ctx);
+ const ctx=vm.createContext({storage:(_k,d)=>d,planContext:()=>({op:'KOR'}),cleanRivals:v=>v,selectedRival:{attack:-1},rivalsFor:()=>({attack:points}),btn:()=>'',escape:s=>String(s),shortName:s=>s,fieldLines:()=>'',boardRelations:()=>'',boardMarksHTML:()=>'',state:{lineup:[],formation:'4-3-3'},boardsFor:()=>({rivals:{attack:points}}),player:()=>null,phaseName:{attack:'Con balón'},page:'tactics',arrowMode:{attack:false}});
+ vm.runInContext([slice('const teams=','const catalanStages='),slice('let planPitchHorizontal=','function boardMarksHTML('),slice('function rivalTokens(','function boardPoint('),slice('function validPos(','function rivalMapControls('),slice('function boardHTML(','function duplicateNumbers(')].join('\n'),ctx);
  return ctx;
 }
 test('every selectable team has a representative palette and a contrasting goalkeeper',()=>{
