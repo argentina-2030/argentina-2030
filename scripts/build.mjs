@@ -3,6 +3,8 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import '../public/setpieces.js';
 let html=fs.readFileSync('public/index.html','utf8');
+// Normalize online versioned asset URLs before embedding the same code offline.
+html=html.replace(/(\.(?:css|js))\?v=[\w.-]+(?=")/g,'$1');
 html=html.replace(/<!-- INSTALLABLE -->.*?<!-- \/INSTALLABLE -->/s,'');
 html=html.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+fs.readFileSync('public/style.css','utf8')+'</style>');
 for(const name of ['players','reality','rival-scout','position-data','share-image','setpieces','game']){

@@ -357,8 +357,8 @@ function quickAdd(value=search,point=null){
 function freeMapToken(p,point,readonly=false){
  const selected=!readonly&&selectedMapPlayer===p.id,n=readonly?null:availabilityOf(p),concern=n&&['baja','duda'].includes(n.status);
  const name=escape(mapName(p)),id=escape(p.id),full=escape(p.name);
- return '<div class="squad-free-token '+(selected?'selected ':'')+(p.group==='GK'?'keeper ':'')+(concern?'has-alert ':'')+(point.x>84?'remove-left':'')+'" data-mapped-player="'+id+'" style="left:'+point.x+'%;top:'+point.y+'%">'+
- (readonly?'<div class="squad-token-label"><b>'+name+'</b><i></i></div>':'<button type="button" class="squad-token-label" data-squad-token="'+id+'" aria-label="'+full+' · mover libremente con las flechas" aria-pressed="'+selected+'" title="'+full+' · arrastrar"><b>'+name+'</b><i></i></button><button type="button" class="squad-token-remove" data-action="call:'+id+'" aria-label="Quitar '+full+' de la convocatoria" title="Quitar '+full+'">×</button>')+'</div>';
+ return '<div class="squad-free-token '+(selected?'selected ':'')+(p.group==='GK'?'keeper ':'')+(concern?'has-alert ':'')+'" data-mapped-player="'+id+'" style="left:'+point.x+'%;top:'+point.y+'%">'+
+ (readonly?'<div class="squad-token-label"><b>'+name+'</b><i></i></div>':'<button type="button" class="squad-token-label" data-squad-token="'+id+'" aria-label="'+full+' · mover libremente con las flechas" aria-pressed="'+selected+'" title="'+full+' · arrastrar"><b>'+name+'</b><i></i></button>')+'</div>';
 }
 function squadMapHTML(received=null){
  const readonly=!!received,list=readonly?received.squad:state.squad.map(player).filter(Boolean),points=readonly?fillSquadPositions(list.map(p=>p.id),received.proposal?.squadMap,false,list):squadPositions();
@@ -372,11 +372,15 @@ function squadSummary(){
  '<div class="squad-confirm">'+imageButtons('squad',!n,true)+btn('Ir al plan de partido','confirmsquad','primary',!valid?'disabled':'')+'</div>'+squadMobileNav();
 }
 function squadActions(){return btn('Lista anterior','latestconfirm','secondary')+(state.savedRosterDrafts?.length?btn('Recuperar borrador','drafts','secondary'):'')+btn('Nueva','clearsquad','secondary',!state.squad.length?'disabled':'')}
+function squadSelectedAction(){
+ const p=state.squad.includes(selectedMapPlayer)?player(selectedMapPlayer):null;
+ return p&&!relationMode?btn('Quitar '+escape(mapName(p)),'call:'+escape(p.id),'secondary small'):'';
+}
 function squadView(){
  return '<div class="squad-page">'+top('Convocatoria',upcoming()?'<button class="next-rival-link" data-action="nextrival">'+teamSmall(upcoming().op)+' '+escape(loc(teams[upcoming().op].name))+' · '+escape(nextLabel(upcoming()))+' · '+escape(upcoming().venue||'')+' <span>Ver rival →</span></button>':'','<div class="row-actions squad-header-actions" id="squad-actions">'+squadActions()+'</div>')+
  '<section class="card squad-summary" id="squad-summary" aria-live="polite">'+squadSummary()+'</section>'+
  (state.match?'<div class="notice" style="margin-bottom:12px">La convocatoria es editable. El partido simulado conserva su propia lista.</div>':'')+
- '<div class="squad-workbench free-squad-workbench" data-mobile-mode="'+squadMobileMode+'"><section class="card squad-map-card"><div class="squad-map-header"><span class="map-free-hint">'+(relationMode?'Tocá dos fichas para unirlas o separarlas':'Ubicación inicial automática · movimiento libre')+'</span><button class="btn secondary small '+(relationMode?'relation-active':'')+'" data-action="relations" aria-pressed="'+relationMode+'">Relacionar</button></div><div id="squad-map">'+squadMapHTML()+'</div></section>'+
+ '<div class="squad-workbench free-squad-workbench" data-mobile-mode="'+squadMobileMode+'"><section class="card squad-map-card"><div class="squad-map-header"><span class="map-free-hint">'+(relationMode?'Tocá dos fichas para unirlas o separarlas':'Ubicación inicial automática · movimiento libre')+'</span><div class="row-actions squad-map-actions"><span id="squad-selected-action">'+squadSelectedAction()+'</span><button class="btn secondary small '+(relationMode?'relation-active':'')+'" data-action="relations" aria-pressed="'+relationMode+'">Relacionar</button></div></div><div id="squad-map">'+squadMapHTML()+'</div></section>'+
  '<section class="card squad-candidates"><div class="candidate-header"><div class="candidate-heading"><h2>Jugadores</h2></div><div class="quick-add"><input type="search" id="player-search" maxlength="80" placeholder="Buscar o escribir nombre" value="'+escape(search)+'" aria-label="Buscar o agregar jugador"><button class="btn primary" data-action="quickadd" title="Agregar al mapa" aria-label="Agregar al mapa">+</button></div>'+
  '<div class="candidate-filters candidate-scope">'+[['all','Prioritarios'],['more','Más jugadores'],['youth','Juveniles'],['selected','Mi lista']].map(([id,label])=>'<button class="candidate-filter '+(candidateScope===id&&!search.trim()?'active':'')+'" data-action="squadscope:'+id+'" aria-pressed="'+(candidateScope===id&&!search.trim())+'">'+label+'</button>').join('')+'</div>'+
  candidatePositionControl()+
@@ -482,11 +486,12 @@ function refreshSquadCandidates(changedId=''){
 function refreshSquadSelection(changedId=''){
  if(page!=='squad'||!$('#squad-map'))return render();
  let table=$('#player-table'),field=$('#squad-map .roster-map-scroll'),scrollX=field?.scrollLeft||0;
- $('#squad-summary').innerHTML=squadSummary();$('#squad-map').innerHTML=squadMapHTML();$('#squad-actions').innerHTML=squadActions();refreshSquadCandidates(changedId);
+ $('#squad-summary').innerHTML=squadSummary();$('#squad-map').innerHTML=squadMapHTML();$('#squad-actions').innerHTML=squadActions();refreshSquadCandidates(changedId);const action=$('#squad-selected-action');if(action)action.innerHTML=squadSelectedAction();
  let next=$('#squad-map .roster-map-scroll');if(next)next.scrollLeft=scrollX;$('#nav-count').textContent=state.squad.length+'/'+MAX_SQUAD;save();
 }
 function selectSquadToken(id){
  selectedMapPlayer=id;
+ const action=$('#squad-selected-action');if(action)action.innerHTML=squadSelectedAction();
  document.querySelectorAll('#free-squad-field [data-mapped-player]').forEach(el=>{const yes=el.dataset.mappedPlayer===id;el.classList.toggle('selected',yes);el.querySelector('[data-squad-token]')?.setAttribute('aria-pressed',String(yes))});
 }
 function fieldPoint(rect,x,y){return {x:clamp((x-rect.left)/rect.width*100,5,95),y:clamp((y-rect.top)/rect.height*100,7,94)}}
@@ -507,7 +512,7 @@ document.addEventListener('pointermove',e=>{
  v.moved=true;e.preventDefault();
  if(v.kind==='token'){
   v.next={x:clamp(v.pos.x+(e.clientX-v.startX)/v.rect.width*100,5,95),y:clamp(v.pos.y+(e.clientY-v.startY)/v.rect.height*100,7,94)};
-  v.wrap.style.left=v.next.x+'%';v.wrap.style.top=v.next.y+'%';v.wrap.classList.toggle('remove-left',v.next.x>84);v.wrap.classList.add('dragging');const rel=v.field.querySelector('.relation-lines');if(rel)rel.outerHTML=relationSVG(cleanLinks(state.squadLinks,state.squad),{...squadPositions(),[v.id]:v.next});
+  v.wrap.style.left=v.next.x+'%';v.wrap.style.top=v.next.y+'%';v.wrap.classList.add('dragging');const rel=v.field.querySelector('.relation-lines');if(rel)rel.outerHTML=relationSVG(cleanLinks(state.squadLinks,state.squad),{...squadPositions(),[v.id]:v.next});
  }else{
   if(!v.ghost){v.ghost=document.createElement('div');v.ghost.className='squad-drag-ghost';v.ghost.textContent=mapName(player(v.id));document.body.append(v.ghost)}
   v.ghost.style.left=e.clientX+'px';v.ghost.style.top=e.clientY+'px';
@@ -520,7 +525,7 @@ function endSquadDrag(e,cancel=false){
  if(v.kind==='token'){
   v.wrap.classList.remove('dragging');
   if(v.moved&&v.next&&!cancel){placeSquadPlayer(v.id,v.next.x,v.next.y);selectSquadToken(v.id)}
-  else if(cancel){v.wrap.style.left=v.pos.x+'%';v.wrap.style.top=v.pos.y+'%';v.wrap.classList.toggle('remove-left',v.pos.x>84)}
+  else if(cancel){v.wrap.style.left=v.pos.x+'%';v.wrap.style.top=v.pos.y+'%'}
   return;
  }
  if(!v.moved||cancel)return;
@@ -542,7 +547,7 @@ document.addEventListener('keydown',e=>{
  const t=e.target.closest?.('[data-squad-token]');if(!t)return;const id=t.dataset.squadToken,q=squadPositions()[id];if(!q)return;
  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();toggleCall(id);return}
  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
- const d=e.shiftKey?5:1.5;if(placeSquadPlayer(id,q.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0),q.y+(e.key==='ArrowDown'?d:e.key==='ArrowUp'?-d:0))){const p=state.squadPositions[id],el=t.closest('[data-mapped-player]');el.style.left=p.x+'%';el.style.top=p.y+'%';el.classList.toggle('remove-left',p.x>84);selectSquadToken(id)}
+ const d=e.shiftKey?5:1.5;if(placeSquadPlayer(id,q.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0),q.y+(e.key==='ArrowDown'?d:e.key==='ArrowUp'?-d:0))){const p=state.squadPositions[id],el=t.closest('[data-mapped-player]');el.style.left=p.x+'%';el.style.top=p.y+'%';selectSquadToken(id)}
 });
 const phases=['attack','defense','press','build'];
 const phaseName={attack:'Con balón · ataque',defense:'Sin balón · defensa',press:'Presión vs Salida rival',build:'Salida nuestra vs Presión'};

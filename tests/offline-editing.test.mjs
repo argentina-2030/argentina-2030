@@ -94,12 +94,16 @@ test('online squad is editable even during a paused simulation, including removi
  assert.deepEqual([...b.state.match.squad],['keeper','right','mid']);
  assert(!b.state.match.squad.includes('forward'));
 });
-test('map names stay clear: only the selected or focused token exposes removal, beside the dot rather than over the label',()=>{
- const css=fs.readFileSync('public/style.css','utf8'),rule=css.match(/\.squad-token-remove\{([^}]+)\}/)[1];
- assert.match(rule,/visibility:hidden/);assert.match(rule,/pointer-events:none/);assert.match(rule,/top:50%/);
- assert.match(css,/\.squad-free-token\.selected:not\(\.dragging\) \.squad-token-remove[^}]*visibility:visible;pointer-events:auto/);
- assert.match(css,/\.squad-free-token\.remove-left \.squad-token-remove\{left:auto;right:calc\(50% \+ 15px\)\}/);
- assert.doesNotMatch(css,/@media\(pointer:coarse\)\{\.squad-token-remove\{[^}]*opacity:/);
- assert.match(source,/point\.x>84\?'remove-left'/);
- assert.match(source,/classList\.toggle\('remove-left',v\.next\.x>84\)/);
+test('map names stay clear: no removal X is rendered on any player, even on touch screens',()=>{
+ const css=fs.readFileSync('public/style.css','utf8');
+ assert.match(css,/\.squad-free-pitch \.squad-token-remove\{display:none!important\}/);
+ const token=source.slice(source.indexOf('function freeMapToken('),source.indexOf('function squadMapHTML('));
+ assert.doesNotMatch(token,/squad-token-remove|>×</);
+ assert.match(token,/data-squad-token/);
+ assert.match(source,/id="squad-selected-action"/);
+ assert.match(source,/btn\('Quitar '\+escape\(mapName\(p\)\),'call:'\+escape\(p\.id\)/);
+ assert.match(source,/class="candidate-pick" data-action="call:/);
+ const html=fs.readFileSync('public/index.html','utf8');
+ assert.match(html,/style\.css\?v=[\w.-]+/);
+ assert.match(html,/game\.js\?v=[\w.-]+/);
 });
