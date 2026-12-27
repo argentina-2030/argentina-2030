@@ -612,3 +612,10 @@
 .weekly-summary-note{font-size:11px;margin-top:9px}
 .weekly-detail-collapse{margin-bottom:16px}.weekly-detail-collapse>summary{cursor:pointer;font-weight:700;color:#294a60}.weekly-detail-collapse>section,.weekly-detail-collapse>details{margin-top:14px;box-shadow:none}
 @media(max-width:600px){.weekly-summary-row{grid-template-columns:minmax(0,1fr) minmax(90px,35%);gap:4px 10px;align-items:start}.weekly-summary-min{text-align:right}.weekly-summary-observation{grid-column:1/-1;padding-bottom:3px}.weekly-summary-min strong{font-size:18px}}
+
+/* A qualitative form marker beside the name, distinct from the blue selection button. */
+.candidate-identity{display:flex;align-items:center;gap:7px;min-width:0}
+.form-indicator{display:inline-grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:100%;font:800 17px/1 system-ui,sans-serif;vertical-align:middle}
+.form-indicator.positive{background:#e2f3e8;color:#176c40}
+.form-indicator.negative{background:#fce8e7;color:#ac3437}
+.scout-row .form-indicator{margin:0 auto}
