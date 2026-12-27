@@ -2686,6 +2686,9 @@ async function prepareOffline(){
   const d=await checkOffline(reg);
   if(!d?.ready)throw Error('incomplete');
   if(!put(OFFLINE_KEY,{version:d.version,preparedAt:Date.now()}))throw Error('storage');
+  // Ask the browser to retain this locally installed game when space is low.
+  // Denial never prevents an otherwise complete offline download.
+  navigator.storage?.persist?.().catch(()=>{});
   offlineStatus('✓ Listo para usar sin conexión. Probalo antes de viajar.');
   if(button)button.textContent='Actualizar copia sin conexión';
   notify('Copia sin conexión preparada.');
