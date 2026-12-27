@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 
 const template=fs.readFileSync('scripts/offline-sw.template.js','utf8');
 const files=['/','/style.css','/game.js','/Argentina-2030.html','/banco','/banco-manifest.json'];
-function worker(fail=false){
+function worker(fail=false,online=false){
  const handlers={},stores=new Map([['argentina-2030-shell-old',new Map()],['argentina-banco-v4',new Map()]]);
  const scope='https://example.test';
  const path=p=>new URL(typeof p==='string'?p:p.url,scope).pathname;
@@ -17,7 +17,7 @@ function worker(fail=false){
   return {addAll:async requests=>{if(fail)throw Error('missing asset');for(const r of requests)m.set(path(r),'cached:'+path(r))},match:async p=>m.get(path(p))};
  }};
  const self={location:{origin:scope},skipWaiting:async()=>{skipped=true},clients:{claim:async()=>{claimed=true}},addEventListener:(n,h)=>handlers[n]=h};
- vm.runInNewContext(template.replace('__OFFLINE_VERSION__','test').replace('__OFFLINE_FILES__',JSON.stringify(files)),{self,caches,URL,Request,fetch:async()=>{network++;return 'network'}});
+ vm.runInNewContext(template.replace('__OFFLINE_VERSION__','test').replace('__OFFLINE_FILES__',JSON.stringify(files)),{self,caches,URL,Request,fetch:async()=>{network++;if(!online)throw Error('offline');return {ok:true,text:'online'}}});
  function run(n,event={}){let promise;handlers[n]({...event,waitUntil:p=>{promise=p},respondWith:p=>{promise=p}});return promise}
  return {run,stores,stats:()=>({claimed,skipped,network})};
 }
@@ -28,7 +28,7 @@ test('offline installation caches the complete shell atomically and preserves th
  for(const p of files)assert.equal(await w.run('fetch',{request:new Request('https://example.test'+p)}),'cached:'+p);
  assert.equal(await w.run('fetch',{request:new Request('https://example.test/index.html')}),'cached:/');
  assert.equal(await w.run('fetch',{request:new Request('https://example.test/banco.html')}),'cached:/banco');
- assert.equal(w.stats().network,0);
+ assert.equal(w.stats().network,files.length+2);
  for(const p of ['/api/health','/api/chat','/banco-sw.js'])assert.equal(w.run('fetch',{request:new Request('https://example.test'+p)}),undefined);
  assert.equal(w.run('fetch',{request:new Request('https://example.test/',{method:'POST'})}),undefined);
  let status;await w.run('message',{data:{type:'ARG_OFFLINE_STATUS'},ports:[{postMessage:d=>{status=d}}]});
@@ -37,11 +37,12 @@ test('offline installation caches the complete shell atomically and preserves th
  await w.run('message',{data:{type:'ARG_OFFLINE_STATUS'},ports:[{postMessage:d=>{status=d}}]});
  assert.equal(status.ready,false);
 });
+test('online requests prefer the live version even when a complete older copy is cached',async()=>{const w=worker(false,true);await w.run('install');await w.run('activate');for(const p of files)assert.equal((await w.run('fetch',{request:new Request('https://example.test'+p)})).text,'online');assert.equal(w.stats().network,files.length);});
 test('a failed download cannot activate an incomplete shell',async()=>{
  const w=worker(true);await assert.rejects(w.run('install'));assert.equal(w.stats().skipped,false);
  assert(!w.stores.has('argentina-2030-shell-test'));assert(w.stores.has('argentina-2030-shell-old'));
 });
-test('reopening an installed, downloaded, or prepared game preserves the lineup; unprepared web flow remains unchanged',()=>{
+test('reopening the game preserves the existing squad in BOTH ordinary online and offline sessions',()=>{
  const js=fs.readFileSync('public/game.js','utf8');
  const source=js.slice(js.indexOf("const OFFLINE_KEY="),js.indexOf('function restoreRoster'));
  for(const opts of [{file:true},{online:false},{standalone:true},{prepared:true},{display:true},{}]){
@@ -50,7 +51,7 @@ test('reopening an installed, downloaded, or prepared game preserves the lineup;
    location:{protocol:opts.file?'file:':'https:'},navigator,window:{matchMedia:()=>({matches:!!opts.display})},
    storage:()=>opts.prepared?{}:null,state:{squad:['p'],match:null},clearSquad:()=>{clears++}
   });
-  assert.equal(clears,Object.keys(opts).length?0:1);
+  assert.equal(clears,0);
  }
 });
 test('build makes a complete standalone download and fingerprints the installable web shell',()=>{

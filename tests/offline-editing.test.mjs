@@ -11,6 +11,7 @@ const guardCode=slice("const OFFLINE_KEY=", 'function restoreRoster(');
 const saveCode=slice('function save(){try{localStorage.setItem(campaignKey()', 'function notify(');
 const touchCode=slice('function selectSquadToken(', "document.addEventListener('click',e=>{if(skipSquadClick");
 const toggleCode=slice('function toggleCall(', 'function autoSquad(');
+const snapshotCode=slice('function matchLineup()', 'function placeLineupPlayer(');
 const refreshCode=slice('function refreshSquadSelection(', 'function selectSquadToken(');
 const functionLine=name=>source.split('\n').find(s=>s.startsWith('function '+name+'('));
 const data=Object.fromEntries([
@@ -19,19 +20,19 @@ const data=Object.fromEntries([
  ['mid',{id:'mid',name:'Mediocampista',group:'M',roles:['MC']}],
  ['forward',{id:'forward',name:'Delantero',group:'F',roles:['DC']}]
 ]);
-function localBrowser(store,protocol='https:'){
+function localBrowser(store,protocol='https:',online=false){
  const handlers={},status={},classes={add(){},remove(){},toggle(){}},rect={left:0,top:0,right:500,bottom:300,width:500,height:300};
  const field={getBoundingClientRect:()=>rect,querySelector:()=>null,classList:classes};
  const initial={squad:[],lineup:Array(11).fill(null),squadPositions:{},squadLinks:[],match:null,boards:{},trainings:[]};
  const state=JSON.parse(store.get('campaign')||JSON.stringify(initial));
  const fake={state,teamCode:'ARG',campaignKey:()=>'campaign',localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},$:(s)=>s==='#free-squad-field'?field:s==='.save-status span'?status:null,
   player:id=>data[id],reality:{latest:{ids:[]}},latestIds:new Set(),referenceSquadLayout:{},MAX_SQUAD:30,clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),selectedMapPlayer:'',page:'squad',squadDrag:null,skipSquadClick:null,
-  location:{protocol},navigator:{onLine:false},window:{matchMedia:()=>({matches:false})},storage:(k,d)=>JSON.parse(store.get(k)||'null')??d,
+  location:{protocol},navigator:{onLine:online},window:{matchMedia:()=>({matches:false})},storage:(k,d)=>JSON.parse(store.get(k)||'null')??d,
   clearSquad:()=>{throw Error('La convocatoria se vació al volver a abrir')},notify(){},setTimeout(){},render(){ctx.save()},
   document:{addEventListener:(n,fn)=>{handlers[n]=fn},querySelectorAll:()=>[]},fetch(){throw Error('No hay conexión')},
   phases:['attack','defense','press','build'],boardsFor:()=>state.boards,activeDrill:()=>state.trainings[0]};
  const ctx=vm.createContext(fake);
- vm.runInContext([mapCode,linksCode,guardCode,saveCode,refreshCode,touchCode,toggleCode,functionLine('moveBoard'),functionLine('drillMove')].join('\n'),ctx);
+ vm.runInContext([mapCode,linksCode,guardCode,saveCode,refreshCode,touchCode,toggleCode,snapshotCode,functionLine('moveBoard'),functionLine('drillMove')].join('\n'),ctx);
  function run(cmd){return vm.runInContext(cmd,ctx)}
  function drag(id,dx,dy){
   const wrap={style:{},classList:classes},token={dataset:{squadToken:id},closest:s=>s==='[data-mapped-player]'?wrap:null,setPointerCapture(){}};
@@ -76,4 +77,24 @@ test('simulation can start and complete 90 minutes with no network, preserving t
  vm.runInContext(code+"\nstart();advance(true)",ctx);
  assert.equal(saved.match.minute,90);assert.equal(saved.match.fixture.op,'KOR');assert.equal(saved.match.lineup.length,11);
  assert.ok(saved.match.events.length>=6);assert.ok(Number.isInteger(saved.match.gf));assert.ok(Number.isInteger(saved.match.ga));
+});
+
+test('online squad is editable even during a paused simulation, including removing a live starter and adding a new player without altering the simulation bench',()=>{
+ const store=new Map();const a=localBrowser(store,'https:',true);
+ a.run("toggleCall('keeper');toggleCall('right');toggleCall('mid');state.lineup[0]='keeper';state.lineup[1]='right';state.match={minute:45,used:['keeper','right'],lineup:['keeper','right'],boards:{attack:{right:{x:30,y:40}}}}");
+ a.run("toggleCall('right');toggleCall('forward')");
+ assert.deepEqual([...a.state.squad],['keeper','mid','forward']);
+ assert.deepEqual([...a.state.match.squad],['keeper','right','mid']);
+ assert.deepEqual([...a.state.match.lineup],['keeper','right']);
+ assert.equal(a.state.lineup[1],null);
+ a.drag('mid',50,-30);
+ assert.equal(a.state.squadPositions.mid.x,65);
+ const b=localBrowser(store,'https:',true);b.run('beginRosterSession()');
+ assert.deepEqual([...b.state.squad],['keeper','mid','forward']);
+ assert.deepEqual([...b.state.match.squad],['keeper','right','mid']);
+ assert(!b.state.match.squad.includes('forward'));
+});
+test('online map removal is visible and interactive even for an unselected player',()=>{
+ const css=fs.readFileSync('public/style.css','utf8'),rule=css.match(/\.squad-token-remove\{([^}]+)\}/)[1];
+ assert.match(rule,/pointer-events:auto/);assert.doesNotMatch(rule,/opacity:0[;}]|pointer-events:none/);
 });

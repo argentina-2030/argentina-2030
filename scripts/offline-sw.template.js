@@ -18,7 +18,8 @@ self.addEventListener('fetch',e=>{
  // Only the complete local game and bench; never the API, chat or external videos.
  const p=u.pathname==='/index.html'?'/':u.pathname==='/banco.html'?'/banco':u.pathname;
  if(!FILES.includes(p))return;
- e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(p)||fetch(e.request)})());
+ // In connected sessions serve the current published game; a prepared cache is the fallback only.
+ e.respondWith((async()=>{try{const r=await fetch(e.request,{cache:'no-cache'});if(r.ok)return r;const c=await caches.open(CACHE);return await c.match(p)||r}catch(error){const c=await caches.open(CACHE);const r=await c.match(p);if(r)return r;throw error}})());
 });
 self.addEventListener('message',e=>{
  if(e.data?.type!=='ARG_OFFLINE_STATUS'||!e.ports[0])return;

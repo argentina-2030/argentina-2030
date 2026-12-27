@@ -179,7 +179,7 @@
 .squad-free-token.has-alert .squad-token-label i{outline:2px solid #ffe18c;outline-offset:2px}
 .squad-free-token.selected .squad-token-label i,.squad-free-token.dragging .squad-token-label i{outline:2px solid #fff;outline-offset:3px}
 .squad-free-token.dragging .squad-token-label{cursor:grabbing}
-.squad-token-remove{position:absolute;top:-12px;right:-9px;border-radius:50%;width:22px;height:22px;background:#1e392de8;color:#fff;border:1px solid #e5f1dd70;font-weight:800;font-size:15px;line-height:20px;padding:0;opacity:0;pointer-events:none;transition:opacity .12s;z-index:2}
+.squad-token-remove{position:absolute;top:-12px;right:-9px;border-radius:50%;width:22px;height:22px;background:#1e392de8;color:#fff;border:1px solid #e5f1dd70;font-weight:800;font-size:15px;line-height:20px;padding:0;opacity:.82;pointer-events:auto;transition:opacity .12s;z-index:2}
 .squad-free-token:hover .squad-token-remove,.squad-free-token.selected .squad-token-remove,.squad-free-token:focus-within .squad-token-remove{opacity:1;pointer-events:auto}
 .squad-token-remove:hover{background:#b83e58}
 .squad-drag-ghost{position:fixed;z-index:10000;pointer-events:none;transform:translate(-50%,-50%);border:1px solid #83b5cf;background:#e3f4fc;color:#1e4a63;border-radius:7px;padding:7px 11px;font-size:13px;font-weight:800;box-shadow:0 4px 16px #18384835;white-space:nowrap}
