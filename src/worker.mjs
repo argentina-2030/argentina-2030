@@ -3,7 +3,7 @@ import {refreshRadarSlot,radarView} from './lib/radar.mjs';
 import {positionStatus} from './lib/position-provider.mjs';
 import {getDaily,refreshPart,PARTS} from './lib/live.mjs';
 import {refreshClubCurrent,refreshRivalProfile,currentView} from './lib/club-current.mjs';
-import {archiveCached,archiveProfile,archiveMatchRows,archiveReport,archiveView} from './lib/club-archive.mjs';
+import {archiveCached,archiveProfile,archiveMatchRows,archiveReport,archiveView,weeklyPublicPositions} from './lib/club-archive.mjs';
 import {getClubLive} from './lib/club-live.mjs';
 import {refreshAgendaSlot,mergeAgenda} from './lib/agenda-refresh.mjs';
 import {previousWeek,refreshWeekFixtures,refreshWeekGroup,publishWeek,dailyRoster} from './lib/weekly.mjs';
@@ -14,7 +14,7 @@ import weeklySeed from './lib/weekly-seed.mjs';
 import editorialSeed from './seed/editorial.json' with {type:'json'};
 import reportSeed from './seed/weekly-data.json' with {type:'json'};
 
-const VERSION='19.5.19-cf.20';
+const VERSION='19.5.20-cf.21';
 const headers={'x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow','referrer-policy':'same-origin'};
 const json=(value,status=200,cache='no-store')=>Response.json(value,{status,headers:{...headers,'cache-control':cache}});
 const noMethod=()=>json({error:'Método no permitido'},405);
@@ -192,7 +192,7 @@ export default {
         const rows=await s.positions.get('player/'+id)||[];
         return json({rows,status:{...await positionStatus(s.positions,false),mode:'editorial'}},200,'public,max-age=300');
       }
-      if(name==='club-weekly'){const team=url.searchParams.get('team')||'ARG',week=url.searchParams.get('week')||'';if(!/^[A-Z]{3}$/.test(team)||week&&!/^\d{4}-\d{2}-\d{2}$/.test(week))return json({error:'Selección o semana inválida'},400);const doc=await s.editorial.get('latest');return json(await archiveView(env.DB,doc,team,week,Date.now(),{getCaches:async()=>({daily:await getDaily(s.daily,dailyRoster(doc)),current:await s.current.get('current'),profiles:await s.current.get('profiles')}),legacy:async()=>(await weekly(env)).reports}),200,'public,max-age=120');}
+      if(name==='club-weekly'){const team=url.searchParams.get('team')||'ARG',week=url.searchParams.get('week')||'';if(!/^[A-Z]{3}$/.test(team)||week&&!/^\d{4}-\d{2}-\d{2}$/.test(week))return json({error:'Selección o semana inválida'},400);const doc=await s.editorial.get('latest');const data=await archiveView(env.DB,doc,team,week,Date.now(),{getCaches:async()=>({daily:await getDaily(s.daily,dailyRoster(doc)),current:await s.current.get('current'),profiles:await s.current.get('profiles')}),legacy:async()=>(await weekly(env)).reports});if(team==='ARG'){try{data.report.positions=await weeklyPublicPositions(env.DB,data.report)}catch{data.report.positions={}}}return json(data,200,'public,max-age=120');}
       if(name==='weekly-data')return json(await weekly(env),200,'public,max-age=120');
       if(name==='club-live'){
         // Lock each minute to avoid duplicate provider calls from several viewers.

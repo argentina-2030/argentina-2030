@@ -130,3 +130,25 @@ export async function archiveView(db,doc,team,requested,now=Date.now(),fallback=
  const rows=[...roster.values()].sort((a,b)=>Number(b.priority)-Number(a.priority)||a.name.localeCompare(b.name));for(const p of rows){p.matches.sort((a,b)=>a.date.localeCompare(b.date));hist.push({week:selected,player:p.id,name:p.name,club:p.club,priority:Number(p.priority),pj:p.matches.filter(m=>m.minutes>0).length,minutes:p.matches.length?p.matches.reduce((a,m)=>a+m.minutes,0):null,goals:p.matches.some(m=>m.goals!=null)?p.matches.reduce((a,m)=>a+(m.goals||0),0):null,assists:p.matches.some(m=>m.assists!=null)?p.matches.reduce((a,m)=>a+(m.assists||0),0):null})}
  return {team,teams,weeks,history:hist,report:{start:selected,end:shift(selected,6),team,rows,open:selected===current,callDate:team==='ARG'?doc.latest?.date:null},lastArchived:(await db.prepare('SELECT MAX(observed_at) last FROM club_minutes').first())?.last||0};
 }
+
+// Read the public, already verified map cache in one D1 query. Do not infer positions
+// from a player's role or from a lineup, and never read private browser references.
+const posTeam=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|cf|ac|sc|ssc|afc|club|football|futbol|calcio)\b/g,' ').replace(/\s+/g,' ').trim();
+export async function weeklyPublicPositions(db,report){
+ const rows=report?.rows||[],byId=new Map(rows.filter(p=>idRE.test(p.id)).map(p=>[p.id,p])),out={};
+ if(!byId.size)return out;
+ const keys=[...byId.keys()].map(id=>'player/'+id);
+ const {results}=await db.prepare("SELECT key,value FROM kv WHERE namespace='positions' AND key IN (SELECT value FROM json_each(?))").bind(JSON.stringify(keys)).all();
+ for(const entry of results){
+  const id=entry.key.slice(7),p=byId.get(id);if(!p)continue;
+  let maps;try{maps=JSON.parse(entry.value)}catch{continue}if(!Array.isArray(maps))continue;
+  const seen=new Set();
+  for(const q of maps){
+   if(!q||q.date<report.start||q.date>report.end||!dayRE.test(q.date)||!Number.isFinite(q.x)||!Number.isFinite(q.y)||q.x<0||q.x>100||q.y<0||q.y>100||!posTeam(q.club)||!posTeam(q.opponent))continue;
+   const match=p.matches?.find(m=>m.minutes>0&&m.date===q.date&&posTeam(m.club)===posTeam(q.club)&&posTeam(m.opponent)===posTeam(q.opponent));
+   if(!match)continue;const key=q.date+'|'+posTeam(q.club)+'|'+posTeam(q.opponent);if(seen.has(key))continue;seen.add(key);
+   (out[id]??=[]).push({date:q.date,club:match.club,opponent:match.opponent,x:q.x,y:q.y,method:str(q.method,180),source:str(q.source,80),url:/^https:\/\//.test(q.url||'')?str(q.url,700):''});
+  }
+ }
+ return out;
+}
