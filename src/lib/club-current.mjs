@@ -1,6 +1,6 @@
 // No key required. Cached, bounded background polling; the game remains usable without the source.
 import seed from '../seed/rival-roster.json' with {type:'json'};
-import {parseProfile,identityMatches,injuryEvidence,PROVIDER,SOURCE} from './live.mjs';
+import {parseProfile,normalizeFootballPosition,identityMatches,injuryEvidence,PROVIDER,SOURCE} from './live.mjs';
 import {shift} from './weekly.mjs';
 import {matchFor} from './club-live.mjs';
 const API='https://api.almanacstats.com/v1';
@@ -54,7 +54,7 @@ export function playersForMatch(detail,tracked){
   const row={key:p.key,op:p.op,id:p.id,name:p.name,priority:p.priority,club:detail[side].name,updatedAt:0};
   if(matches.length===1){
    const stats=matches[0],min=num(stats.minutes,130);
-   if(min!=null){row.match={mid:detail.mid,date,clubMatch:true,club:detail[side].name,opponent:detail[other].name,competition:typeof detail.league==='string'?detail.league:detail.league?.name||'',min,goals:num(stats.goals,20),assists:num(stats.assists,20),rating:num(stats.rating,10)>0?num(stats.rating,10):null,source:'AlmanacStats',url}}
+   if(min!=null){row.match={mid:detail.mid,date,clubMatch:true,club:detail[side].name,opponent:detail[other].name,competition:typeof detail.league==='string'?detail.league:detail.league?.name||'',min,position:min>0?normalizeFootballPosition(stats.position??stats.pos):null,goals:num(stats.goals,20),assists:num(stats.assists,20),rating:num(stats.rating,10)>0?num(stats.rating,10):null,source:'AlmanacStats',url}}
   }
   if(injury.length===1&&!(row.match?.min>0))row.availability={status:'duda',date,title:'Lesión informada',body:'La ficha de este partido lo registra como lesionado. No indica una fecha de regreso confirmada.',source:'AlmanacStats',url};
   if(row.match||row.availability)rows.push(row);
@@ -112,11 +112,11 @@ export async function currentView(store,editorial,daily,now=Date.now()){
   const f=profiles.players[p.key],e=current.rivals?.[p.op]?.[p.id]||{},matches=new Map((f?.matches||[]).filter(m=>m.clubMatch).map(m=>[localDay(Date.parse(m.date)),{...m,date:localDay(Date.parse(m.date))}]));
   for(const m of e.matches||[]){const old=matches.get(m.date)||{};matches.set(m.date,{...old,...Object.fromEntries(Object.entries(m).filter(([,v])=>v!=null))})}
   const manual=(editorial.rivalClubEvidence||[]).filter(q=>q.op===p.op&&q.id===p.id);
-  for(const q of manual)for(const m of q.matches||[]){const old=matches.get(m.date)||{};matches.set(m.date,{...old,...m,clubMatch:true})}
+  for(const q of manual)for(const m of q.matches||[]){const old=matches.get(m.date)||{};matches.set(m.date,{...old,...m,clubMatch:true,position:m.min>0?normalizeFootballPosition(m.position)||old.position||null:null})}
   const rows=[...matches.values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
   let availability=[f?.availability,e.availability,...manual.map(q=>q.availability)].filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;
   if(availability&&rows.some(m=>m.min>0&&m.date>availability.date))availability=null;
-  (rivals[p.op]??=[]).push({id:p.id,name:p.name,club:e.updatedAt>(f?.updated||0)?e.club:f?.club||p.club,watch:!!p.watch,matches:rows,availability,checkedAt:profiles.checks[p.key]?.at||0,verifiedAt:Math.max(f?.updated||0,e.updatedAt||0,...manual.map(q=>Date.parse(q.date)||0))});
+  (rivals[p.op]??=[]).push({id:p.id,name:p.name,club:e.updatedAt>(f?.updated||0)?e.club:f?.club||p.club,watch:!!p.watch,group:p.group||null,position:normalizeFootballPosition(p.position)||f?.position||null,matches:rows,availability,checkedAt:profiles.checks[p.key]?.at||0,verifiedAt:Math.max(f?.updated||0,e.updatedAt||0,...manual.map(q=>Date.parse(q.date)||0))});
  }
  return {checkedAt:current.checkedAt,lastVerified:current.lastVerified,online:current.online,profileCheckedAt:profiles.checkedAt||0,arg,rivals};
 }

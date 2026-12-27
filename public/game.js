@@ -848,18 +848,56 @@ function clubPositionPanel(p){
 }
 document.addEventListener('change',e=>{if(e.target.id!=='club-position-match')return;const p=player(e.target.dataset.player),q=p&&clubPositionRows(p)[Number(e.target.value)],card=$('#club-position-card');if(q&&card)card.innerHTML=clubPositionCard(p,q)});
 function rivalChooser(f){const known=state.fixtures.filter(q=>q.op!=='TBD'&&q.slot);return known.length>1?'<select id="board-rival-choice" aria-label="Elegir rival">'+known.map(q=>'<option value="'+escape(q.slot)+'" '+(q.slot===f.slot?'selected':'')+'>'+escape(loc(teams[q.op].name))+' · '+escape(nextLabel(q)||q.range)+'</option>').join('')+'</select>':''}
-function currentMatchText(m){
- return [m.date?.split('-').reverse().join('/'),m.opponent?'vs. '+m.opponent:'',m.min===0?'Sin minutos':m.min!=null?m.min+' min':'',m.goals?m.goals+' G':'',m.assists?m.assists+' A':'',m.rating!=null?Number(m.rating).toFixed(1):''].filter(Boolean).join(' · ');
+function currentMatchText(m,includeRating=true){
+ return [m.date?.split('-').reverse().join('/'),m.opponent?'vs. '+m.opponent:'',m.min===0?'Sin minutos':m.min!=null?m.min+' min':'',m.goals?m.goals+' G':'',m.assists?m.assists+' A':'',includeRating&&m.rating!=null?Number(m.rating).toFixed(1):''].filter(Boolean).join(' · ');
 }
 function currentMatchRows(rows){return '<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Rival</th><th>Min.</th><th>G</th><th>A</th><th>Nota</th></tr></thead><tbody>'+rows.map(m=>'<tr><td>'+escape(m.date.split('-').reverse().join('/'))+'</td><td>'+escape(m.opponent||'—')+'</td><td>'+fmt(m.min)+'</td><td>'+fmt(m.goals)+'</td><td>'+fmt(m.assists)+'</td><td>'+fmt(m.rating,1)+'</td></tr>').join('')+'</tbody></table></div>'}
 function latestClubPanel(p){const rows=clubCurrent.arg?.[p.id]?.matches||[];return rows.length?'<h3>Partidos de club · actualización durante el día</h3>'+currentMatchRows(rows):'';}
-function rivalClubPanel(op,roster=[]){
- const rows=clubCurrent.rivals?.[op]||[];
- const known=rows.filter(p=>p.matches?.some(m=>Date.parse(m.date)>=Date.now()-30*864e5)||p.availability),alerts=known.filter(p=>p.availability),rest=known.filter(p=>!p.availability).sort((a,b)=>(b.matches[0]?.date||'').localeCompare(a.matches[0]?.date||'')||(b.matches[0]?.rating||0)-(a.matches[0]?.rating||0));
- const brief=p=>'<article class="rival-current-row"><div><b>'+escape(p.name)+'</b><small class="note">'+escape(p.club||'')+(p.watch?' · En observación':'')+'</small></div><div>'+ (p.availability?'<span class="reality-pill watch">'+escape(p.availability.title)+'</span><small class="note">'+escape(p.availability.date+' · '+p.availability.body)+'</small>':p.matches?.length?escape(currentMatchText(p.matches[0])):'<span class="note">Sin datos recientes verificados</span>')+'</div></article>';
- const table=rows.length?'<div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Club</th><th>Último partido</th><th>Min. en 21 días registrados</th><th>Disponibilidad</th></tr></thead><tbody>'+rows.map(p=>{const m=p.matches?.[0],recent=(p.matches||[]).filter(x=>Date.parse(x.date)>=Date.now()-21*864e5);return '<tr><td><b>'+escape(p.name)+'</b>'+(p.watch?'<small class="note"> · En observación</small>':'')+'</td><td>'+escape(p.club||'—')+'</td><td>'+(m?escape(currentMatchText(m)):'—')+'</td><td>'+(recent.length?recent.reduce((n,x)=>n+(x.min||0),0):'—')+'</td><td>'+(p.availability?'<span class="reality-pill watch" title="'+escape(p.availability.body)+'">'+escape(p.availability.title)+'</span>':'Sin parte reciente')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="note">Seguimiento pendiente de la primera revisión de las fichas.</p>';
+// Reference XI comes from actual documented national-team starts, never club ratings.
+function rivalStarterReference(report){
+ const roster=Array.isArray(report?.roster)?report.roster:[],byId=new Map();
+ for(const p of roster){for(const k of [p.id,p.number])if(k!=null)byId.set(String(k),p)}
+ const count=new Map(),seenDates=new Set(),matches=[...(report?.matches||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).filter(m=>{
+  if(!m.date||seenDates.has(m.date)||!Array.isArray(m.lineup)||m.lineup.length!==11||new Set(m.lineup.map(String)).size!==11||!m.lineup.every(id=>byId.has(String(id))))return false;
+  seenDates.add(m.date);return true;
+ }).slice(0,5);
+ matches.forEach((m,mi)=>m.lineup.forEach((id,order)=>{
+  const p=byId.get(String(id)),key=p.id||p.name,old=count.get(key);
+  if(old)old.starts++;else count.set(key,{p,starts:1,latest:mi,order});
+ }));
+ return {sample:matches.length,players:[...count.values()].sort((a,b)=>b.starts-a.starts||a.latest-b.latest||a.order-b.order).slice(0,11)};
+}
+function rivalFollowGroup(p,roster=[]){
+ const same=roster.find(q=>(q.id&&q.id===p.id)||q.name===p.name);
+ const groups={ARQ:'Arquero',GK:'Arquero',DEF:'Defensor',D:'Defensor',MED:'Mediocampista',M:'Mediocampista',DEL:'Delantero',F:'Delantero','MED/DEL':'Mediocampista / delantero'};
+ const declared=groups[same?.group]||groups[p.group];
+ if(declared&&declared!=='Mediocampista / delantero')return declared;
+ const pos=String(p.position||'');
+ return /^(Arquero|Defensor|Mediocampista|Delantero)\b/.test(pos)?pos.startsWith('Mediocampista /')?pos:pos.split(' ')[0]:/^Lateral/.test(pos)?'Defensor':/^Mediapunta/.test(pos)?'Mediocampista':/^Extremo/.test(pos)?'Delantero':declared||'No registrado';
+}
+function rivalFollowMatch(m){
+ if(!m)return '<span class="note">Sin partido registrado</span>';
+ const pos=m.min===0?'Sin ingresar':m.position&&m.min>0?'Puesto: '+m.position:'Puesto no registrado';
+ return escape(currentMatchText(m,false))+'<small class="note rival-match-position">'+escape(pos)+'</small>';
+}
+function rivalFollowMinutes(p,now=Date.now()){
+ const recent=(p.matches||[]).filter(x=>Date.parse(x.date)>=now-21*864e5&&Date.parse(x.date)<=now&&Number.isFinite(x.min));
+ return recent.length?recent.reduce((n,x)=>n+x.min,0):'—';
+}
+function rivalFollowTable(rows,roster,priority=false){
+ if(!rows.length)return '<p class="note">Seguimiento pendiente de la primera revisión de las fichas.</p>';
+ return '<div class="table-wrap"><table class="rival-follow-table"><thead><tr><th>Jugador</th><th>Posición habitual</th><th>Club</th><th>Último partido / puesto</th><th>Min. registrados (21 días)</th><th>Disponibilidad</th></tr></thead><tbody>'+rows.map(p=>'<tr><td><b>'+escape(p.name)+'</b>'+(priority&&p.starts?'<small class="note rival-match-position">Titular '+p.starts+'/'+p.sample+'</small>':p.watch?'<small class="note rival-match-position">En observación</small>':'')+'</td><td class="rival-follow-role">'+escape(rivalFollowGroup(p,roster))+'</td><td>'+escape(p.club||'—')+'</td><td>'+rivalFollowMatch(p.matches?.[0])+'</td><td>'+rivalFollowMinutes(p)+'</td><td>'+(p.availability?'<span class="reality-pill watch" title="'+escape(p.availability.body)+'">'+escape(p.availability.title)+'</span><small class="note rival-match-position">'+escape(p.availability.date)+'</small>':'<span class="note">Sin parte reciente</span>')+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function rivalClubPanel(op,report={}){
+ const roster=report.roster||[],rows=clubCurrent.rivals?.[op]||[],reference=rivalStarterReference(report);
+ const lookup=p=>rows.find(q=>(p.id&&q.id===p.id)||q.name===p.name);
+ const priority=reference.players.map(({p,starts})=>({...p,...lookup(p),starts,sample:reference.sample}));
+ const primary=new Set(priority.map(p=>p.name)),all=[...rows,...roster.filter(p=>!lookup(p))],others=all.filter(p=>!primary.has(p.name)),known=rows.filter(p=>p.matches?.some(m=>Date.parse(m.date)>=Date.now()-30*864e5)||p.availability);
+ const alerts=others.filter(p=>p.availability),rest=known.filter(p=>!p.availability).sort((a,b)=>(b.matches?.[0]?.date||'').localeCompare(a.matches?.[0]?.date||''));
+ const brief=p=>'<article class="rival-current-row"><div><b>'+escape(p.name)+'</b><small class="note">'+escape(rivalFollowGroup(p,roster)+' · '+(p.club||''))+'</small></div><div>'+ (p.availability?'<span class="reality-pill watch">'+escape(p.availability.title)+'</span><small class="note">'+escape(p.availability.date+' · '+p.availability.body)+'</small>':rivalFollowMatch(p.matches?.[0]))+'</div></article>';
  const checked=clubCurrent.checkedAt?new Date(clubCurrent.checkedAt).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'}):'Primera consulta automática pendiente';
- return block('Estado actual · clubes y disponibilidad','<p class="note">'+escape(checked)+' · '+known.length+'/'+(rows.length||roster.length)+' con observaciones recientes. No es una previsión de convocatoria ni de alta médica.</p>'+[...alerts,...rest.slice(0,Math.max(0,3-alerts.length))].map(brief).join('')+'<details id="rival-club-detail" class="club-position-detail" '+(rivalClubExpanded?'open':'')+'><summary>Ver seguimiento de todos los jugadores</summary>'+table+'</details>','<span class="badge '+(clubCurrent.online===false?'yellow':'')+'">'+(clubCurrent.online===false?'Últimos datos conservados':'Seguimiento')+'</span>');
+ const first=priority.length?'<div class="rival-priority-follow"><h3>Titulares de referencia</h3><p class="note">Frecuencia en los '+reference.sample+' onces registrados; a igualdad, el más reciente. No es un pronóstico del próximo once.</p>'+rivalFollowTable(priority,roster,true)+'</div>':rest.slice(0,4).map(brief).join('');
+ return block('Actualidad del rival','<p class="note">'+escape(checked)+' · '+known.length+'/'+(rows.length||roster.length)+' con observaciones recientes.</p>'+first+(alerts.length?'<h3 class="rival-other-alerts">Otras novedades de disponibilidad</h3>'+alerts.map(brief).join(''):'')+'<details id="rival-club-detail" class="club-position-detail" '+(rivalClubExpanded?'open':'')+'><summary>Ver seguimiento de todos los jugadores</summary>'+rivalFollowTable([...priority,...others],roster)+'</details>','<span class="badge '+(clubCurrent.online===false?'yellow':'')+'">'+(clubCurrent.online===false?'Últimos datos conservados':'Seguimiento')+'</span>');
 }
 let rivalClubExpanded=false;
 document.addEventListener('toggle',e=>{if(e.target.id==='rival-club-detail')rivalClubExpanded=e.target.open},true);
@@ -911,12 +949,12 @@ function rivalRosterSection(report,op,fed){
 }
 function rivalView(){
  let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+rivalVideoLink(f.op)+btn('Plan de partido','nav:tactics','primary')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
- if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>')+rivalClubPanel(f.op);
+ if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+rivalClubPanel(f.op)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>');
  if(rivalObservedOp!==f.op){rivalMatch=0;rivalObservedOp=f.op;rivalMapMode='auto'}
  let m=r.matches[Math.min(rivalMatch,r.matches.length-1)],ref=positionRef(f.op,m),updates=[...(r.news||[]),...(reality.opponentUpdates||[]).filter(x=>x.op===f.op)].sort((a,b)=>b.date.localeCompare(a.date)),fed=r.federation||'JFA';
- return top(teamSmall(f.op)+' '+escape(side),subtitle,right)+
+ return top(teamSmall(f.op)+' '+escape(side),subtitle,right)+rivalClubPanel(f.op,r)+
  '<div class="card pad rival-head"><div><h2>'+escape(r.coach.name)+'</h2><p><b>'+escape(r.coach.status)+'</b></p><p>'+escape(r.coach.bio)+'</p>'+sourceLink(r.coach.official,'Nombramiento '+fed)+' · '+sourceLink(r.coach.url,'Declaraciones / información')+'</div><div><small class="note">Revisión · '+escape(r.date)+'</small><p class="note">'+escape(r.context||'La evidencia corresponde al ciclo Moriyasu. Se actualizará con el primer material de Oiwa.')+'</p></div></div>'+
- rivalRosterSection(r,f.op,fed)+rivalClubPanel(f.op,r.roster)+
+ rivalRosterSection(r,f.op,fed)+
  (r.recentResults?block('Últimos partidos','<div class="rival-results">'+r.recentResults.map(q=>'<div><small>'+escape(q.date)+'</small><b>'+escape(q.score)+'</b><span>'+escape(q.op)+'</span></div>').join('')+'</div>'+sourceLink(r.resultsSource,'Historial oficial')):'')+
  '<div class="rival-layout"><section class="card"><div class="table-top"><div><h2>'+(ref?'Posiciones promedio':'Once inicial observado')+'</h2><small class="note">'+escape(m.date)+' · '+escape(m.shape||'Amistoso')+'</small></div><select id="rival-match" aria-label="Partido del rival">'+r.matches.map((q,i)=>'<option value="'+i+'" '+(i===rivalMatch?'selected':'')+'>'+escape(q.title)+'</option>').join('')+'</select></div>'+rivalMapControls(f.op,m)+rivalPitch(r,m,ref,f.op)+'<div class="pad"><p>'+escape(m.summary)+'</p>'+(m.subs?'<p class="note"><b>Cambios:</b> '+escape(m.subs)+'</p>':'')+sourceLink(m.url,'Informe '+fed)+(m.lineupSource?' · '+sourceLink(m.lineupSource,'Once oficial'):'')+'<div class="row-actions" style="margin-top:8px">'+btn('Cargar referencia privada','privateposition','secondary small')+'</div></div></section>'+block('Novedades',updates.map(n=>'<article class="rival-news"><small>'+escape(n.date)+' · '+escape(n.source)+'</small><h3>'+escape(n.title)+'</h3><p>'+escape(n.body)+'</p>'+sourceLink(n.url,'Fuente')+'</article>').join(''))+'</div>'+
  block('Cómo juega · ideas para Argentina','<p class="note">Observaciones de partidos y propuestas de preparación; contrastar con vídeo y con la convocatoria de marzo.</p><div class="rival-analysis">'+r.analysis.map((a,i)=>'<article><span class="badge">'+escape(PLAN_FIELDS.find(([k])=>k===a.phase)?.[1]||a.phase)+'</span><h3>'+escape(a.title)+'</h3><b>Observación</b><p>'+escape(a.evidence)+' '+sourceLink(a.url,fed)+'</p><b>Propuesta Argentina</b><p>'+escape(a.idea)+'</p>'+btn('Añadir idea a mi plan','rivalidea:'+i,'secondary small')+'</article>').join('')+'</div>');

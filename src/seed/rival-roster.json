@@ -4,157 +4,183 @@
       "id": "kim-seung-gyu",
       "name": "Kim Seung-gyu",
       "club": "FC Tokyo",
-      "slug": "kim-seung-gyu"
+      "slug": "kim-seung-gyu",
+      "group": "ARQ"
     },
     {
       "id": "jo-hyeon-woo",
       "name": "Jo Hyeon-woo",
       "club": "Ulsan HD",
-      "slug": "jo-hyeon-woo"
+      "slug": "jo-hyeon-woo",
+      "group": "ARQ"
     },
     {
       "id": "song-bum-keun",
       "name": "Song Bum-keun",
       "club": "Jeonbuk Hyundai",
-      "slug": "song-bum-keun"
+      "slug": "song-bum-keun",
+      "group": "ARQ"
     },
     {
       "id": "seol-young-woo",
       "name": "Seol Young-woo",
       "club": "Augsburg",
-      "slug": "seol-young-woo"
+      "slug": "seol-young-woo",
+      "group": "DEF"
     },
     {
       "id": "choi-jun",
       "name": "Choi Jun",
       "club": "FC Seoul",
-      "slug": "choi-jun"
+      "slug": "choi-jun",
+      "group": "DEF"
     },
     {
       "id": "lee-han-beom",
       "name": "Lee Han-beom",
       "club": "Club Brujas",
-      "slug": "lee-han-beom"
+      "slug": "lee-han-beom",
+      "group": "DEF"
     },
     {
       "id": "kim-min-jae",
       "name": "Kim Min-jae",
       "club": "Bayern Múnich",
-      "slug": "kim-min-jae"
+      "slug": "kim-min-jae",
+      "group": "DEF"
     },
     {
       "id": "kim-ji-soo",
       "name": "Kim Ji-soo",
       "club": "Brentford",
-      "slug": "kim-ji-soo"
+      "slug": "kim-ji-soo",
+      "group": "DEF"
     },
     {
       "id": "shin-min-ha",
       "name": "Shin Min-ha",
       "club": "Gangwon FC",
-      "slug": "shin-min-ha"
+      "slug": "shin-min-ha",
+      "group": "DEF"
     },
     {
       "id": "cho-hyun-taek",
       "name": "Cho Hyun-taek",
       "club": "Ulsan HD",
-      "slug": "cho-hyun-taek"
+      "slug": "cho-hyun-taek",
+      "group": "DEF"
     },
     {
       "id": "lee-myung-jae",
       "name": "Lee Myung-jae",
       "club": "Daejeon Hana Citizen",
-      "slug": "lee-myung-jae"
+      "slug": "lee-myung-jae",
+      "group": "DEF"
     },
     {
       "id": "park-jin-seob",
       "name": "Park Jin-seob",
       "club": "Zhejiang FC",
-      "slug": "park-jin-seob"
+      "slug": "park-jin-seob",
+      "group": "MED"
     },
     {
       "id": "kim-bong-soo",
       "name": "Kim Bong-soo",
       "club": "Daejeon Hana Citizen",
-      "slug": "kim-bong-soo"
+      "slug": "kim-bong-soo",
+      "group": "MED"
     },
     {
       "id": "son-jeong-beom",
       "name": "Son Jeong-beom",
       "club": "FC Seoul",
-      "slug": "son-jeong-beom"
+      "slug": "son-jeong-beom",
+      "group": "MED"
     },
     {
       "id": "hwang-in-beom",
       "name": "Hwang In-beom",
       "club": "FC Porto",
-      "slug": "hwang-in-beom"
+      "slug": "hwang-in-beom",
+      "group": "MED"
     },
     {
       "id": "park-tae-joon",
       "name": "Park Tae-joon",
       "club": "Gimcheon Sangmu",
-      "slug": "park-tae-joon"
+      "slug": "park-tae-joon",
+      "group": "MED"
     },
     {
       "id": "lee-jae-sung",
       "name": "Lee Jae-sung",
       "club": "Mainz 05",
-      "slug": "lee-jae-sung"
+      "slug": "lee-jae-sung",
+      "group": "MED"
     },
     {
       "id": "lee-kang-in",
       "name": "Lee Kang-in",
       "club": "Atlético de Madrid",
-      "slug": "lee-kang-in"
+      "slug": "lee-kang-in",
+      "group": "MED"
     },
     {
       "id": "jeong-woo-yeong",
       "name": "Jeong Woo-yeong",
       "club": "Union Berlin",
-      "slug": "jeong-woo-yeong"
+      "slug": "jeong-woo-yeong",
+      "group": "MED"
     },
     {
       "id": "eom-ji-sung",
       "name": "Eom Ji-sung",
       "club": "Swansea City",
-      "slug": "eom-ji-sung"
+      "slug": "eom-ji-sung",
+      "group": "MED"
     },
     {
       "id": "song-min-kyu",
       "name": "Song Min-kyu",
       "club": "CD Nacional",
-      "slug": "song-min-kyu"
+      "slug": "song-min-kyu",
+      "group": "MED"
     },
     {
       "id": "hwang-hee-chan",
       "name": "Hwang Hee-chan",
       "club": "Schalke 04",
-      "slug": "hwang-hee-chan"
+      "slug": "hwang-hee-chan",
+      "group": "MED"
     },
     {
       "id": "lee-dong-gyeong",
       "name": "Lee Dong-gyeong",
       "club": "Ulsan HD",
-      "slug": "lee-dong-gyeong"
+      "slug": "lee-dong-gyeong",
+      "group": "DEL"
     },
     {
       "id": "son-heung-min",
       "name": "Son Heung-min",
       "club": "LAFC",
-      "slug": "son-heung-min"
+      "slug": "son-heung-min",
+      "group": "DEL"
     },
     {
       "id": "oh-hyeon-gyu",
       "name": "Oh Hyeon-gyu",
       "club": "Beşiktaş",
-      "slug": "oh-hyeon-gyu"
+      "slug": "oh-hyeon-gyu",
+      "group": "DEL"
     },
     {
       "id": "oh-se-hun",
       "name": "Oh Se-hun",
       "club": "Shimizu S-Pulse",
-      "slug": "oh-se-hun"
+      "slug": "oh-se-hun",
+      "group": "DEL"
     }
   ],
   "JPN": [
@@ -162,169 +188,197 @@
       "id": "tomoki-hayakawa",
       "name": "Tomoki Hayakawa",
       "club": "Kashima Antlers",
-      "slug": "tomoki-hayakawa"
+      "slug": "tomoki-hayakawa",
+      "group": "ARQ"
     },
     {
       "id": "leo-brian-kokubo",
       "name": "Leo Brian Kokubo",
       "club": "Sint-Truiden",
-      "slug": "leo-brian-kokubo"
+      "slug": "leo-brian-kokubo",
+      "group": "ARQ"
     },
     {
       "id": "zion-suzuki",
       "name": "Zion Suzuki",
       "club": "Aston Villa",
-      "slug": "zion-suzuki"
+      "slug": "zion-suzuki",
+      "group": "ARQ"
     },
     {
       "id": "ko-itakura",
       "name": "Ko Itakura",
       "club": "Borussia Mönchengladbach",
-      "slug": "ko-itakura"
+      "slug": "ko-itakura",
+      "group": "DEF"
     },
     {
       "id": "tsuyoshi-watanabe",
       "name": "Tsuyoshi Watanabe",
       "club": "Feyenoord",
-      "slug": "tsuyoshi-watanabe"
+      "slug": "tsuyoshi-watanabe",
+      "group": "DEF"
     },
     {
       "id": "koki-machida",
       "name": "Koki Machida",
       "club": "Hoffenheim",
-      "slug": "koki-machida"
+      "slug": "koki-machida",
+      "group": "DEF"
     },
     {
       "id": "hiroki-ito",
       "name": "Hiroki Ito",
       "club": "Bayern Múnich",
-      "slug": "hiroki-ito"
+      "slug": "hiroki-ito",
+      "group": "DEF"
     },
     {
       "id": "ayumu-seko",
       "name": "Ayumu Seko",
       "club": "Le Havre",
-      "slug": "ayumu-seko"
+      "slug": "ayumu-seko",
+      "group": "DEF"
     },
     {
       "id": "shuto-nakano",
       "name": "Shuto Nakano",
       "club": "Sanfrecce Hiroshima",
-      "slug": "shuto-nakano"
+      "slug": "shuto-nakano",
+      "group": "DEF"
     },
     {
       "id": "yukinari-sugawara",
       "name": "Yukinari Sugawara",
       "club": "Cagliari",
-      "slug": "yukinari-sugawara"
+      "slug": "yukinari-sugawara",
+      "group": "DEF"
     },
     {
       "id": "junnosuke-suzuki",
       "name": "Junnosuke Suzuki",
       "club": "FC Copenhague",
-      "slug": "junnosuke-suzuki"
+      "slug": "junnosuke-suzuki",
+      "group": "DEF"
     },
     {
       "id": "junya-ito",
       "name": "Junya Ito",
       "club": "Genk",
-      "slug": "junya-ito"
+      "slug": "junya-ito",
+      "group": "MED/DEL"
     },
     {
       "id": "takumi-minamino",
       "name": "Takumi Minamino",
       "club": "Monaco",
-      "slug": "takumi-minamino"
+      "slug": "takumi-minamino",
+      "group": "MED/DEL"
     },
     {
       "id": "daichi-kamada",
       "name": "Daichi Kamada",
       "club": "Crystal Palace",
-      "slug": "daichi-kamada"
+      "slug": "daichi-kamada",
+      "group": "MED/DEL"
     },
     {
       "id": "tatsuhiro-sakamoto",
       "name": "Tatsuhiro Sakamoto",
       "club": "Coventry",
-      "slug": "tatsuhiro-sakamoto"
+      "slug": "tatsuhiro-sakamoto",
+      "group": "MED/DEL"
     },
     {
       "id": "yuki-soma",
       "name": "Yuki Soma",
       "club": "Machida Zelvia",
-      "slug": "yuki-soma"
+      "slug": "yuki-soma",
+      "group": "MED/DEL"
     },
     {
       "id": "koki-ogawa",
       "name": "Koki Ogawa",
       "club": "Machida Zelvia",
-      "slug": "koki-ogawa"
+      "slug": "koki-ogawa",
+      "group": "MED/DEL"
     },
     {
       "id": "daizen-maeda",
       "name": "Daizen Maeda",
       "club": "Ipswich Town",
-      "slug": "daizen-maeda"
+      "slug": "daizen-maeda",
+      "group": "MED/DEL"
     },
     {
       "id": "ritsu-doan",
       "name": "Ritsu Doan",
       "club": "Eintracht Frankfurt",
-      "slug": "ritsu-doan"
+      "slug": "ritsu-doan",
+      "group": "MED/DEL"
     },
     {
       "id": "ao-tanaka",
       "name": "Ao Tanaka",
       "club": "Leeds United",
-      "slug": "ao-tanaka"
+      "slug": "ao-tanaka",
+      "group": "MED/DEL"
     },
     {
       "id": "keito-nakamura",
       "name": "Keito Nakamura",
       "club": "Lyon",
-      "slug": "keito-nakamura"
+      "slug": "keito-nakamura",
+      "group": "MED/DEL"
     },
     {
       "id": "kaishu-sano",
       "name": "Kaishu Sano",
       "club": "Mainz 05",
-      "slug": "kaishu-sano"
+      "slug": "kaishu-sano",
+      "group": "MED/DEL"
     },
     {
       "id": "takefusa-kubo",
       "name": "Takefusa Kubo",
       "club": "Real Sociedad",
-      "slug": "takefusa-kubo"
+      "slug": "takefusa-kubo",
+      "group": "MED/DEL"
     },
     {
       "id": "yuito-suzuki",
       "name": "Yuito Suzuki",
       "club": "Freiburg",
-      "slug": "yuito-suzuki"
+      "slug": "yuito-suzuki",
+      "group": "MED/DEL"
     },
     {
       "id": "kuryu-matsuki",
       "name": "Kuryu Matsuki",
       "club": "Southampton",
-      "slug": "kuryu-matsuki"
+      "slug": "kuryu-matsuki",
+      "group": "MED/DEL"
     },
     {
       "id": "kodai-sano",
       "name": "Kodai Sano",
       "club": "PSV",
-      "slug": "kodai-sano"
+      "slug": "kodai-sano",
+      "group": "MED/DEL"
     },
     {
       "id": "shio-fukuda",
       "name": "Shio Fukuda",
       "club": "Karlsruher",
-      "slug": "shio-fukuda"
+      "slug": "shio-fukuda",
+      "group": "MED/DEL"
     },
     {
       "id": "keisuke-goto",
       "name": "Keisuke Goto",
       "club": "Freiburg",
-      "slug": "keisuke-goto"
+      "slug": "keisuke-goto",
+      "group": "MED/DEL"
     },
     {
       "id": "kaoru-mitoma",

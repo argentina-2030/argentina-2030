@@ -23,11 +23,34 @@ export function injuryEvidence(d,slug,now=Date.now()){
  if((Array.isArray(d.form)?d.form:[]).some(m=>num(m.min)>0&&String(m.date).slice(0,10)>r.start))return null;
  return {status:'duda',date:r.start,title:'Lesión informada',body:'Registro público de lesión; seguimiento de disponibilidad, sin pronóstico confirmado para la Selección.',source:'AlmanacStats',url:SOURCE+'/player/'+encodeURIComponent(slug)};
 }
+// Only explicit position data; a player's profile role must never be copied into a match.
+const positionLabels={
+ 'g':'Arquero','gk':'Arquero','por':'Arquero','arq':'Arquero','goalkeeper':'Arquero','arquero':'Arquero','portero':'Arquero',
+ 'd':'Defensor','df':'Defensor','def':'Defensor','defence':'Defensor','defense':'Defensor','defender':'Defensor','defensor':'Defensor',
+ 'cb':'Defensor central','dfc':'Defensor central','centre back':'Defensor central','center back':'Defensor central','central defender':'Defensor central','defensor central':'Defensor central',
+ 'lb':'Lateral izquierdo','le':'Lateral izquierdo','left back':'Lateral izquierdo','lateral izquierdo':'Lateral izquierdo',
+ 'rb':'Lateral derecho','ld':'Lateral derecho','right back':'Lateral derecho','lateral derecho':'Lateral derecho',
+ 'm':'Mediocampista','mf':'Mediocampista','med':'Mediocampista','midfielder':'Mediocampista','midfield':'Mediocampista','mediocampista':'Mediocampista',
+ 'dm':'Mediocampista defensivo','cdm':'Mediocampista defensivo','md':'Mediocampista defensivo','defensive midfielder':'Mediocampista defensivo','mediocampista defensivo':'Mediocampista defensivo',
+ 'cm':'Mediocampista central','mc':'Mediocampista central','central midfielder':'Mediocampista central','mediocampista central':'Mediocampista central',
+ 'am':'Mediapunta','cam':'Mediapunta','mp':'Mediapunta','attacking midfielder':'Mediapunta','mediapunta':'Mediapunta',
+ 'f':'Delantero','fw':'Delantero','att':'Delantero','del':'Delantero','forward':'Delantero','attack':'Delantero','attacker':'Delantero','delantero':'Delantero',
+ 'st':'Delantero centro','cf':'Delantero centro','striker':'Delantero centro','centre forward':'Delantero centro','center forward':'Delantero centro','delantero centro':'Delantero centro',
+ 'lw':'Extremo izquierdo','ei':'Extremo izquierdo','left winger':'Extremo izquierdo','extremo izquierdo':'Extremo izquierdo',
+ 'rw':'Extremo derecho','ed':'Extremo derecho','right winger':'Extremo derecho','extremo derecho':'Extremo derecho',
+ 'lm':'Mediocampista izquierdo','left midfielder':'Mediocampista izquierdo','mediocampista izquierdo':'Mediocampista izquierdo',
+ 'rm':'Mediocampista derecho','right midfielder':'Mediocampista derecho','mediocampista derecho':'Mediocampista derecho',
+ 'med del':'Mediocampista / delantero','mediocampista delantero':'Mediocampista / delantero'
+};
+export function normalizeFootballPosition(v){
+ const raw=typeof v==='string'?v:v&&typeof v==='object'?(v.name||v.code||v.short):'';
+ const key=norm(String(raw||'').replace(/[-/]/g,' '));return Object.hasOwn(positionLabels,key)?positionLabels[key]:null;
+}
 export function parseProfile(d,slug,now=Date.now()){
- const matches=(Array.isArray(d.form)?d.form:[]).filter(x=>x&&x.date&&num(x.min)>0&&Date.parse(x.date)<=now&&Number.isFinite(Date.parse(x.date))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5).map(m=>({date:str(m.date),clubMatch:clubMatchContext(m,d.club),club:str(m[m.side]?.name),opponent:str(m.side==='home'?m.away?.name:m.home?.name)||'—',competition:str(m.league)||'—',min:num(m.min),goals:num(m.goals),assists:num(m.assists),rating:num(m.rating)>0&&num(m.rating)<=10?num(m.rating):null,score:m.hs!=null&&m.as!=null?String(m.hs)+' – '+String(m.as):''}));
+ const matches=(Array.isArray(d.form)?d.form:[]).filter(x=>x&&x.date&&num(x.min)>0&&Date.parse(x.date)<=now&&Number.isFinite(Date.parse(x.date))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5).map(m=>({date:str(m.date),clubMatch:clubMatchContext(m,d.club),club:str(m[m.side]?.name),opponent:str(m.side==='home'?m.away?.name:m.home?.name)||'—',competition:str(m.league)||'—',min:num(m.min),position:normalizeFootballPosition(m.position??m.pos),goals:num(m.goals),assists:num(m.assists),rating:num(m.rating)>0&&num(m.rating)<=10?num(m.rating):null,score:m.hs!=null&&m.as!=null?String(m.hs)+' – '+String(m.as):''}));
  const season=(Array.isArray(d.season)?d.season:[]).filter(r=>!r.club?.national&&!/friendly|friendlies|amistoso/i.test(r.competition||''));
  const rated=season.filter(r=>num(r.rating)>0&&num(r.appearances)>0),den=rated.reduce((n,r)=>n+num(r.appearances),0);
- return {status:'ok',availability:injuryEvidence(d,slug,now),slug,updated:now,name:str(d.name),club:str(d.club?.name),clubSlug:str(d.club?.slug),dob:str(d.dob),nationality:str(d.nationality?.name),height:num(d.height_cm),foot:str(d.foot),latest:matches[0]?.date||null,recentCount:matches.length,recentAvg:avg(matches.map(m=>m.rating).filter(Number.isFinite)),recentMinutes:sum(matches,'min'),recentGoals:sum(matches,'goals'),recentAssists:sum(matches,'assists'),matches,season:{apps:sum(season,'appearances'),minutes:sum(season,'minutes'),goals:sum(season,'goals'),assists:sum(season,'assists'),rating:den?rated.reduce((n,r)=>n+num(r.rating)*num(r.appearances),0)/den:null},stats:{duels:num(d.stats?.duel_won),duels90:num(d.stats?.duels_p90),tackles90:num(d.stats?.tackles_p90),interceptions90:num(d.stats?.interceptions_p90),passes90:num(d.stats?.passes_p90),key90:num(d.stats?.key_passes_p90),goals90:num(d.stats?.goals_p90),sample:num(d.stats?.matches)}};
+ return {status:'ok',availability:injuryEvidence(d,slug,now),slug,updated:now,name:str(d.name),position:normalizeFootballPosition(d.position),club:str(d.club?.name),clubSlug:str(d.club?.slug),dob:str(d.dob),nationality:str(d.nationality?.name),height:num(d.height_cm),foot:str(d.foot),latest:matches[0]?.date||null,recentCount:matches.length,recentAvg:avg(matches.map(m=>m.rating).filter(Number.isFinite)),recentMinutes:sum(matches,'min'),recentGoals:sum(matches,'goals'),recentAssists:sum(matches,'assists'),matches,season:{apps:sum(season,'appearances'),minutes:sum(season,'minutes'),goals:sum(season,'goals'),assists:sum(season,'assists'),rating:den?rated.reduce((n,r)=>n+num(r.rating)*num(r.appearances),0)/den:null},stats:{duels:num(d.stats?.duel_won),duels90:num(d.stats?.duels_p90),tackles90:num(d.stats?.tackles_p90),interceptions90:num(d.stats?.interceptions_p90),passes90:num(d.stats?.passes_p90),key90:num(d.stats?.key_passes_p90),goals90:num(d.stats?.goals_p90),sample:num(d.stats?.matches)}};
 }
 export async function refreshPart(part,store,{fetcher=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms)),clock=()=>Date.now(),playerSlot=null,tracked=roster,onProfile=null}={}){
  const group=groupsFor(tracked)[PARTS.indexOf(part)];if(!group)throw new Error('unknown segment');

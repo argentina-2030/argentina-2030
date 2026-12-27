@@ -630,3 +630,15 @@
 .rival-roster-note{margin:8px 0}
 .rival-roster-card .club-position-detail{margin-top:8px}
 @media(max-width:900px){.rival-roster-pitch{min-width:800px}.rival-roster-token b{font-size:13px}}
+
+/* Recent documented starters, before the full rival dossier. */
+.rival-priority-follow h3{margin:8px 0 2px;font-size:17px;color:#163c53}
+.rival-priority-follow>.note{margin:0 0 10px}
+.rival-follow-table th,.rival-follow-table td{padding:9px 11px;vertical-align:top;white-space:normal}
+.rival-follow-table td:first-child{min-width:142px}
+.rival-follow-table .rival-follow-role{min-width:115px}
+.rival-follow-table td:nth-child(4){min-width:205px}
+.rival-follow-table td:nth-child(5){white-space:nowrap}
+.rival-match-position{display:block;margin-top:3px;font-size:12px;line-height:1.35}
+.rival-other-alerts{font-size:15px;margin:14px 0 2px}
+@media(max-width:640px){.rival-follow-table th,.rival-follow-table td{padding:8px 9px}.rival-follow-table td:first-child{min-width:125px}.rival-follow-table td:nth-child(4){min-width:175px}}
