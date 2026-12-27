@@ -27,7 +27,8 @@ test('offline app includes its entire editor with no external script references 
 });
 test('standalone hosted route, explicit offline cache, and plan disclosure integration',()=>{
  const game=fs.readFileSync('public/game.js','utf8'),index=fs.readFileSync('public/index.html','utf8'),sw=fs.readFileSync('public/banco-sw.js','utf8');
- assert.match(game,/id="arg-setpieces-detail"/);assert.match(game,/ARG_SETPIECES\.mount/);assert.match(index,/src="setpieces.js"/);assert.match(sw,/c\.match\(PAGE\)/);assert.match(sw,/u\.pathname!==PAGE/);
+ assert.match(game,/id="arg-setpieces-detail"/);assert.match(game,/ARG_SETPIECES\.mount/);assert.match(index,/src="setpieces.js"/);assert.match(sw,/c\.match\(PAGE\)/);assert.match(sw,/u\.pathname!==PAGE/);assert.match(sw,/PAGE='\/banco'/);
+ assert.match(fs.readFileSync('public/setpieces.js','utf8'),/scope:'\/banco'/);
 });
 test('downloadable full app embeds scripts without replacement-string corruption',()=>{
  if(!fs.existsSync('public/Argentina-2030.html'))execFileSync(process.execPath,['scripts/build.mjs']);
