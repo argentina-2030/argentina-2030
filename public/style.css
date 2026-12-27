@@ -756,3 +756,16 @@
 .squad-free-pitch .squad-token-remove{display:none!important}
 .squad-map-actions{flex:0 1 auto;justify-content:flex-end;flex-wrap:wrap;gap:6px}
 #squad-selected-action:empty{display:none}
+
+/* Compact home match agenda: only the calendar list scrolls, with the header and source visible. */
+.club-agenda-card{padding:12px 14px}
+.club-agenda-card .club-agenda-head{margin-bottom:9px}
+.club-agenda-scroll{max-height:clamp(200px,38dvh,340px);overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#91a8b3 #f0f4f5;padding:1px 7px 1px 1px}
+.club-agenda-scroll:focus-visible{outline:2px solid #8fbbcf;outline-offset:2px;border-radius:6px}
+.club-agenda-scroll .club-days{gap:8px 12px;align-items:start}
+.club-agenda-scroll .club-day{padding:7px 9px}
+.club-agenda-scroll .club-match-row{padding:6px 0;min-height:30px;gap:5px}
+.club-agenda-scroll .club-players{gap:2px;margin-top:4px}
+.club-agenda-card .club-source{margin-top:8px}
+.club-agenda-scroll .club-past{margin-top:9px}
+@media(max-width:760px){.club-agenda-card{padding:10px 12px}.club-agenda-scroll{max-height:clamp(200px,40dvh,300px);padding-right:5px}.club-agenda-scroll .club-days{gap:7px}}

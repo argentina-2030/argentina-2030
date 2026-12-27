@@ -2375,10 +2375,10 @@ function clubDayGroups(rows,now){
 }
 function clubAgendaContent(now=Date.now()){
  const rows=safeClubAgenda(reality.clubAgenda),today=argentinaDate(now),future=rows.filter(m=>m.date>=today),past=rows.filter(m=>m.date<today);
- return '<section class="card club-agenda-card"><div class="club-agenda-head"><div><h2>Agenda de partidos</h2><small>Jugadores a seguir · Hora argentina</small></div>'+btn('Seguimiento','nav:scouting','secondary small')+'</div>'+
+ return '<section class="card club-agenda-card"><div class="club-agenda-head"><div><h2>Agenda de partidos</h2><small>Jugadores a seguir · Hora argentina</small></div>'+btn('Seguimiento','nav:scouting','secondary small')+'</div><div class="club-agenda-scroll" data-agenda-date="'+today+'" role="region" aria-label="Partidos de hoy y próximos días" tabindex="0">'+
  (future.length?clubDayGroups(future,now):'<p class="note club-empty">No hay próximos encuentros incorporados. La agenda se actualiza con la revisión diaria.</p>')+
  (past.length?'<details class="club-past"><summary>Partidos anteriores ('+past.length+')</summary>'+clubDayGroups(past,now)+'</details>':'')+
- '<p class="club-source">'+clubFeedNote()+'</p></section>';
+ '</div><p class="club-source">'+clubFeedNote()+'</p></section>';
 }
 function clubFollowContent(now=Date.now()){
  const today=argentinaDate(now),rows=safeClubAgenda(reality.clubAgenda),active=rows.filter(m=>['window','live'].includes(clubMatchState(m,now).key)),upcoming=rows.filter(m=>m.date===today&&clubMatchState(m,now).key==='upcoming'),other=rows.filter(m=>m.date===today&&!active.includes(m)&&!upcoming.includes(m)),next=rows.find(m=>m.date>today&&clubMatchState(m,now).key==='upcoming');
@@ -2389,7 +2389,17 @@ function clubFollowContent(now=Date.now()){
 }
 function refreshClubClock(){
  clubLiveSummary();
- if(page==='home'&&state.cycle===0){const el=$('#club-agenda-home');if(el){const open=el.querySelector('details')?.open;el.innerHTML=clubAgendaContent();if(open&&el.querySelector('details'))el.querySelector('details').open=true}}
+ if(page==='home'&&state.cycle===0){
+  const el=$('#club-agenda-home');if(el){
+   const before=el.querySelector('.club-agenda-scroll'),scroll=before?.scrollTop||0,day=before?.dataset.agendaDate,open=el.querySelector('details')?.open,focused=!!before&&document.activeElement===before;
+   el.innerHTML=clubAgendaContent();
+   const after=el.querySelector('.club-agenda-scroll');
+   if(after&&day===after.dataset.agendaDate){
+    if(open&&el.querySelector('details'))el.querySelector('details').open=true;
+    after.scrollTop=scroll;if(focused)after.focus({preventScroll:true});
+   }
+  }
+ }
  else if(['news','scouting'].includes(page)){const el=$('#club-agenda-follow');if(el)el.innerHTML=clubFollowContent()}
 }
 function activityToday(limit=12){

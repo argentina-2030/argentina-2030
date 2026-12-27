@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync('public/game.js','utf8');
+const css=fs.readFileSync('public/style.css','utf8');
+const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
+const match=(date,id)=>({id,date,time:'15:00',label:id,players:[],status:'scheduled'});
+const rows=[match('2026-12-30','Wednesday'),match('2026-12-26','Saturday'),match('2026-12-29','Tuesday'),match('2026-12-27','Sunday')];
+test('compact agenda keeps all matches in a focusable scrolling region, with today first and past dates archived',()=>{
+ const ctx=vm.createContext({clubZone:'America/Argentina/Buenos_Aires',reality:{clubAgenda:rows},escape:String,btn:label=>label,clubFeedNote:()=> 'Source',clubMatchRow:m=>'<article>'+m.label+'</article>'});
+ vm.runInContext(slice('function argentinaDate(','function clubKickoff(')+'\n'+slice('function clubDayTitle(','function clubFollowContent('),ctx);
+ const render=now=>ctx.clubAgendaContent(Date.parse(now));
+ const sunday=render('2026-12-27T20:00:00Z');
+ const start=sunday.indexOf('class="club-agenda-scroll"'),end=sunday.indexOf('<p class="club-source">');
+ assert(start>0&&end>start);assert.match(sunday,/role="region"[^>]+tabindex="0"/);
+ const scroller=sunday.slice(start,end);
+ assert(scroller.indexOf('Sunday')<scroller.indexOf('Tuesday')&&scroller.indexOf('Tuesday')<scroller.indexOf('Wednesday'));
+ assert(scroller.indexOf('Saturday')>scroller.indexOf('Partidos anteriores'));
+ assert.match(scroller,/data-agenda-date="2026-12-27"/);
+ const monday=render('2026-12-28T03:00:00Z');
+ assert(monday.indexOf('Tuesday')<monday.indexOf('Partidos anteriores'));
+ assert(monday.indexOf('Sunday')>monday.indexOf('Partidos anteriores'));
+ assert.match(monday,/data-agenda-date="2026-12-28"/);
+ assert.match(css,/\.club-agenda-scroll\{max-height:clamp\([^}]+overflow-y:auto/);
+});
+test('automatic clock refresh preserves scrolling and the archive during the same day, but resets on the next local day',()=>{
+ let same=true,focused=false,rendered=false;
+ const before={scrollTop:175,dataset:{agendaDate:'2026-12-27'}},past={open:true};
+ const after={scrollTop:0,dataset:{agendaDate:'2026-12-27'},focus(){focused=true}},newPast={open:false};
+ const el={querySelector:s=>s==='details'?(rendered?newPast:past):(rendered?after:before),set innerHTML(v){rendered=true;after.dataset.agendaDate=same?'2026-12-27':'2026-12-28'}};
+ const ctx=vm.createContext({page:'home',state:{cycle:0},$:()=>el,document:{activeElement:before},clubLiveSummary(){},clubAgendaContent:()=>''});
+ vm.runInContext(slice('function refreshClubClock(','function activityToday('),ctx);
+ ctx.refreshClubClock();assert.equal(after.scrollTop,175);assert.equal(newPast.open,true);assert.equal(focused,true);
+ rendered=false;same=false;focused=false;newPast.open=false;after.scrollTop=0;
+ ctx.refreshClubClock();assert.equal(after.scrollTop,0);assert.equal(newPast.open,false);assert.equal(focused,false);
+});
