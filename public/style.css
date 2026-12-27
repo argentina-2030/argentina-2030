@@ -552,3 +552,9 @@
 .horizontal-pitch .pitch-direction{top:2px;left:50%;font-size:10px;line-height:1}
 .horizontal-pitch .board-token .shirt{width:clamp(28px,3.3vw,44px);height:clamp(29px,3.4vw,45px)}
 @media(max-width:580px){.pitch-view-toolbar{justify-content:stretch}.pitch-view-switch{width:100%}.pitch-view-switch .btn{flex:1;padding:8px 5px}.horizontal-pitch .board-token{min-width:32px;max-width:66px;padding:0}.horizontal-pitch .board-token .shirt{width:23px;height:24px;font-size:12px}.horizontal-pitch .board-token b{font-size:8px;max-width:63px;padding:1px 2px}.horizontal-pitch .pitch-direction{font-size:8px}.horizontal-pitch .board-rival-token{width:16px;height:16px}.horizontal-pitch .board-ball{width:13px;height:13px}}
+
+/* Training pitch orientation: retain a true 105:68 field or the custom exercise dimensions. */
+.drill-board.drill-vertical{background:repeating-linear-gradient(0deg,#ffffff05 0px,#ffffff05 2px,transparent 2px,transparent 5px),linear-gradient(120deg,#6d854544,#355a3455),repeating-linear-gradient(0deg,#6b8b44 0%,#6b8b44 10%,#5d7a3b 10%,#5d7a3b 20%)}
+.drill-lines.drill-lines-vertical{inset:auto;top:50%;left:50%;width:calc(var(--field-length) - 28px);height:calc(var(--field-width) - 28px);transform:translate(-50%,-50%) rotate(-90deg)}
+.drill-view-toolbar{margin:0 0 10px}
+@media(max-width:620px){.drill-lines.drill-lines-vertical{width:calc(var(--field-length) - 20px);height:calc(var(--field-width) - 20px)}}

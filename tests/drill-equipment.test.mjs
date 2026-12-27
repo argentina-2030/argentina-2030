@@ -7,7 +7,7 @@ const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexO
 const fixture=()=>({id:'eq',fixture:'mar-1-KOR',rival:'Corea',day:-3,title:'Ejercicio',type:'libre',shape:'full',length:105,width:68,tokens:[],marks:[],unavailable:[]});
 const plain=x=>JSON.parse(JSON.stringify(x));
 function setup(){
- let serial=0;const d=fixture(),ctx=vm.createContext({state:{squad:[]},activeDrill:()=>d,drillId:()=> 'eq'+(++serial),save(){},drillRefresh(){},notify(){},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),escape:s=>String(s),drillPresetRoles:[],drillSelection:'',drillColor:'celeste'});
+ let serial=0;const d=fixture(),ctx=vm.createContext({storage:(_k,d)=>d,state:{squad:[]},activeDrill:()=>d,drillId:()=> 'eq'+(++serial),save(){},drillRefresh(){},notify(){},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),escape:s=>String(s),drillPresetRoles:[],drillSelection:'',drillColor:'celeste'});
  vm.runInContext([
   slice('const drillTypes=','let drillSanitizedState='),
   slice('const drillMarkKinds=','function drillDrawPoint('),

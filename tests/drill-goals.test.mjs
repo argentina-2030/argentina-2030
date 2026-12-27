@@ -6,9 +6,10 @@ const source=readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
 const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
 const d={id:'a',fixture:'mar-1-KOR',rival:'Corea',day:-3,title:'Ejercicio',type:'libre',shape:'full',length:105,width:68,tokens:[],marks:[],unavailable:[]};
 let i=0,saves=0;
-const context=vm.createContext({state:{squad:[]},activeDrill:()=>d,drillId:()=> 'a'+(++i),save:()=>saves++,drillRefresh(){},notify(){},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),cleanDrillMarks:()=>[],escape:s=>String(s),drillPresetRoles:[],drillSelection:'',drillColor:'celeste',drillMarkSelection:'',drillDrawTool:'select',drillDrawPending:null});
+const context=vm.createContext({storage:(_k,d)=>d,state:{squad:[]},activeDrill:()=>d,drillId:()=> 'a'+(++i),save:()=>saves++,drillRefresh(){},notify(){},clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),cleanDrillMarks:()=>[],escape:s=>String(s),drillPresetRoles:[],drillSelection:'',drillColor:'celeste',drillMarkSelection:'',drillDrawTool:'select',drillDrawPending:null});
 vm.runInContext([
  slice('const drillTypes=','let drillSanitizedState='),
+ slice('let drillPitchVertical=','const drawPoint='),
  slice('function drillPosition(','function drillAddAll('),
  slice('function drillRotateGoal(','function drillLines('),
  slice('function drillTokenHTML(','function drillBoard('),
