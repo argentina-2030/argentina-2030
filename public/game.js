@@ -335,7 +335,11 @@ function stashRoster(){
  state.savedRosterDrafts=[JSON.parse(JSON.stringify(draft)),...(Array.isArray(state.savedRosterDrafts)?state.savedRosterDrafts:[]).filter(d=>d&&JSON.stringify([d.squad,d.points,d.lineup,d.links,d.boards])!==sig)].slice(0,20);
 }
 function clearSquad(){if(state.match)return false;stashRoster();state.squad=[];state.squadPositions={};state.squadLinks=[];state.lineup=Array(11).fill(null);state.boards={};relationMode=false;relationFirst='';resetSquadFilters();save();return true}
-function beginRosterSession(){if(state.squad.length&&!state.match)clearSquad()}
+const OFFLINE_KEY='argentina2030-offline-v1';
+function offlineFile(){return typeof location!=='undefined'&&location.protocol==='file:'}
+function installedApp(){return !!(navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)}
+function preserveRosterSession(){return offlineFile()||!navigator.onLine||installedApp()||!!storage(OFFLINE_KEY,null)}
+function beginRosterSession(){if(!preserveRosterSession()&&state.squad.length&&!state.match)clearSquad()}
 function restoreRoster(i){
  if(state.match)return false;const draft=state.savedRosterDrafts?.[i];if(!draft||!Array.isArray(draft.squad))return false;
  stashRoster();state.squad=[...new Set(draft.squad.filter(id=>player(id)))].slice(0,MAX_SQUAD);state.squadPositions=fillSquadPositions(state.squad,draft.points);state.squadLinks=cleanLinks(draft.links,state.squad);state.lineup=Array.from({length:11},(_,i)=>state.squad.includes(draft.lineup?.[i])?draft.lineup[i]:null);state.boards=JSON.parse(JSON.stringify(draft.boards||{}));resetSquadFilters();save();return true;
@@ -1820,6 +1824,7 @@ function nextCycle(){if(!state.stageDone||state.done)return;state.history.push({
 function pick(i,id){if(!state.squad.includes(id))return;const ids=state.match?matchLineup():state.lineup;let old=ids[i],p=player(id);if((formations[state.formation][i][0]==='POR')!==(p.group==='GK'))return notify('Posición no compatible.');if(state.match){if(state.match.minute===90||state.match.subs>=5||state.match.used.includes(id))return notify('Este cambio no es posible.');keepSimulationXI();ids[i]=id;state.match.used.push(id);state.match.subs++;event(state.match,state.match.minute,'sub','Entra '+p.name+' por '+player(old).name+'.')}else{let j=ids.indexOf(id);if(j>=0)ids[j]=old;ids[i]=id}if(old&&old!==id){for(const phase of phases){const b=(state.match?state.match.boards:boardsFor())[phase];if(b?.[old]&&!b[id])b[id]={...b[old]}}}closeModal();render();notify(state.match?'Cambio realizado.':'Once actualizado.')}
 function settings(){modal('Configuració','<div class="settings-field"><label for="manager-input">Nom del seleccionador</label><input id="manager-input" value="'+escape(state.manager)+'" maxlength="40"></div>'+btn('Desar nom','savename','primary block')+'<p class="note" style="margin:16px 0">La partida es desa en aquest navegador. Si esborres les dades del navegador, es perdrà el progrés.</p><div class="row-actions">'+btn('Exportar partida','export')+btn('Importar partida','import')+'</div><input type="file" id="import-file" accept="application/json" hidden><hr style="margin:20px 0;border:0;border-top:1px solid var(--line)">'+btn('Començar de nou','resetconfirm','danger block')+'<p class="note" style="margin-top:12px">Simulación independiente y no oficial. No afiliada a la AFA ni a FIFA.</p>')}
 function handle(action){const [a,b,c]=action.split(':');switch(a){
+case 'offlinemodal':offlineModal();break;case 'offlineprepare':prepareOffline();break;case 'offlineinstall':installOffline();break;
 case 'nationalminutecsv':nationalMinutesCSV();break;case 'weeklycopy':weeklyCopy();break;case 'weeklycsv':weeklyCSV();break;case 'historymatch':openHistoryMatch(b);break;case 'identify':identifyModal();break;case 'saveidentity':saveIdentity();break;case 'editplan':planModal();break;case 'saveplan':savePlan();break;
 case 'saveproposal':saveProposal();break;case 'openproposal':{let q=inbox[Number(b)];if(q){peer={kind:'list',data:q.data};go('share')}break}
 case 'numbers':numbersModal();break;case 'savenumbers':saveNumbers();break;case 'rivalto':loadOpponentReference(b);break;case 'trainfullscreen':toggleDrillFullscreen();break;case 'trainfullscreenroster':toggleDrillFullscreenRoster();break;case 'trainview':if(b==='horizontal'||b==='vertical'){drillPitchVertical=b==='vertical';put('argentina2030-training-pitch-view-v1',b);render()}break;case 'trainfull':drillFullPitch();break;case 'trainmodal':drillNewModal();break;case 'trainnew':closeModal();drillCreate(drillPresetTypes.includes(b)?b:'libre');break;case 'traindate':selectTrainingDate(b);break;case 'trainday':drillDay(Number(b));break;case 'trainselect':drillSelect(b);break;case 'trainduplicate':drillCopy();break;case 'traindelete':drillDeleteModal();break;case 'traindeleteconfirm':drillDelete(b);break;case 'trainplayer':drillTogglePlayer(b);break;case 'trainavail':drillAvailability(b);break;case 'trainall':drillAddAll();break;case 'trainquickline':drillQuickLine();break;case 'trainlinecolor':drillLineColor(b);break;case 'traindraw':drillSetMarkTool(b);break;case 'trainmarkundo':drillUndoMarks();break;case 'trainmarkredo':drillUndoMarks(true);break;case 'trainmarkduplicate':drillDuplicateMark();break;case 'trainmarkdelete':drillDeleteMark();break;case 'trainmarkup':drillLayerMark(true);break;case 'trainmarkdown':drillLayerMark(false);break;case 'trainmarker':drillAdd(b,'',Math.min(11,Math.max(1,Number(c)||1)));break;case 'traincolor':drillSetColor(b);break;case 'trainrotategoal':drillRotateGoal();break;case 'trainremove':drillRemove(b);break;case 'traindeselect':drillSelection='';drillRefresh();break;case 'trainshare':drillShare();break;case 'trainjson':drillJSON();break;case 'trainpng':drillPNG();break;case 'trainimage':drillPNG('share');break;case 'trainjpg':drillPNG('jpg');break;case 'trainimportmodal':drillImportModal();break;case 'trainimport':drillImport();break;case 'trainadopt':drillAdopt();break;case 'removeproposal':{let i=Number(b),next=inbox.filter((_,j)=>j!==i);if(put('argentina2030-inbox-v1',next)){inbox.splice(0,inbox.length,...next);render();notify('Propuesta retirada de la bandeja.')}break}
@@ -1875,7 +1880,7 @@ function updateShell(){
  document.querySelectorAll('[data-nav-label]').forEach(el=>el.textContent=(teamCode==='CAT'?labels:labelsEs)[el.dataset.navLabel]);
  $('#side-kicker').textContent='';
  const ok=players.filter(p=>feedFor(p)?.updated&&feedFor(p)?.status==='ok').length;
- $('#sync-badge').textContent=syncing?'Actualizando '+syncDone+'/'+syncTotal:('Novedades');
+ $('#sync-badge').textContent=offlineFile()||!navigator.onLine?'Sin conexión':syncing?'Actualizando '+syncDone+'/'+syncTotal:'Novedades';
 }
 let lastRequest=0;
 async function publicRequest(slug){
@@ -2178,6 +2183,7 @@ async function loadChat(force=true){
  const code=activeChatRoom();if(!code||chatBusy.has(code))return;
  const c=chatRoom(code);if(!force&&Date.now()-c.lastCheck<9000)return;
  if(typeof location==='undefined'||!/^https?:$/.test(location.protocol)){c.status='Versión descargada · chat solo en la web';updateChat(code);return}
+ if(!navigator.onLine){c.status='Sin conexión · volvé a conectarte para conversar';updateChat(code);return}
  chatBusy.add(code);c.lastCheck=Date.now();if(c.status!=='Conectado')c.status='Conectando…';updateChat(code);
  try{const since=c.messages.at(-1)?.at||0,r=await fetch(chatPath(code)+'&since='+Math.max(0,since-10000),{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();const d=await r.json();if(!Array.isArray(d.messages))throw Error();c.messages=mergeChat(code,d.messages);c.status='Conectado'}catch{c.status='Servidor no disponible'}finally{chatBusy.delete(code);updateChat(code)}
 }
@@ -2186,6 +2192,7 @@ async function sendChat(){
  const c=chatRoom(code),author=$('#chat-author').value.trim(),text=$('#chat-text').value.trim();
  if(!author||!text)return notify('Escribí tu nombre y un comentario.');
  if(typeof location==='undefined'||!/^https?:$/.test(location.protocol))return notify('Para usar el chat compartido, abrí la versión web de Argentina 2030.');
+ if(!navigator.onLine)return notify('Sin conexión. Volvé a conectarte para enviar el comentario.');
  chatPosting.add(code);c.feedback='Enviando…';updateChat(code);
  try{const r=await fetch(chatPath(code),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author,text}),signal:AbortSignal.timeout(12000)}),d=await r.json();if(!r.ok||!Array.isArray(d.messages))throw Error(d.error||'Servidor no disponible');
  c.messages=mergeChat(code,d.messages);c.status='Conectado';c.feedback='Comentario publicado.';
@@ -2616,6 +2623,62 @@ function workspaceHome(){
  '<p class="source-note">Guardado en este navegador. No compartas información confidencial en el chat abierto de Iglu.</p>';
 }
 
+/* Full application offline mode. Never caches or queues shared API writes. */
+let offlinePrompt=null,offlineBusy=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();offlinePrompt=e;const b=$('#offline-install');if(b)b.hidden=false});
+window.addEventListener('appinstalled',()=>{offlinePrompt=null;const b=$('#offline-install');if(b)b.hidden=true});
+function offlineStatus(message){const el=$('#offline-status');if(el)el.textContent=message}
+function offlineModal(){
+ const file=offlineFile();
+ const already=storage(OFFLINE_KEY,null);
+ const description=file?'Ya abriste el archivo sin conexión. Podés trabajar aquí y guardar en este navegador.':'Prepará el juego con internet antes de viajar. La convocatoria, el once, las pizarras, el balón parado y los entrenamientos quedan editables y guardados en este dispositivo.';
+ modal('Modo avión','<div class="offline-panel"><p>'+description+'</p>'+
+ (!file?'<div id="offline-status" class="offline-status" role="status">'+(already?'Verificando copia descargada…':'Todavía no se preparó la copia en este navegador.')+'</div>'+
+ '<button class="btn primary" id="offline-prepare" data-action="offlineprepare">'+(already?'Actualizar copia sin conexión':'Preparar sin conexión')+'</button>'+
+ '<button class="btn secondary" id="offline-install" data-action="offlineinstall" '+(offlinePrompt?'':'hidden')+'>Instalar aplicación</button>'+
+ '<div class="offline-guide"><b>En iPhone o iPad</b><p>Abrí en Safari, tocá Compartir → Añadir a pantalla de inicio. Abrí el icono y prepará la copia también desde allí.</p><b>En Android o computadora</b><p>Usá Instalar aplicación o el menú del navegador. Antes de viajar, probá abrir el juego en modo avión.</p></div>'+
+ '<a class="btn secondary web-download" href="/Argentina-2030.html" download>Descargar archivo HTML</a><p class="note">Alternativa para computadora: abrí el archivo en un navegador. Es una partida independiente de la web.</p>':'')+
+ '<p class="note">Las novedades y el diálogo compartido de Iglu requieren internet. El trabajo se guarda localmente; no se sincroniza entre dispositivos.</p></div>',true);
+ if(!file)checkOffline().then(d=>{offlineStatus(d?.ready?'Copia lista para usar sin conexión.':'Prepará la copia mientras tengas conexión.')});
+}
+function offlineTimeout(p,ms=20000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),ms)})]).finally(()=>clearTimeout(timer))}
+async function checkOffline(reg){
+ if(!navigator.serviceWorker)return null;
+ try{
+  reg=reg||await navigator.serviceWorker.getRegistration('/');
+  if(!reg?.active)return null;
+  return await offlineTimeout(new Promise((resolve,reject)=>{const port=new MessageChannel();port.port1.onmessage=e=>{port.port1.close();resolve(e.data)};reg.active.postMessage({type:'ARG_OFFLINE_STATUS'},[port.port2])}),4000);
+ }catch{return null}
+}
+async function prepareOffline(){
+ if(offlineBusy)return;
+ if(!navigator.onLine){offlineStatus('Conectate a internet para preparar o actualizar la copia.');return}
+ if(!navigator.serviceWorker){offlineStatus('Este navegador no permite instalar el juego. Probá Safari, Chrome o el archivo HTML.');return}
+ offlineBusy=true;const button=$('#offline-prepare');if(button)button.disabled=true;offlineStatus('Descargando el juego y sus pizarras…');
+ try{
+  const reg=await navigator.serviceWorker.register('/offline-sw.js',{scope:'/'});
+  await offlineTimeout(navigator.serviceWorker.ready,45000);
+  // The active worker is only available after every required file is cached.
+  const d=await checkOffline(reg);
+  if(!d?.ready)throw Error('incomplete');
+  if(!put(OFFLINE_KEY,{version:d.version,preparedAt:Date.now()}))throw Error('storage');
+  offlineStatus('✓ Listo para usar sin conexión. Probalo antes de viajar.');
+  if(button)button.textContent='Actualizar copia sin conexión';
+  notify('Copia sin conexión preparada.');
+  // Browser may already have an older complete copy; check for a new release.
+  reg.update().catch(()=>{});
+ }catch{offlineStatus('No se pudo completar la descarga. Intentá nuevamente con buena conexión.')}
+ finally{offlineBusy=false;if(button)button.disabled=false}
+}
+async function installOffline(){
+ if(!offlinePrompt)return;
+ const event=offlinePrompt;offlinePrompt=null;
+ try{await event.prompt();await event.userChoice}catch{}
+ const b=$('#offline-install');if(b)b.hidden=true
+}
+function offlineConnectionChanged(){updateShell();if(activeChatRoom())loadChat();if(navigator.onLine){loadDailyData();loadWeekly();if(storage(OFFLINE_KEY,null))navigator.serviceWorker?.getRegistration('/').then(r=>r?.update()).catch(()=>{})}}
+window.addEventListener('online',offlineConnectionChanged);
+window.addEventListener('offline',offlineConnectionChanged);
 if(editorialCache)mergeEditorial(editorialCache);
 if(typeof location==='undefined'||!/^#(?:lista|propuesta)=/.test(location.hash))beginRosterSession();
 if(state.lineup.length!==11)state.lineup=Array.from({length:11},(_,i)=>state.lineup[i]||null);

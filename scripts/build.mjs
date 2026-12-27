@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import '../public/setpieces.js';
 let html=fs.readFileSync('public/index.html','utf8');
+html=html.replace(/<!-- INSTALLABLE -->.*?<!-- \/INSTALLABLE -->/s,'');
 html=html.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+fs.readFileSync('public/style.css','utf8')+'</style>');
 for(const name of ['players','reality','rival-scout','position-data','share-image','setpieces','game']){
   const code=fs.readFileSync(path.join('public',name+'.js'),'utf8');
@@ -11,3 +13,11 @@ fs.writeFileSync('public/Argentina-2030.html',html);
 console.log('Versión descargable construida.');
 
 fs.writeFileSync('public/banco.html',globalThis.ARG_SETPIECES.offlineHTML({},true));
+
+const shellFiles=['/','/style.css','/players.js','/reality.js','/rival-scout.js','/position-data.js','/share-image.js','/setpieces.js','/game.js','/manifest.webmanifest','/icon-192.png','/icon-512.png','/Argentina-2030.html'];
+const template=fs.readFileSync('scripts/offline-sw.template.js','utf8');
+const digest=createHash('sha256').update(template);
+for(const file of shellFiles)digest.update(file).update(fs.readFileSync('public'+(file==='/'?'/index.html':file)));
+const version=digest.digest('hex').slice(0,16);
+fs.writeFileSync('public/offline-sw.js',template.replace('__OFFLINE_VERSION__',version).replace('__OFFLINE_FILES__',JSON.stringify(shellFiles)));
+console.log('Copia offline preparada:',version);

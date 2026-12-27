@@ -27,3 +27,7 @@
 
 /style.css
   Cache-Control: no-cache
+
+/offline-sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /

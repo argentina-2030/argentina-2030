@@ -736,3 +736,14 @@
 
 /* Iglu: diálogo y propuestas en una sola página, sin cambiar sus datos guardados. */
 .iglu-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}.iglu-layout>div,.iglu-proposals{min-width:0}.iglu-proposals>h2{margin:0 0 -3px;padding:4px 0 0;font-size:19px}.iglu-proposals .section-header h2{font-size:17px}.iglu-proposals .card{padding:16px}.iglu-proposals .share-code{font-family:inherit;min-height:78px}.iglu-proposals .proposal-export .share-code{font-family:ui-monospace,monospace}.iglu-comparison{margin-bottom:16px;scroll-margin-top:12px}.iglu-proposals,.iglu-proposals>h2{scroll-margin-top:18px}.iglu-dialogue .chat-shell{max-width:none}.iglu-dialogue .chat-messages{min-height:300px;max-height:55vh}.iglu-header-actions [data-action="nav:share"]{display:none}@media(max-width:1050px){.iglu-layout{grid-template-columns:1fr}.iglu-header-actions [data-action="nav:share"]{display:inline-flex}.iglu-dialogue .chat-messages{min-height:240px;max-height:40vh}.iglu-proposals>h2,.iglu-comparison{scroll-margin-top:105px}}
+
+/* Offline preparation stays reachable on phones as well as desktop. */
+.offline-access{white-space:nowrap}
+.offline-panel{display:grid;gap:12px;line-height:1.5}
+.offline-panel p{margin:0}
+.offline-status{background:#e9f4fa;border-radius:9px;padding:12px;color:#153d52;font-weight:700}
+.offline-guide{display:grid;gap:5px;background:#f4f7f8;border-radius:9px;padding:12px}
+.offline-guide p{margin:0 0 7px;color:#4a626e;font-size:14px}
+.offline-panel .btn{text-align:center;text-decoration:none}
+.offline-panel [hidden]{display:none!important}
+@media(max-width:720px){.topline .offline-access{font-size:12px;padding:8px 10px}.offline-panel .web-download{display:block}}

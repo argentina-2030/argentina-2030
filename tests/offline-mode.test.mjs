@@ -1,0 +1,64 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+
+const template=fs.readFileSync('scripts/offline-sw.template.js','utf8');
+const files=['/','/style.css','/game.js','/Argentina-2030.html'];
+function worker(fail=false){
+ const handlers={},stores=new Map([['argentina-2030-shell-old',new Map()],['argentina-banco-v4',new Map()]]);
+ const scope='https://example.test';
+ const path=p=>new URL(typeof p==='string'?p:p.url,scope).pathname;
+ let claimed=false,skipped=false,network=0;
+ const caches={keys:async()=>[...stores.keys()],delete:async k=>stores.delete(k),open:async k=>{
+  if(!stores.has(k))stores.set(k,new Map());const m=stores.get(k);
+  return {addAll:async requests=>{if(fail)throw Error('missing asset');for(const r of requests)m.set(path(r),'cached:'+path(r))},match:async p=>m.get(path(p))};
+ }};
+ const self={location:{origin:scope},skipWaiting:async()=>{skipped=true},clients:{claim:async()=>{claimed=true}},addEventListener:(n,h)=>handlers[n]=h};
+ vm.runInNewContext(template.replace('__OFFLINE_VERSION__','test').replace('__OFFLINE_FILES__',JSON.stringify(files)),{self,caches,URL,Request,fetch:async()=>{network++;return 'network'}});
+ function run(n,event={}){let promise;handlers[n]({...event,waitUntil:p=>{promise=p},respondWith:p=>{promise=p}});return promise}
+ return {run,stores,stats:()=>({claimed,skipped,network})};
+}
+test('offline installation caches the complete shell atomically and preserves the bench cache',async()=>{
+ const w=worker();await w.run('install');await w.run('activate');
+ assert(w.stats().claimed&&w.stats().skipped);
+ assert(w.stores.has('argentina-banco-v4'));assert(!w.stores.has('argentina-2030-shell-old'));
+ for(const p of files)assert.equal(await w.run('fetch',{request:new Request('https://example.test'+p)}),'cached:'+p);
+ assert.equal(await w.run('fetch',{request:new Request('https://example.test/index.html')}),'cached:/');
+ assert.equal(w.stats().network,0);
+ for(const p of ['/api/health','/api/chat','/banco','/banco-sw.js'])assert.equal(w.run('fetch',{request:new Request('https://example.test'+p)}),undefined);
+ assert.equal(w.run('fetch',{request:new Request('https://example.test/',{method:'POST'})}),undefined);
+ let status;await w.run('message',{data:{type:'ARG_OFFLINE_STATUS'},ports:[{postMessage:d=>{status=d}}]});
+ assert.equal(status.ready,true);
+ w.stores.get('argentina-2030-shell-test').delete('/game.js');
+ await w.run('message',{data:{type:'ARG_OFFLINE_STATUS'},ports:[{postMessage:d=>{status=d}}]});
+ assert.equal(status.ready,false);
+});
+test('a failed download cannot activate an incomplete shell',async()=>{
+ const w=worker(true);await assert.rejects(w.run('install'));assert.equal(w.stats().skipped,false);
+ assert(!w.stores.has('argentina-2030-shell-test'));assert(w.stores.has('argentina-2030-shell-old'));
+});
+test('reopening an installed, downloaded, or prepared game preserves the lineup; unprepared web flow remains unchanged',()=>{
+ const js=fs.readFileSync('public/game.js','utf8');
+ const source=js.slice(js.indexOf("const OFFLINE_KEY="),js.indexOf('function restoreRoster'));
+ for(const opts of [{file:true},{online:false},{standalone:true},{prepared:true},{display:true},{}]){
+  let clears=0;const navigator={onLine:opts.online??true,standalone:!!opts.standalone};
+  vm.runInNewContext(source+'\nbeginRosterSession()',{
+   location:{protocol:opts.file?'file:':'https:'},navigator,window:{matchMedia:()=>({matches:!!opts.display})},
+   storage:()=>opts.prepared?{}:null,state:{squad:['p'],match:null},clearSquad:()=>{clears++}
+  });
+  assert.equal(clears,Object.keys(opts).length?0:1);
+ }
+});
+test('build makes a complete standalone download and fingerprints the installable web shell',()=>{
+ const index=fs.readFileSync('public/index.html','utf8'),manifest=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'));
+ assert.match(index,/data-action="offlinemodal">Modo avión/);assert.equal(manifest.display,'standalone');
+ for(const i of manifest.icons)assert(fs.existsSync('public'+i.src));
+ if(!fs.existsSync('public/offline-sw.js'))execFileSync(process.execPath,['scripts/build.mjs']);
+ const sw=fs.readFileSync('public/offline-sw.js','utf8');
+ assert.match(sw,/VERSION='[a-f0-9]{16}'/);
+ for(const name of ['players','reality','rival-scout','position-data','share-image','setpieces','game'])assert(sw.includes('/'+name+'.js'));
+ const html=fs.readFileSync('public/Argentina-2030.html','utf8');assert(!html.split('</head>')[0].includes('<link rel="manifest"'));assert.match(html,/Modo avión/);
+});
