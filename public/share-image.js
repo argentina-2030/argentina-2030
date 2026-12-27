@@ -110,13 +110,13 @@ window.ARG_IMAGE_EXPORT=(()=>{
  }
  async function deliver(canvas,filename,share,notify=()=>{}){
   const file=jpegFile(canvas,filename);
-  if(share&&typeof navigator.share==='function'){
+  if(share&&navigator.onLine!==false&&typeof navigator.share==='function'){
    try{
     if(typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return 'shared'}
    }catch(err){if(err?.name==='AbortError')return 'cancelled'}
   }
   download(file);
-  notify(share?'Imagen descargada. Adjuntala en WhatsApp.':'Imagen descargada.');
+  notify(share?(navigator.onLine===false?'Imagen guardada. Adjuntala en WhatsApp cuando recuperes la conexión.':'Imagen descargada. Adjuntala en WhatsApp.'):'Imagen descargada.');
   return 'downloaded';
  }
  return {render,deliver,labelLayout,layout,jpegFile};

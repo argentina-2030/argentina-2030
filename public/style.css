@@ -747,3 +747,10 @@
 .offline-panel .btn{text-align:center;text-decoration:none}
 .offline-panel [hidden]{display:none!important}
 @media(max-width:720px){.topline .offline-access{font-size:12px;padding:8px 10px}.offline-panel .web-download{display:block}}
+
+.offline-work{display:grid;gap:8px;border-top:1px solid #dbe5e8;padding-top:14px}
+.offline-work h3{margin:0;font-size:17px}
+.offline-work-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #e5eaec}
+.offline-work-row>div{display:grid;gap:4px;min-width:0}
+.offline-work-row small{font-size:13px;color:#536c79}
+.offline-work-row select{width:100%;min-width:0;max-width:100%;font-size:14px}

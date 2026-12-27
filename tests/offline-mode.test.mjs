@@ -62,3 +62,20 @@ test('build makes a complete standalone download and fingerprints the installabl
  for(const name of ['players','reality','rival-scout','position-data','share-image','setpieces','game'])assert(sw.includes('/'+name+'.js'));
  const html=fs.readFileSync('public/Argentina-2030.html','utf8');assert(!html.split('</head>')[0].includes('<link rel="manifest"'));assert.match(html,/Modo avión/);
 });
+test('the airplane panel shares the exact selected plan and saved drill, without navigating, replacing the roster or changing the working fixture',()=>{
+ const js=fs.readFileSync('public/game.js','utf8');
+ const code=js.slice(js.indexOf('function shareOfflinePlan(){'),js.indexOf('function offlineModal(){'));
+ const vals={'#offline-plan-choice':{value:'mar-2'},'#offline-training-choice':{value:'two'}};
+ const state={squad:['a','b'],fixtures:[{slot:'mar-1',op:'KOR'},{slot:'mar-2',op:'JPN'}],trainings:[{id:'one',tokens:[]},{id:'two',tokens:[{kind:'ball',x:55,y:40}]}]};
+ const calls=[];
+ const context=vm.createContext({state,cleanDrill:d=>d,planSlot:'mar-1',$:s=>vals[s],exportTacticalImage:(...args)=>calls.push([...args,context.planSlot]),drillPNG:(...args)=>calls.push(args)});
+ vm.runInContext(code+'\nshareOfflinePlan();shareOfflineTraining()',context);
+ assert.equal(calls[0][0],'plan');assert.equal(calls[0][1],true);assert.equal(calls[0][2],'mar-2');
+ assert.equal(context.planSlot,'mar-1');assert.equal(calls[1][0],'share');assert.equal(calls[1][1],state.trainings[1]);assert.deepEqual(state.squad,['a','b']);
+ assert.match(js,/planSlot=storage\('argentina2030-plan-slot',''\)/);
+});
+test('reconnection preserves the editing state and gives the user a sharing reminder, with no automatic sending or navigation',()=>{
+ const js=fs.readFileSync('public/game.js','utf8'),code=js.slice(js.indexOf('let tripDisconnected='),js.indexOf("window.addEventListener('online',offlineConnectionChanged)"));
+ const notices=[],note={},nav={onLine:true},ctx=vm.createContext({navigator:nav,updateShell(){},$:()=>note,offlineShareMessage:()=>nav.onLine?'conectado':'sin conexión',activeChatRoom:()=>false,loadDailyData(){},loadWeekly(){},storage:()=>null,OFFLINE_KEY:"offline",notify:s=>notices.push(s)});
+ vm.runInContext(code,ctx);nav.onLine=false;ctx.offlineConnectionChanged();assert.equal(note.textContent,'sin conexión');nav.onLine=true;ctx.offlineConnectionChanged();assert.equal(note.textContent,'conectado');assert.match(notices[0],/WhatsApp/);ctx.offlineConnectionChanged();assert.equal(notices.length,1);
+});

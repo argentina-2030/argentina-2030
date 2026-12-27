@@ -71,3 +71,14 @@ test('export snapshot keeps exact player coordinates, rival markers, ball, arrow
  const single=api.layout(ctx.imageSnapshot('attack'));assert.equal(single.boards.length,1);assert.ok(Math.abs(single.boards[0].w/single.boards[0].h-105/68)<.001);
  vm.runInContext('planPitchHorizontal=false',ctx);assert.deepEqual([ctx.imageSnapshot('attack').boards[0].players[0].x,ctx.imageSnapshot('attack').boards[0].players[0].y],[70,20]);
 });
+test('offline sharing saves a real image without invoking the native share sheet; reconnect shares the same JPEG',async()=>{
+ let shares=0;const nav={onLine:false,canShare:()=>true,share:async()=>{shares++}};
+ const s=setup(nav);
+ for(const name of ['convocatoria.jpg','plan.jpg','entrenamiento.jpg']){
+  assert.equal(await s.api.deliver(s.canvas,name,true,s.notify),'downloaded');
+ }
+ assert.equal(shares,0);assert.equal(s.clicks(),3);assert.match(s.notices[0],/recuperes la conexión/);
+ nav.onLine=true;
+ for(const name of ['convocatoria.jpg','plan.jpg','entrenamiento.jpg'])assert.equal(await s.api.deliver(s.canvas,name,true,s.notify),'shared');
+ assert.equal(shares,3);assert.equal(s.clicks(),3);
+});
