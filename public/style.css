@@ -726,3 +726,6 @@
 .rival-sample-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
 .rival-sample-grid div{border:1px solid var(--line);border-radius:8px;padding:9px}.rival-sample-grid b,.rival-sample-grid small{display:block}.rival-sample-grid b{font-size:19px;color:var(--navy)}.rival-sample-grid small{font-size:11px;color:var(--muted)}
 @media(max-width:760px){.rival-match-maps{grid-template-columns:1fr;gap:15px}.rival-study-pitch{max-width:450px;margin:auto}.rival-roster-pitch{min-width:890px}.rival-roster-token b{font-size:11px}}
+
+/* Agenda: fixture first, current players on a separate readable line. */
+.club-agenda-names{display:flex;flex-wrap:wrap;gap:3px 9px;margin:3px 0 2px;color:#355d70;font-size:12px;font-weight:600;line-height:1.45}.club-agenda-names span:not(:last-child):after{content:" ·";color:#82969e;margin-left:5px}

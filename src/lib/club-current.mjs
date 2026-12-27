@@ -3,6 +3,7 @@ import seed from '../seed/rival-roster.json' with {type:'json'};
 import {parseProfile,normalizeFootballPosition,identityMatches,injuryEvidence,PROVIDER,SOURCE} from './live.mjs';
 import {shift} from './weekly.mjs';
 import {matchFor} from './club-live.mjs';
+import {currentClub,sameClub,clubKey} from './club-identity.mjs';
 const API='https://api.almanacstats.com/v1';
 const dayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Cordoba',year:'numeric',month:'2-digit',day:'2-digit'});
 const localDay=t=>dayFmt.format(t);
@@ -10,7 +11,7 @@ const FINAL=new Set(['FT','AET','PEN']);
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const clubNorm=s=>norm(s).replace(/\b(fc|cf|afc|ac|as|ssc|club)\b/g,'').replace(/\s+/g,' ').trim();
 const clubAlias={'bayern munich':'bayern munchen','club brujas':'brugge','atletico de madrid':'atletico madrid','inter':'inter milan','brighton':'brighton hove albion','coventry':'coventry city','lyon':'olympique lyonnais','roma':'roma','leeds':'leeds united','mainz 05':'mainz','borussia monchengladbach':'borussia m gladbach','fc copenhague':'copenhagen','sporting':'sporting cp'};
-const clubEq=(p,t)=>!!(p.clubSlug&&t?.slug===p.clubSlug||p.club&&t?.name&&[clubNorm(p.club),clubAlias[clubNorm(p.club)]].some(n=>n&&[clubNorm(t.name),clubNorm(t.slug)].includes(n)));
+const clubEq=(p,t)=>sameClub(p.club,t)||!!(p.clubSlug&&t?.slug===p.clubSlug||p.club&&t?.name&&[clubNorm(p.club),clubAlias[clubNorm(p.club)]].some(n=>n&&[clubNorm(t.name),clubNorm(t.slug)].includes(n)));
 const validClub=m=>m?.home?.name&&m?.away?.name&&m.home.national!==true&&m.away.national!==true&&m.home.slug!=='argentina'&&m.away.slug!=='argentina';
 const kick=m=>Date.parse(String(m?.start_at||'').replace(' ','T').replace(/\+00$/,'Z'));
 const num=(v,max)=>v!=null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=max?Number(v):null;
@@ -71,13 +72,13 @@ export function mergeObservation(previous,row,now){
 export async function refreshClubCurrent(store,editorial,daily,trackedRoster,{now=Date.now(),fetcher=fetch,pause=ms=>new Promise(r=>setTimeout(r,ms)),onMatches=null}={}){
  const saved=await store.get('current')||{arg:{},rivals:{},queue:{},checkedAt:0,lastVerified:0};
  const ps=await store.get('profiles')||{players:{}};
- const arg=trackedRoster.map(p=>{const f=daily.profiles?.[p.id];return {...p,key:p.id,club:f?.club||editorial.clubs?.[p.id],clubSlug:f?.clubSlug,verifiedSlug:f?.slug}});
+ const arg=trackedRoster.map(p=>{const f=daily.profiles?.[p.id],club=currentClub(p.id,editorial.clubs,daily.profiles,now);return {...p,key:p.id,club,clubSlug:sameClub(club,f?.club)?f?.clubSlug:null,verifiedSlug:f?.slug}});
  const rivals=rivalRoster(editorial,now).map(p=>{const f=ps.players[p.key];return {...p,club:f?.club||p.club,clubSlug:f?.clubSlug,verifiedSlug:f?.slug}});
  const tracked=[...arg,...rivals];
  // Index clubs once: large fixture lists must remain cheap on the free Worker.
- const clubSlugs=new Set(),clubNames=new Set();
+ const clubSlugs=new Set(),clubNames=new Set(),canonicalClubs=new Set(tracked.map(p=>clubKey(p.club)).filter(Boolean));
  for(const p of tracked){if(p.clubSlug)clubSlugs.add(p.clubSlug);if(p.club){const n=clubNorm(p.club);clubNames.add(n);if(clubAlias[n])clubNames.add(clubAlias[n])}}
- const hasTrackedClub=t=>clubSlugs.has(t.slug)||clubNames.has(clubNorm(t.name))||clubNames.has(clubNorm(t.slug));
+ const hasTrackedClub=t=>canonicalClubs.has(clubKey(t))||clubSlugs.has(t.slug)||clubNames.has(clubNorm(t.name))||clubNames.has(clubNorm(t.slug));
  const local=localDay(now),yesterday=shift(local,-1);
  const out={...saved,arg:{...saved.arg},rivals:{...saved.rivals},queue:{...saved.queue},checkedAt:now,online:true};
  const observations=[];let requests=0;const read=async path=>{if(requests++)await pause(1200);const r=await fetcher(API+path,{headers:{accept:'application/json'},signal:AbortSignal.timeout(6500)});if(!r.ok)throw Error('Club HTTP '+r.status);return (await r.json()).data};

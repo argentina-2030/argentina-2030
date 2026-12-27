@@ -1,5 +1,6 @@
 import agendaSeed from './club-agenda.mjs';
 import roster from './priority-roster.mjs';
+import {sameClub} from './club-identity.mjs';
 export const BASE='https://api.almanacstats.com/v1';
 export const SOURCE='https://almanacstats.com';
 const norm=x=>String(x||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -8,7 +9,7 @@ const aliases={'brighton':'brighton and hove albion','sporting':'sporting clube 
 function teamEq(expected,team){
  const a=teamCore(expected),b=teamCore(team?.name),c=teamCore(team?.slug),v=aliases[a]||a;
  if(!a||a.length<3)return false;
- return [b,c].some(t=>t===a||t===v||(' '+t+' ').includes(' '+v+' ')||(' '+t+' ').includes(' '+a+' '));
+ return sameClub(expected,team)||[b,c].some(t=>t===a||t===v);
 }
 const known={
  dibu:'Chelsea',rulli:'Manchester City',musso:'Atlético de Madrid',montiel:'River Plate',giay:'Palmeiras',anselmino:'Chelsea',troilo:'Parma',balerdi:'Roma',licha:'Manchester United',medina:'Bayer Leverkusen',taglia:'Lyon',vega:'Zenit',equif:'Bayer Leverkusen',perrone:'Como',palacios:'Ipswich Town',valentin:'Chelsea',alexis:'Liverpool',enzo:'Manchester City',nico_paz:'Como','soulé':'Roma',mastan:'Fiorentina',dibu_f:'Atlético de Madrid',prestianni:'Benfica',almada:'River Plate',flaco_lopez:'Palmeiras',santi_castro:'Roma',julian_alvarez:'Atlético de Madrid',cuti:'Atlético de Madrid',molina:'Roma',lautaro:'Inter',echeverri:'Benfica'
@@ -21,7 +22,7 @@ const seededPairs=[
  ['Manchester United','Brighton'],['Rayo Vallecano','Atlético de Madrid'],['Fiorentina','Lazio'],['Arsenal','Ipswich Town'],['Liverpool','Coventry City'],['Roma','Frosinone'],
  ['Inter','Sassuolo'],['Como','Lecce'],['Le Mans','Lyon'],['Chelsea','Newcastle United'],['Manchester City','Tottenham'],['Parma','Napoli']
 ];
-const pairs=Object.fromEntries(agendaSeed.map((m,i)=>[m.id,seededPairs[i]]));
+const pairs=Object.fromEntries(agendaSeed.filter(m=>!m.teams&&m.date==='2026-12-26').map((m,i)=>[m.id,seededPairs[i]]));
 const kick=m=>Date.parse(m.date+'T'+m.time+':00-03:00');
 const start=m=>Date.parse(String(m.start_at||'').replace(' ','T').replace(/\+00$/,'Z'));
 export function matchFor(m,list,clubs={}){
@@ -42,6 +43,7 @@ const safeMinute=m=>/^\d{1,3}(\+\d{1,2})?$/.test(String(m))?String(m):null;
 export function participation(d,id,clubs={}){
  const name=playerName(id);if(!name)return {id,state:'unknown'};
  const candidate=['home','away'].filter(side=>teamEq(clubs[id]||known[id],d[side]));
+ if((clubs[id]||known[id])&&!candidate.length)return {id,state:'unknown'};
  const sides=candidate.length?candidate:['home','away'];
  const matches=[];
  for(const side of sides){
@@ -79,10 +81,10 @@ export async function getClubLive(store,editorial,{now=Date.now(),fetcher=fetch,
  if(now-saved.checkedAt<60000)return saved;
  const doc=await editorial.get('latest',{type:'json'})||{};
  const agenda=doc.clubAgenda??agendaSeed,clubs=doc.clubs||{};
- const wanted=agenda.filter(m=>Number.isFinite(kick(m))&&now>=kick(m)-75*60000&&now<=kick(m)+210*60000&&!['cancelled','postponed','finished'].includes(m.status));
+ const wanted=agenda.filter(m=>Number.isFinite(kick(m))&&now>=kick(m)-75*60000&&now<=kick(m)+210*60000&&!['cancelled','postponed'].includes(m.status));
  const out={source:SOURCE,checkedAt:now,online:true,matches:{...saved.matches}};
  // Retain confirmed finals; keep nonfinal snapshots only for their fixture, with freshness enforced on client.
- for(const [id,row] of Object.entries(out.matches))if(!agenda.some(m=>m.id===id)||now-row.updatedAt>10*864e5)delete out.matches[id];
+ for(const [id,row] of Object.entries(out.matches)){const m=agenda.find(m=>m.id===id);if(!m||now-row.updatedAt>10*864e5||m.teams?.length===2&&!((teamEq(m.teams[0],{name:row.home})&&teamEq(m.teams[1],{name:row.away}))||(teamEq(m.teams[1],{name:row.home})&&teamEq(m.teams[0],{name:row.away}))))delete out.matches[id];else if(row.players)row.players=row.players.filter(p=>m.players.includes(p.id));}
  if(!wanted.length){await store.setJSON('current',out);return out}
  let last=0;
  const read=async path=>{if(last)await pause(Math.max(0,1150-(Date.now()-last)));last=Date.now();let r=await fetcher(BASE+path,{signal:AbortSignal.timeout(6500),headers:{accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return (await r.json()).data};
@@ -91,7 +93,7 @@ export async function getClubLive(store,editorial,{now=Date.now(),fetcher=fetch,
   if(!Array.isArray(all))throw Error('live list missing');
   const queue=[];
   for(const m of wanted){
-   if(out.matches[m.id]?.status==='finished')continue;
+   if(out.matches[m.id]?.status==='finished'&&out.matches[m.id]?.players?.length===m.players.length&&out.matches[m.id].players.every(p=>p.state!=='unknown'))continue;
    let found=matchFor(m,all,clubs),old=out.matches[m.id];
    if(found)queue.push([m,found.mid]);
    else if(old?.mid)queue.push([m,old.mid]);

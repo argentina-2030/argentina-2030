@@ -312,32 +312,6 @@
       "url": "https://www.premierleague.com/en/matches/premier-league/2026-27?cl=10&co=1"
     },
     {
-      "id": "pl-20261227-dibu",
-      "player": "dibu",
-      "date": "2026-12-27",
-      "time": "11:00",
-      "competition": "Premier League",
-      "opponent": "Coventry City",
-      "club": "Chelsea",
-      "status": "programado",
-      "body": "Partido de su equipo. Participación de Emiliano Martínez por confirmar.",
-      "source": "Premier League",
-      "url": "https://www.premierleague.com/en/matches/premier-league/2026-27?cl=10&co=1"
-    },
-    {
-      "id": "pl-20261227-licha",
-      "player": "licha",
-      "date": "2026-12-27",
-      "time": "13:30",
-      "competition": "Premier League",
-      "opponent": "Nottingham Forest",
-      "club": "Manchester United",
-      "status": "programado",
-      "body": "Partido de su equipo. Participación de Lisandro Martínez por confirmar.",
-      "source": "Premier League",
-      "url": "https://www.premierleague.com/en/matches/premier-league/2026-27?cl=10&co=1"
-    },
-    {
       "id": "pl-20261219-enzo",
       "player": "enzo",
       "date": "2026-12-19",
@@ -546,6 +520,57 @@
       "rating": 7.5,
       "source": "FotMob",
       "url": "https://www.fotmob.com/es-419/players/1280328/vicente-taborda"
+    },
+    {
+      "id": "pl-20261227-dibu",
+      "player": "dibu",
+      "date": "2026-12-27",
+      "competition": "Premier League",
+      "club": "Chelsea",
+      "opponent": "Coventry City",
+      "status": "jugado",
+      "body": "Titular y partido completo en el triunfo 3–1. Intervenciones destacadas al inicio del segundo tiempo.",
+      "source": "Chelsea FC",
+      "url": "https://www.chelseafc.com/en/news/article/match-report-coventry-city-1-3-chelsea",
+      "minutes": 90
+    },
+    {
+      "id": "pl-20261227-valentin",
+      "player": "valentin",
+      "date": "2026-12-27",
+      "competition": "Premier League",
+      "club": "Chelsea",
+      "opponent": "Coventry City",
+      "status": "jugado",
+      "body": "Ingresó a los 90+3. Sin cifra de minutos computados confirmada.",
+      "source": "Chelsea FC",
+      "url": "https://www.chelseafc.com/en/news/article/match-report-coventry-city-1-3-chelsea"
+    },
+    {
+      "id": "pl-20261227-anselmino",
+      "player": "anselmino",
+      "date": "2026-12-27",
+      "competition": "Premier League",
+      "club": "Chelsea",
+      "opponent": "Coventry City",
+      "status": "sin minutos",
+      "body": "No integró el banco publicado por el club.",
+      "source": "Chelsea FC",
+      "url": "https://www.chelseafc.com/en/news/article/match-report-coventry-city-1-3-chelsea",
+      "minutes": 0
+    },
+    {
+      "id": "pl-20261227-licha",
+      "player": "licha",
+      "date": "2026-12-27",
+      "competition": "Premier League",
+      "club": "Manchester United",
+      "opponent": "Nottingham Forest",
+      "status": "sin minutos",
+      "body": "No disponible; ausencia confirmada por el entrenador.",
+      "source": "Manchester United",
+      "url": "https://www.manutd.com/en/news/every-word-pochettino-press-conference-26-dec-2026",
+      "minutes": 0
     }
   ],
   "availability": {
@@ -566,6 +591,14 @@
       "source": "FútbolFantasy",
       "url": "https://www.futbolfantasy.com/mundial-clubes/noticias/158146-cuti-romero-pide-el-cambio-en-balaidos-por-molestias",
       "fifa": "sin previsión"
+    },
+    "licha": {
+      "status": "duda",
+      "date": "2026-12-27",
+      "title": "Fuera ante Nottingham Forest",
+      "body": "El entrenador confirmó su ausencia para el partido del 27/12 y una evaluación día a día. No hay fecha de regreso confirmada.",
+      "source": "Manchester United",
+      "url": "https://www.manutd.com/en/news/every-word-pochettino-press-conference-26-dec-2026"
     }
   },
   "clubs": {
@@ -599,7 +632,14 @@
     "julian_alvarez": "Atlético de Madrid",
     "benja": "Sassuolo",
     "pelle": "Fiorentina",
-    "cuti": "Atlético de Madrid"
+    "cuti": "Atlético de Madrid",
+    "senesi": "Tottenham",
+    "soler": "Bournemouth",
+    "garnacho": "Aston Villa",
+    "nico_gonzalez": "Juventus",
+    "molina": "Roma",
+    "lautaro": "Inter",
+    "echeverri": "Benfica"
   },
   "matches": {
     "mar-1": {
@@ -1243,7 +1283,7 @@
       }
     ]
   },
-  "publishedAt": "2026-12-26T19:54:34.282172Z",
+  "publishedAt": "2026-12-27T18:20:13.603602Z",
   "clubAgenda": [
     {
       "id": "club-2026-12-26-1",
@@ -1286,77 +1326,173 @@
       "id": "club-2026-12-27-1",
       "date": "2026-12-27",
       "time": "11:00",
-      "label": "Coventry City vs. Barco, Anselmino, Dibu",
+      "label": "Coventry City vs. Chelsea",
+      "teams": [
+        "Coventry City",
+        "Chelsea"
+      ],
       "players": [
         "valentin",
         "anselmino",
         "dibu"
       ],
-      "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "status": "finished",
+      "source": "Chelsea FC",
+      "url": "https://www.chelseafc.com/en/news/article/match-report-coventry-city-1-3-chelsea",
+      "score": "1 – 3",
+      "playerEvidence": [
+        {
+          "id": "dibu",
+          "state": "played",
+          "minutes": 90,
+          "url": "https://www.chelseafc.com/en/news/article/match-report-coventry-city-1-3-chelsea"
+        },
+        {
+          "id": "valentin",
+          "state": "entered",
+          "minute": "90+3",
+          "url": "https://www.chelseafc.com/en/news/article/match-report-coventry-city-1-3-chelsea"
+        },
+        {
+          "id": "anselmino",
+          "state": "not_selected",
+          "minutes": 0,
+          "url": "https://www.chelseafc.com/en/news/article/match-report-coventry-city-1-3-chelsea"
+        }
+      ]
     },
     {
       "id": "club-2026-12-27-2",
       "date": "2026-12-27",
       "time": "13:30",
-      "label": "Lisandro vs. Nottingham Forest",
+      "label": "Manchester United vs. Nottingham Forest",
+      "teams": [
+        "Manchester United",
+        "Nottingham Forest"
+      ],
       "players": [
         "licha"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.manutd.com/en/news/mauricio-pochettino-names-team-to-face-forest",
+      "playerEvidence": [
+        {
+          "id": "licha",
+          "state": "unavailable",
+          "minutes": 0,
+          "url": "https://www.manutd.com/en/news/every-word-pochettino-press-conference-26-dec-2026"
+        }
+      ]
+    },
+    {
+      "id": "club-2026-12-29-3",
+      "date": "2026-12-29",
+      "time": "16:30",
+      "label": "Tottenham vs. Brighton",
+      "teams": [
+        "Tottenham",
+        "Brighton"
+      ],
+      "players": [
+        "senesi"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2026-12-29-1",
       "date": "2026-12-29",
       "time": "17:15",
-      "label": "Everton vs. Rulli, Enzo",
+      "label": "Everton vs. Manchester City",
+      "teams": [
+        "Everton",
+        "Manchester City"
+      ],
       "players": [
         "rulli",
         "enzo"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2026-12-29-2",
       "date": "2026-12-29",
       "time": "17:45",
-      "label": "Prestianni, Echeverri vs. Sporting",
+      "label": "Benfica vs. Sporting CP",
+      "teams": [
+        "Benfica",
+        "Sporting CP"
+      ],
       "players": [
         "prestianni",
         "echeverri"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "SL Benfica",
+      "url": "https://www.slbenfica.pt/pt-pt/futebol/match-center/benfica-sporting-29-dezembro-2026"
     },
     {
-      "id": "club-2026-12-30-1",
+      "id": "club-2026-12-30-united",
       "date": "2026-12-30",
       "time": "16:30",
-      "label": "Lisandro vs. Brentford",
+      "label": "Manchester United vs. Sunderland",
+      "teams": [
+        "Manchester United",
+        "Sunderland"
+      ],
       "players": [
         "licha"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
+    },
+    {
+      "id": "club-2026-12-30-4",
+      "date": "2026-12-30",
+      "time": "16:30",
+      "label": "Crystal Palace vs. Bournemouth",
+      "teams": [
+        "Crystal Palace",
+        "Bournemouth"
+      ],
+      "players": [
+        "soler"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2026-12-30-2",
       "date": "2026-12-30",
       "time": "17:15",
-      "label": "Aston Villa vs. Mac Allister",
+      "label": "Aston Villa vs. Liverpool",
+      "teams": [
+        "Aston Villa",
+        "Liverpool"
+      ],
       "players": [
+        "garnacho",
         "alexis"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2026-12-30-3",
       "date": "2026-12-30",
       "time": "17:15",
-      "label": "Palacios vs. Barco, Anselmino, Dibu",
+      "label": "Ipswich Town vs. Chelsea",
+      "teams": [
+        "Ipswich Town",
+        "Chelsea"
+      ],
       "players": [
         "palacios",
         "valentin",
@@ -1364,24 +1500,34 @@
         "dibu"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2027-01-02-1",
       "date": "2027-01-02",
       "time": "09:30",
-      "label": "Lisandro vs. Brighton",
+      "label": "Brighton vs. Manchester United",
+      "teams": [
+        "Brighton",
+        "Manchester United"
+      ],
       "players": [
         "licha"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2027-01-02-2",
       "date": "2027-01-02",
       "time": "10:00",
-      "label": "Rayo Vallecano vs. Julián, Simeone, Romero, Musso",
+      "label": "Rayo Vallecano vs. Atlético de Madrid",
+      "teams": [
+        "Rayo Vallecano",
+        "Atlético de Madrid"
+      ],
       "players": [
         "julian_alvarez",
         "dibu_f",
@@ -1389,46 +1535,67 @@
         "musso"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "LaLiga",
+      "url": "https://www.laliga.com/en-ES/match/temporada-2026-2027-laliga-ea-sports-rayo-vallecano-atletico-de-madrid-18"
     },
     {
       "id": "club-2027-01-02-3",
       "date": "2027-01-02",
       "time": "11:00",
-      "label": "Mastantuono vs. Lazio",
+      "label": "Fiorentina vs. Lazio",
+      "teams": [
+        "Fiorentina",
+        "Lazio"
+      ],
       "players": [
-        "mastan"
+        "mastan",
+        "pelle"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
     },
     {
       "id": "club-2027-01-02-4",
       "date": "2027-01-02",
       "time": "12:00",
-      "label": "Arsenal vs. Palacios",
+      "label": "Arsenal vs. Ipswich Town",
+      "teams": [
+        "Arsenal",
+        "Ipswich Town"
+      ],
       "players": [
         "palacios"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2027-01-02-5",
       "date": "2027-01-02",
       "time": "12:00",
-      "label": "Mac Allister vs. Coventry",
+      "label": "Liverpool vs. Coventry City",
+      "teams": [
+        "Liverpool",
+        "Coventry City"
+      ],
       "players": [
         "alexis"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2027-01-02-6",
       "date": "2027-01-02",
       "time": "14:00",
-      "label": "Castro, Balerdi, Soulé, Molina vs. Frosinone",
+      "label": "Roma vs. Frosinone",
+      "teams": [
+        "Roma",
+        "Frosinone"
+      ],
       "players": [
         "santi_castro",
         "balerdi",
@@ -1436,77 +1603,391 @@
         "molina"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-02-7",
+      "date": "2027-01-02",
+      "time": "14:30",
+      "label": "Bournemouth vs. Aston Villa",
+      "teams": [
+        "Bournemouth",
+        "Aston Villa"
+      ],
+      "players": [
+        "soler",
+        "garnacho"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2027-01-03-1",
       "date": "2027-01-03",
       "time": "08:30",
-      "label": "Lautaro vs. Sassuolo",
+      "label": "Inter vs. Sassuolo",
+      "teams": [
+        "Inter",
+        "Sassuolo"
+      ],
       "players": [
-        "lautaro"
+        "lautaro",
+        "benja"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
     },
     {
       "id": "club-2027-01-03-2",
       "date": "2027-01-03",
       "time": "11:00",
-      "label": "Paz, Perrone vs. Lecce",
+      "label": "Como vs. Lecce",
+      "teams": [
+        "Como",
+        "Lecce"
+      ],
       "players": [
         "nico_paz",
         "perrone"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
     },
     {
       "id": "club-2027-01-03-3",
       "date": "2027-01-03",
       "time": "11:00",
-      "label": "Le Mans vs. Tagliafico",
+      "label": "Le Mans vs. Lyon",
+      "teams": [
+        "Le Mans",
+        "Lyon"
+      ],
       "players": [
         "taglia"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Olympique Lyonnais",
+      "url": "https://billetterie.ol.fr/fr/calendrier?filters%5Bstate%5D%5B%5D=choice_show_opened"
     },
     {
       "id": "club-2027-01-03-4",
       "date": "2027-01-03",
       "time": "11:00",
-      "label": "Barco, Dibu, Anselmino vs. Newcastle",
+      "label": "Chelsea vs. Newcastle",
+      "teams": [
+        "Chelsea",
+        "Newcastle"
+      ],
       "players": [
         "valentin",
         "dibu",
         "anselmino"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2027-01-03-5",
       "date": "2027-01-03",
       "time": "13:30",
-      "label": "Enzo, Rulli vs. Tottenham",
+      "label": "Manchester City vs. Tottenham",
+      "teams": [
+        "Manchester City",
+        "Tottenham"
+      ],
       "players": [
         "enzo",
-        "rulli"
+        "rulli",
+        "senesi"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     },
     {
       "id": "club-2027-01-03-6",
       "date": "2027-01-03",
       "time": "14:00",
-      "label": "Troilo vs. Napoli",
+      "label": "Parma vs. Napoli",
+      "teams": [
+        "Parma",
+        "Napoli"
+      ],
       "players": [
         "troilo"
       ],
       "status": "scheduled",
-      "source": "Agenda aportada por Matías Manna"
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-03-7",
+      "date": "2027-01-03",
+      "time": "16:45",
+      "label": "Bologna vs. Juventus",
+      "teams": [
+        "Bologna",
+        "Juventus"
+      ],
+      "players": [
+        "nico_gonzalez"
+      ],
+      "status": "scheduled",
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-05-4",
+      "date": "2027-01-05",
+      "time": "14:30",
+      "label": "Venezia vs. Roma",
+      "teams": [
+        "Venezia",
+        "Roma"
+      ],
+      "players": [
+        "santi_castro",
+        "balerdi",
+        "soulé",
+        "molina"
+      ],
+      "status": "scheduled",
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-05-1",
+      "date": "2027-01-05",
+      "time": "16:30",
+      "label": "Brighton vs. Bournemouth",
+      "teams": [
+        "Brighton",
+        "Bournemouth"
+      ],
+      "players": [
+        "soler"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
+    },
+    {
+      "id": "club-2027-01-05-2",
+      "date": "2027-01-05",
+      "time": "16:30",
+      "label": "Everton vs. Aston Villa",
+      "teams": [
+        "Everton",
+        "Aston Villa"
+      ],
+      "players": [
+        "garnacho"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
+    },
+    {
+      "id": "club-2027-01-05-5",
+      "date": "2027-01-05",
+      "time": "16:45",
+      "label": "Milan vs. Fiorentina",
+      "teams": [
+        "Milan",
+        "Fiorentina"
+      ],
+      "players": [
+        "mastan",
+        "pelle"
+      ],
+      "status": "scheduled",
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-05-3",
+      "date": "2027-01-05",
+      "time": "17:15",
+      "label": "Sunderland vs. Liverpool",
+      "teams": [
+        "Sunderland",
+        "Liverpool"
+      ],
+      "players": [
+        "alexis"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
+    },
+    {
+      "id": "club-2027-01-06-5",
+      "date": "2027-01-06",
+      "time": "08:30",
+      "label": "Juventus vs. Torino",
+      "teams": [
+        "Juventus",
+        "Torino"
+      ],
+      "players": [
+        "nico_gonzalez"
+      ],
+      "status": "scheduled",
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-06-6",
+      "date": "2027-01-06",
+      "time": "11:00",
+      "label": "Lecce vs. Parma",
+      "teams": [
+        "Lecce",
+        "Parma"
+      ],
+      "players": [
+        "troilo"
+      ],
+      "status": "scheduled",
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-06-7",
+      "date": "2027-01-06",
+      "time": "14:00",
+      "label": "Atalanta vs. Como",
+      "teams": [
+        "Atalanta",
+        "Como"
+      ],
+      "players": [
+        "nico_paz",
+        "perrone"
+      ],
+      "status": "scheduled",
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-06-1",
+      "date": "2027-01-06",
+      "time": "16:30",
+      "label": "Crystal Palace vs. Chelsea",
+      "teams": [
+        "Crystal Palace",
+        "Chelsea"
+      ],
+      "players": [
+        "dibu",
+        "anselmino",
+        "valentin"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
+    },
+    {
+      "id": "club-2027-01-06-2",
+      "date": "2027-01-06",
+      "time": "16:30",
+      "label": "Fulham vs. Tottenham",
+      "teams": [
+        "Fulham",
+        "Tottenham"
+      ],
+      "players": [
+        "senesi"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
+    },
+    {
+      "id": "club-2027-01-06-3",
+      "date": "2027-01-06",
+      "time": "16:30",
+      "label": "Ipswich Town vs. Coventry City",
+      "teams": [
+        "Ipswich Town",
+        "Coventry City"
+      ],
+      "players": [
+        "palacios"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
+    },
+    {
+      "id": "club-2027-01-06-8",
+      "date": "2027-01-06",
+      "time": "16:45",
+      "label": "Lazio vs. Inter",
+      "teams": [
+        "Lazio",
+        "Inter"
+      ],
+      "players": [
+        "lautaro"
+      ],
+      "status": "scheduled",
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-06-4",
+      "date": "2027-01-06",
+      "time": "17:15",
+      "label": "Leeds United vs. Manchester City",
+      "teams": [
+        "Leeds United",
+        "Manchester City"
+      ],
+      "players": [
+        "rulli",
+        "enzo"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
+    },
+    {
+      "id": "club-2027-01-07-2",
+      "date": "2027-01-07",
+      "time": "14:30",
+      "label": "Sassuolo vs. Udinese",
+      "teams": [
+        "Sassuolo",
+        "Udinese"
+      ],
+      "players": [
+        "benja"
+      ],
+      "status": "scheduled",
+      "source": "Serie A",
+      "url": "https://football-italia.net/serie-a-fixtures/"
+    },
+    {
+      "id": "club-2027-01-07-1",
+      "date": "2027-01-07",
+      "time": "17:00",
+      "label": "Manchester United vs. Newcastle",
+      "teams": [
+        "Manchester United",
+        "Newcastle"
+      ],
+      "players": [
+        "licha"
+      ],
+      "status": "scheduled",
+      "source": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4675097/all-380-fixtures-for-the-202627-season/"
     }
   ],
   "nationalMinutes": [
@@ -2396,5 +2877,82 @@
         "url": "https://www.brightonandhovealbion.com/media-article/fulham-team-news-update-on-dunk-mitoma-and-tzimas-december-2026"
       }
     }
-  ]
+  ],
+  "clubVerifications": {
+    "cuti": {
+      "date": "2026-12-27",
+      "club": "Atlético de Madrid",
+      "url": "https://www.tottenhamhotspur.com/news/1085511/romero-moves-to-atletico-madrid"
+    },
+    "rulli": {
+      "date": "2026-12-27",
+      "club": "Manchester City",
+      "url": "https://es.mancity.com/news/mens/anuncio-fichaje-geronimo-rulli-63922123"
+    },
+    "balerdi": {
+      "date": "2026-12-27",
+      "club": "Roma",
+      "url": "https://www.asroma.com/en/news/76406/the-giallorossi-squad-for-roma-v-juventus"
+    },
+    "medina": {
+      "date": "2026-12-27",
+      "club": "Bayer Leverkusen",
+      "url": "https://www.bayer04.de/es-es/player/werkself/bayer-04-leverkusen/facundo-medina"
+    },
+    "enzo": {
+      "date": "2026-12-27",
+      "club": "Manchester City",
+      "url": "https://es.mancity.com/news/mens/anuncio-fichaje-enzo-fernandez-63923894"
+    },
+    "dibu": {
+      "date": "2026-12-27",
+      "club": "Chelsea",
+      "url": "https://www.chelseafc.com/en/teams/profile/emiliano-martinez"
+    },
+    "valentin": {
+      "date": "2026-12-27",
+      "club": "Chelsea",
+      "url": "https://www.chelseafc.com/en/news/article/valentin-barco-signs-for-chelsea"
+    },
+    "anselmino": {
+      "date": "2026-12-27",
+      "club": "Chelsea",
+      "url": "https://www.premierleague.com/en/clubs/8/chelsea/squad"
+    },
+    "palacios": {
+      "date": "2026-12-27",
+      "club": "Ipswich Town",
+      "url": "https://www.itfc.co.uk/teams/men/exequielpalacios"
+    },
+    "senesi": {
+      "date": "2026-12-27",
+      "club": "Tottenham",
+      "url": "https://www.tottenhamhotspur.com/player/221466/marcos-senesi/biography"
+    },
+    "soler": {
+      "date": "2026-12-27",
+      "club": "Bournemouth",
+      "url": "https://www.afcb.co.uk/teams/first-team/juliosoler"
+    },
+    "garnacho": {
+      "date": "2026-12-27",
+      "club": "Aston Villa",
+      "url": "https://next.avfc.co.uk/teams/mens/alejandrogarnacho"
+    },
+    "nico_gonzalez": {
+      "date": "2026-12-27",
+      "club": "Juventus",
+      "url": "https://www.tycsports.com/serie-a/nico-gonzalez-renovo-con-juventus-hasta-2030-y-se-aseguro-su-continuidad-en-italia-atletico-de-madrid-europa-id765283.html"
+    },
+    "molina": {
+      "date": "2026-12-27",
+      "club": "Roma",
+      "url": "https://www.asroma.com/en/news/75756/nahuel-molina-is-a-roma-player"
+    },
+    "echeverri": {
+      "date": "2026-12-27",
+      "club": "Benfica",
+      "url": "https://es.mancity.com/news/mens/claudio-echeverri-cesion-benfica-63923889"
+    }
+  }
 }

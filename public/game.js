@@ -2280,8 +2280,10 @@ function clubKickoff(m){return Date.parse(m.date+'T'+m.time+':00-03:00')}
 let clubLive={checkedAt:0,online:false,matches:{}},clubLiveBusy=false,clubLiveSeen=new Set();
 function liveSnapshot(m,now=Date.now()){
  const r=clubLive.matches?.[m.id];if(!r||typeof r.updatedAt!=='number'||r.updatedAt>now+60000)return null;
- if(r.status==='finished'||r.status==='cancelled'||r.status==='postponed')return r;
- return now-r.updatedAt<=5*60000?r:null;
+ if(m.teams&&r.home&&r.away&&m.providerMid&&r.mid!==m.providerMid)return null;
+ const filtered={...r,players:(r.players||[]).filter(p=>m.players.includes(p.id))};
+ if(r.status==='finished'||r.status==='cancelled'||r.status==='postponed')return filtered;
+ return now-r.updatedAt<=5*60000?filtered:null;
 }
 function clubMatchState(m,now=Date.now()){
  const data=liveSnapshot(m,now),kick=clubKickoff(m),elapsed=now-kick,verified=typeof m.url==='string'&&m.url.startsWith('https://'),updated=Date.parse(m.updatedAt||'');
@@ -2295,23 +2297,28 @@ function clubMatchState(m,now=Date.now()){
  return {key:'upcoming',label:'Programado'};
 }
 function clubPlayerStatus(p,d){
- const names={playing:'En cancha',on:'En cancha · ingresó',off:'Salió',starter:'Titular confirmado',bench:'Suplente',played:'Jugó',unused:'Sin minutos',unknown:'Sin confirmación'};
+ const names={playing:'En cancha',on:'En cancha · ingresó',off:'Salió',starter:'Titular confirmado',bench:'Suplente',played:'Jugó',entered:'Ingresó',unused:'Sin minutos',not_selected:'No convocado',unavailable:'No disponible',unknown:'Sin confirmación'};
  const active=['playing','on'].includes(p.state)&&d.status==='live'&&!['HT','INT','SUSP','BT'].includes(d.phase);
  let label=names[p.state]||names.unknown;
  if(['playing','on'].includes(p.state)&&d.phase==='HT')label='En el once · entretiempo';
- const extra=[p.minute?p.minute+'′':null,p.goals?p.goals+' G':null,p.assists?p.assists+' A':null,p.state==='played'&&p.minutes!=null?p.minutes+' min':null].filter(Boolean).join(' · ');
+ const extra=[p.minute?p.minute+'′':null,p.goals?p.goals+' G':null,p.assists?p.assists+' A':null,['played','not_selected','unavailable'].includes(p.state)&&p.minutes!=null?p.minutes+' min':null].filter(Boolean).join(' · ');
  return '<div class="club-player '+(active?'on-pitch':'')+'"><span class="club-player-dot"></span><b>'+escape(player(p.id)?.name||p.id)+'</b><small>'+escape(label)+(extra?' · '+escape(extra):'')+'</small></div>';
 }
 function clubMatchRow(m,now=Date.now()){
  const d=liveSnapshot(m,now),status=clubMatchState(m,now),active=['live','window'].includes(status.key),score=(status.key==='live'||status.key==='finished')&&(d?.score||m.score)?' · '+escape(d?.score||m.score):'';
  const source=d?.url||m.url||((m.id==='club-2026-12-26-2')?'https://www.premierleague.com/en/match/2645360/hull-city-vs-liverpool/lineups':'');
- const showPlayers=d&&Array.isArray(d.players)&&d.players.length&&(status.key!=='upcoming'||d.players.some(p=>p.state!=='unknown'));
- return '<article class="club-match-row '+(active?'club-match-active':'')+'"><time>'+escape(m.time)+'</time><div class="club-match-detail"><b>'+escape(m.label)+'</b>'+(status.key!=='upcoming'||showPlayers?'<small class="club-match-status '+status.key+'">'+(status.key==='live'?'<i></i>':'')+status.label+score+(source?' · '+sourceLink(source,'Ficha'):'')+'</small>':source?'<small>'+sourceLink(source,'Ficha')+'</small>':'')+
- (showPlayers?'<div class="club-players">'+d.players.map(p=>clubPlayerStatus(p,d)).join('')+'</div>':status.key==='window'?'<small class="club-match-notice">Participación pendiente de confirmación</small>':'')+'</div></article>';
+ const participant=m.players.map(id=>m.playerEvidence?.find(p=>p.id===id)||d?.players?.find(p=>p.id===id)||{id,state:'unknown'});
+ const hasDetail=participant.some(p=>p.state!=='unknown');
+ const showPlayers=status.key!=='upcoming'&&(hasDetail||status.key==='live'||status.key==='finished');
+ const names=m.players.map(id=>player(id)?.name||id).filter(Boolean);
+ return '<article class="club-match-row '+(active?'club-match-active':'')+'"><time>'+escape(m.time)+'</time><div class="club-match-detail"><b>'+escape(m.label)+'</b>'+
+ (!showPlayers&&m.teams?'<div class="club-agenda-names">'+names.map(n=>'<span>'+escape(n)+'</span>').join('')+'</div>':'')+
+ (status.key!=='upcoming'||showPlayers?'<small class="club-match-status '+status.key+'">'+(status.key==='live'?'<i></i>':'')+status.label+score+(source?' · '+sourceLink(source,'Ficha'):'')+'</small>':source?'<small>'+sourceLink(source,'Ficha')+'</small>':'')+
+ (showPlayers?'<div class="club-players">'+participant.map(p=>clubPlayerStatus(p,d||{status:status.key})).join('')+'</div>':status.key==='window'?'<small class="club-match-notice">Participación pendiente de confirmación</small>':'')+'</div></article>';
 }
 function clubLiveSummary(now=Date.now()){
  const relevant=safeClubAgenda(reality.clubAgenda).map(m=>({m,d:liveSnapshot(m,now)})).filter(x=>x.d?.status==='live');
- const names=relevant.flatMap(({d})=>d.players.filter(p=>['playing','on'].includes(p.state)).map(p=>player(p.id)?.name||p.id));
+ const names=relevant.flatMap(({d,m})=>d.players.filter(p=>['playing','on'].includes(p.state)&&!m.playerEvidence?.some(q=>q.id===p.id&&['unavailable','not_selected'].includes(q.state))).map(p=>player(p.id)?.name||p.id));
  const el=$('#club-live-banner');if(el){
   el.hidden=!relevant.length;
   if(relevant.length)el.innerHTML='<button class="live-banner-link" data-action="nav:scouting"><i></i><b>'+escape(names.length?names.join(' · '):relevant.length+' partido'+(relevant.length>1?'s':''))+'</b><span>'+escape(names.length?'En juego / seguimiento':'En directo · alineaciones por confirmar')+'</span><span>›</span></button>';
@@ -2328,7 +2335,7 @@ async function loadClubLive(){
   clubLive=data;
   for(const m of rows){const d=liveSnapshot(m);if(d?.status!=='live')continue;
    if(['HT','INT','SUSP','BT'].includes(d.phase))continue;
-   for(const p of d.players||[]){if(!['playing','on'].includes(p.state))continue;
+   for(const p of d.players||[]){if(!['playing','on'].includes(p.state)||m.playerEvidence?.some(q=>q.id===p.id&&['unavailable','not_selected'].includes(q.state)))continue;
     const key=m.id+':'+p.id;if(clubLiveSeen.has(key))continue;clubLiveSeen.add(key);notify((player(p.id)?.name||p.id)+' está en cancha · '+(d.minute?d.minute+'′ · ':'')+(d.score||''));}
   }
  }catch{clubLive.online=false}finally{clubLiveBusy=false;refreshClubClock();clubLiveSummary()}
@@ -2346,7 +2353,7 @@ function clubDayGroups(rows,now){
 }
 function clubAgendaContent(now=Date.now()){
  const rows=safeClubAgenda(reality.clubAgenda),today=argentinaDate(now),future=rows.filter(m=>m.date>=today),past=rows.filter(m=>m.date<today);
- return '<section class="card club-agenda-card"><div class="club-agenda-head"><div><h2>Agenda de partidos</h2><small>Jugadores argentinos · Hora argentina</small></div>'+btn('Seguimiento','nav:scouting','secondary small')+'</div>'+
+ return '<section class="card club-agenda-card"><div class="club-agenda-head"><div><h2>Agenda de partidos</h2><small>Jugadores a seguir · Hora argentina</small></div>'+btn('Seguimiento','nav:scouting','secondary small')+'</div>'+
  (future.length?clubDayGroups(future,now):'<p class="note club-empty">No hay próximos encuentros incorporados. La agenda se actualiza con la revisión diaria.</p>')+
  (past.length?'<details class="club-past"><summary>Partidos anteriores ('+past.length+')</summary>'+clubDayGroups(past,now)+'</details>':'')+
  '<p class="club-source">'+clubFeedNote()+'</p></section>';
