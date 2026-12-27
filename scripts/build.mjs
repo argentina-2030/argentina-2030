@@ -14,10 +14,10 @@ console.log('Versión descargable construida.');
 
 fs.writeFileSync('public/banco.html',globalThis.ARG_SETPIECES.offlineHTML({},true));
 
-const shellFiles=['/','/style.css','/players.js','/reality.js','/rival-scout.js','/position-data.js','/share-image.js','/setpieces.js','/game.js','/manifest.webmanifest','/icon-192.png','/icon-512.png','/Argentina-2030.html'];
+const shellFiles=['/','/style.css','/players.js','/reality.js','/rival-scout.js','/position-data.js','/share-image.js','/setpieces.js','/game.js','/manifest.webmanifest','/icon-192.png','/icon-512.png','/Argentina-2030.html','/banco','/banco-manifest.json'];
 const template=fs.readFileSync('scripts/offline-sw.template.js','utf8');
 const digest=createHash('sha256').update(template);
-for(const file of shellFiles)digest.update(file).update(fs.readFileSync('public'+(file==='/'?'/index.html':file)));
+for(const file of shellFiles)digest.update(file).update(fs.readFileSync('public'+(file==='/'?'/index.html':file==='/banco'?'/banco.html':file)));
 const version=digest.digest('hex').slice(0,16);
 fs.writeFileSync('public/offline-sw.js',template.replace('__OFFLINE_VERSION__',version).replace('__OFFLINE_FILES__',JSON.stringify(shellFiles)));
 console.log('Copia offline preparada:',version);

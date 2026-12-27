@@ -15,8 +15,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
- // No API, chat, external video, or bench requests are intercepted.
- const p=u.pathname==='/index.html'?'/':u.pathname;
+ // Only the complete local game and bench; never the API, chat or external videos.
+ const p=u.pathname==='/index.html'?'/':u.pathname==='/banco.html'?'/banco':u.pathname;
  if(!FILES.includes(p))return;
  e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(p)||fetch(e.request)})());
 });

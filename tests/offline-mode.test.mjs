@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 const template=fs.readFileSync('scripts/offline-sw.template.js','utf8');
-const files=['/','/style.css','/game.js','/Argentina-2030.html'];
+const files=['/','/style.css','/game.js','/Argentina-2030.html','/banco','/banco-manifest.json'];
 function worker(fail=false){
  const handlers={},stores=new Map([['argentina-2030-shell-old',new Map()],['argentina-banco-v4',new Map()]]);
  const scope='https://example.test';
@@ -27,12 +27,13 @@ test('offline installation caches the complete shell atomically and preserves th
  assert(w.stores.has('argentina-banco-v4'));assert(!w.stores.has('argentina-2030-shell-old'));
  for(const p of files)assert.equal(await w.run('fetch',{request:new Request('https://example.test'+p)}),'cached:'+p);
  assert.equal(await w.run('fetch',{request:new Request('https://example.test/index.html')}),'cached:/');
+ assert.equal(await w.run('fetch',{request:new Request('https://example.test/banco.html')}),'cached:/banco');
  assert.equal(w.stats().network,0);
- for(const p of ['/api/health','/api/chat','/banco','/banco-sw.js'])assert.equal(w.run('fetch',{request:new Request('https://example.test'+p)}),undefined);
+ for(const p of ['/api/health','/api/chat','/banco-sw.js'])assert.equal(w.run('fetch',{request:new Request('https://example.test'+p)}),undefined);
  assert.equal(w.run('fetch',{request:new Request('https://example.test/',{method:'POST'})}),undefined);
  let status;await w.run('message',{data:{type:'ARG_OFFLINE_STATUS'},ports:[{postMessage:d=>{status=d}}]});
  assert.equal(status.ready,true);
- w.stores.get('argentina-2030-shell-test').delete('/game.js');
+ w.stores.get('argentina-2030-shell-test').delete('/banco');
  await w.run('message',{data:{type:'ARG_OFFLINE_STATUS'},ports:[{postMessage:d=>{status=d}}]});
  assert.equal(status.ready,false);
 });
@@ -60,6 +61,7 @@ test('build makes a complete standalone download and fingerprints the installabl
  const sw=fs.readFileSync('public/offline-sw.js','utf8');
  assert.match(sw,/VERSION='[a-f0-9]{16}'/);
  for(const name of ['players','reality','rival-scout','position-data','share-image','setpieces','game'])assert(sw.includes('/'+name+'.js'));
+ assert(sw.includes('"/banco"'));assert(sw.includes('"/banco-manifest.json"'));assert.match(fs.readFileSync('public/banco.html','utf8'),/href="\/">← Volver a Argentina 2030/);
  const html=fs.readFileSync('public/Argentina-2030.html','utf8');assert(!html.split('</head>')[0].includes('<link rel="manifest"'));assert.match(html,/Modo avión/);
 });
 test('the airplane panel shares the exact selected plan and saved drill, without navigating, replacing the roster or changing the working fixture',()=>{
@@ -74,8 +76,8 @@ test('the airplane panel shares the exact selected plan and saved drill, without
  assert.equal(context.planSlot,'mar-1');assert.equal(calls[1][0],'share');assert.equal(calls[1][1],state.trainings[1]);assert.deepEqual(state.squad,['a','b']);
  assert.match(js,/planSlot=storage\('argentina2030-plan-slot',''\)/);
 });
-test('reconnection preserves the editing state and gives the user a sharing reminder, with no automatic sending or navigation',()=>{
- const js=fs.readFileSync('public/game.js','utf8'),code=js.slice(js.indexOf('let tripDisconnected='),js.indexOf("window.addEventListener('online',offlineConnectionChanged)"));
+test('reconnection preserves the editing state without prompting the user to share or navigating',()=>{
+ const js=fs.readFileSync('public/game.js','utf8'),code=js.slice(js.indexOf('function offlineConnectionChanged(){'),js.indexOf("window.addEventListener('online',offlineConnectionChanged)"));
  const notices=[],note={},nav={onLine:true},ctx=vm.createContext({navigator:nav,updateShell(){},$:()=>note,offlineShareMessage:()=>nav.onLine?'conectado':'sin conexión',activeChatRoom:()=>false,loadDailyData(){},loadWeekly(){},storage:()=>null,OFFLINE_KEY:"offline",notify:s=>notices.push(s)});
- vm.runInContext(code,ctx);nav.onLine=false;ctx.offlineConnectionChanged();assert.equal(note.textContent,'sin conexión');nav.onLine=true;ctx.offlineConnectionChanged();assert.equal(note.textContent,'conectado');assert.match(notices[0],/WhatsApp/);ctx.offlineConnectionChanged();assert.equal(notices.length,1);
+ vm.runInContext(code,ctx);nav.onLine=false;ctx.offlineConnectionChanged();assert.equal(note.textContent,'sin conexión');nav.onLine=true;ctx.offlineConnectionChanged();assert.equal(note.textContent,'conectado');assert.equal(notices.length,0);ctx.offlineConnectionChanged();assert.equal(notices.length,0);
 });

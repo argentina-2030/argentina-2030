@@ -2633,10 +2633,10 @@ function offlineWorkHTML(){
  const list=Array.isArray(state.trainings)?state.trainings.filter(d=>d?.id).map(d=>cleanDrill(d)).filter(Boolean):[];
  const planOptions=options.map(q=>'<option value="'+escape(q.slot)+'" '+(q.slot===f.slot?'selected':'')+'>'+escape(loc(teams[q.op]?.name||'Rival')+' · '+nextLabel(q))+'</option>').join('');
  const trainingOptions=list.map(d=>'<option value="'+escape(d.id)+'" '+(d.id===selected?'selected':'')+'>'+escape(d.title+' · '+drillDateText(d))+'</option>').join('');
- return '<section class="offline-work" aria-label="Compartir mi trabajo"><h3>Compartir mi trabajo</h3><p id="offline-share-note" class="note">'+offlineShareMessage()+'</p>'+
+ return '<details class="offline-work"><summary>Compartir mi trabajo</summary><p id="offline-share-note" class="note">'+offlineShareMessage()+'</p>'+
  '<div class="offline-work-row"><div><b>Convocatoria</b><small>'+state.squad.length+' jugadores</small></div>'+btn('Compartir','image-share:squad','whatsapp small',state.squad.length?'aria-label="Compartir convocatoria guardada"':'disabled aria-label="Compartir convocatoria guardada"')+'</div>'+
  '<div class="offline-work-row"><div><b>Plan de partido</b>'+(options.length?'<select aria-label="Rival del plan guardado" id="offline-plan-choice">'+planOptions+'</select>':'<small>'+escape(loc(teams[f.op]?.name||'Plan general'))+'</small>')+'</div>'+btn('Compartir','offlineplanshare','whatsapp small',state.lineup.some(Boolean)?'aria-label="Compartir plan guardado"':'disabled aria-label="Compartir plan guardado"')+'</div>'+
- '<div class="offline-work-row"><div><b>Entrenamiento</b>'+(list.length?'<select aria-label="Entrenamiento guardado" id="offline-training-choice">'+trainingOptions+'</select>':'<small>Sin ejercicios guardados</small>')+'</div>'+btn('Compartir','offlinetrainshare','whatsapp small',list.length?'aria-label="Compartir entrenamiento guardado"':'disabled aria-label="Compartir entrenamiento guardado"')+'</div></section>';
+ '<div class="offline-work-row"><div><b>Entrenamiento</b>'+(list.length?'<select aria-label="Entrenamiento guardado" id="offline-training-choice">'+trainingOptions+'</select>':'<small>Sin ejercicios guardados</small>')+'</div>'+btn('Compartir','offlinetrainshare','whatsapp small',list.length?'aria-label="Compartir entrenamiento guardado"':'disabled aria-label="Compartir entrenamiento guardado"')+'</div></details>';
 }
 function offlineShareMessage(){
  return navigator.onLine===false?'Sin conexión: guardá la imagen ahora y enviala por WhatsApp al volver a conectarte.':'Elegí el trabajo y compartí la imagen por WhatsApp. Si tu navegador no permite compartir archivos, se descargará el JPG.';
@@ -2655,7 +2655,7 @@ function shareOfflineTraining(){
 function offlineModal(){
  const file=offlineFile();
  const already=storage(OFFLINE_KEY,null);
- const description=file?'Esta copia funciona sin conexión. Usá las mismas pantallas de convocatoria, plan de partido y entrenamiento; podés compartir las imágenes desde este archivo al recuperar internet.':'Prepará el juego con internet antes de viajar. Editá la convocatoria, el once, las pizarras, el balón parado y los entrenamientos igual que en la web. Al volver, abrí este mismo juego para compartir lo guardado.';
+ const description=file?'Estás usando el juego completo sin conexión. Creá, modificá y guardá tus convocatorias, planes de partido, entrenamientos y jugadas de balón parado.':'El mismo juego, sin internet. Prepará la copia antes de viajar y trabajá igual que en la web: convocatoria, plan de partido, entrenamiento y balón parado. Todo lo que edites se guarda en este dispositivo.';
  modal('Modo avión','<div class="offline-panel"><p>'+description+'</p>'+
  (!file?'<div id="offline-status" class="offline-status" role="status">'+(already?'Verificando copia descargada…':'Todavía no se preparó la copia en este navegador.')+'</div>'+
  '<button class="btn primary" id="offline-prepare" data-action="offlineprepare">'+(already?'Actualizar copia sin conexión':'Preparar sin conexión')+'</button>'+
@@ -2703,13 +2703,11 @@ async function installOffline(){
  try{await event.prompt();await event.userChoice}catch{}
  const b=$('#offline-install');if(b)b.hidden=true
 }
-let tripDisconnected=navigator.onLine===false;
 function offlineConnectionChanged(){
  updateShell();
  const note=$('#offline-share-note');if(note)note.textContent=offlineShareMessage();
  if(activeChatRoom())loadChat();
- if(!navigator.onLine){tripDisconnected=true;return}
- if(tripDisconnected){tripDisconnected=false;notify('Volvió la conexión. Podés compartir por WhatsApp lo que guardaste durante el viaje.')}
+ if(!navigator.onLine)return
  loadDailyData();loadWeekly();
  if(storage(OFFLINE_KEY,null))navigator.serviceWorker?.getRegistration('/').then(r=>r?.update()).catch(()=>{})
 }
