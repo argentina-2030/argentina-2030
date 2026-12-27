@@ -31,8 +31,11 @@ test('pressure and build-up initialize 11 editable rival tokens; original boards
  assert.ok(r.build.some(p=>p.y>70));
  assert.equal(ctx.cleanRivals({press:[]}).press.length,0,'manual clear survives reload');
  const altered=plain(r);altered.press[0].x=33;assert.equal(ctx.cleanRivals(altered).press[0].x,33);
- const a=plain(ctx.cleanBoardAnnotations({}));assert.equal(a.attack.ball,null);assert.equal(a.press.ball.y,12);assert.equal(a.build.ball.y,86);
+ const a=plain(ctx.cleanBoardAnnotations({}));assert.deepEqual(a.attack.ball,{x:55,y:47});assert.deepEqual(a.defense.ball,{x:55,y:39});assert.equal(a.press.ball.y,12);assert.equal(a.build.ball.y,86);
  assert.equal(ctx.cleanBoardAnnotations({press:{ball:null,arrows:[]}}).press.ball,null);
+ assert.deepEqual(plain(ctx.cleanBoardAnnotations({attack:{ball:null,arrows:[]}}).attack.ball),a.attack.ball);
+ assert.equal(ctx.cleanBoardAnnotations({attack:{ball:null,ballHidden:true,arrows:[]}}).attack.ball,null);
+ assert.deepEqual(plain(ctx.cleanBoardAnnotations({defense:{ball:{x:21,y:62}}}).defense.ball),{x:21,y:62});
 });
 test('build-up uses the selected XI by natural role without depending on selection order',()=>{
  const b=plain(ctx.specialBoardPositions('build',ids,player));
@@ -67,4 +70,23 @@ test('partial and unusual lineups show each selected player once',()=>{
  const all=plain(ctx.specialBoardPositions('build',unusual.map(p=>p.id),id=>unusual.find(p=>p.id===id)));
  assert.equal(Object.keys(all).length,11);
  assert.equal(new Set(Object.values(all).map(p=>p.x+','+p.y)).size,11);
+});
+test('all four boards allow removal and restoration independently, with saved positions',()=>{
+ vm.runInContext('let arrowMode=phaseState(false),arrowStart=phaseState(null);'+
+  source.slice(source.indexOf('function annotationsFor()'),source.indexOf('function addBoardArrow(')),ctx);
+ for(const phase of ['attack','defense','press','build']){
+  const before=plain(ctx.annotationsFor()[phase].ball);
+  assert.ok(before);
+  assert.equal(ctx.moveBoardBall(phase,22,61),true);
+  assert.deepEqual(plain(ctx.annotationsFor()[phase].ball),{x:22,y:61});
+  assert.equal(ctx.toggleBoardBall(phase),true);
+  assert.equal(ctx.annotationsFor()[phase].ball,null);
+  assert.equal(ctx.annotationsFor()[phase].ballHidden,true);
+  assert.equal(ctx.toggleBoardBall(phase),true);
+  assert.deepEqual(plain(ctx.annotationsFor()[phase].ball),before);
+ }
+});
+test('training ball insertion is available in the drawing toolbar only once',()=>{
+ assert.match(source,/draw-toolset.*trainmarker:ball:1/);
+ assert.equal(source.match(/trainmarker:ball:1/g).length,1);
 });

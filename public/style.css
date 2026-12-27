@@ -729,3 +729,7 @@
 
 /* Agenda: fixture first, current players on a separate readable line. */
 .club-agenda-names{display:flex;flex-wrap:wrap;gap:3px 9px;margin:3px 0 2px;color:#355d70;font-size:12px;font-weight:600;line-height:1.45}.club-agenda-names span:not(:last-child):after{content:" ·";color:#82969e;margin-left:5px}
+
+/* Pelota: herramienta visible en todos los editores. */
+.btn.ball-tool{background:#daedf7;color:#174960;border-color:#87b7d0;font-weight:750;min-height:36px}
+.drill-token.ball{z-index:6;width:36px;height:36px}.drill-token .ball{width:18px;height:18px;border:1px solid #24352d;background:radial-gradient(circle at 50% 50%,#2e382f 0 25%,transparent 26%),radial-gradient(circle at 13% 39%,#354039 0 13%,transparent 14%),radial-gradient(circle at 82% 32%,#354039 0 12%,transparent 13%),#fff}.board-ball{width:20px;height:20px}.board-ball::after{content:"";position:absolute;inset:-7px;border-radius:50%}@media(max-width:580px){.horizontal-pitch .board-ball{width:17px;height:17px}}

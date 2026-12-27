@@ -65,3 +65,10 @@ test('offline and online editors provide arrow editing, individual removal and r
  assert.match(html,/Editar flechas/);assert.match(html,/Quitar trazo/);
  assert.match(html,/Invertir sentido/);assert.match(html,/movedMark\(g\.orig,g\.part/);
 });
+test('ball tool is visible above every pitch, including the offline bench and a new worksheet',()=>{
+ const html=sp.offlineHTML({boards:sp.collection(true)});
+ assert.match(html,/Seleccionar o agregar pelota/);
+ assert.match(html,/action==='ball-tool'/);
+ assert.match(html,/tokens:\[ballToken\(50,45\)\]/);
+ assert.match(html,/tokens\.filter\(t=>t\.kind==='ball'\)/);
+});
