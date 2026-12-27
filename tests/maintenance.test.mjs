@@ -40,20 +40,23 @@ test('Korea report loads without altering the official squad or changing other r
  assert(!JSON.stringify(kor).includes('Wyscout'));
 });
 
-test('public average-position maps preserve the opponent roster and distinguish missing data',()=>{
+test('observed maps preserve roster identity, use historic shirts and never fill missing averages with nominal positions',()=>{
  const context=vm.createContext({window:{}});
  vm.runInContext(fs.readFileSync(new URL('../public/reality.js',import.meta.url),'utf8'),context);
- const kor=context.window.ARG_REALITY.opponents.KOR,roster=JSON.stringify(kor.roster),japan=JSON.stringify(context.window.ARG_REALITY.opponents.JPN);
+ const kor=context.window.ARG_REALITY.opponents.KOR,ids=kor.roster.map(p=>p.id),japan=context.window.ARG_REALITY.opponents.JPN;
  vm.runInContext(fs.readFileSync(new URL('../public/position-data.js',import.meta.url),'utf8'),context);
- assert.equal(JSON.stringify(kor.roster),roster);
- assert.equal(JSON.stringify(context.window.ARG_REALITY.opponents.JPN),japan);
- const data=context.window.ARG_POSITION_DATA,points=data.rival.KOR['2026-11-17'].points;
- assert.equal(points.length,11);
- assert.equal(points.filter(p=>p.keeper).length,1);
- assert.equal(new Set(points.map(p=>p.id)).size,11);
- assert(points.every(p=>kor.roster.some(q=>q.id===p.id)&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100));
- assert.equal(kor.matches.length,5);
- assert.equal(Object.keys(data.rival.KOR).length,1);
+ assert.deepEqual(kor.roster.map(p=>p.id),ids);
+ assert.equal(new Set(kor.roster.map(p=>p.number)).size,26);
+ const data=context.window.ARG_POSITION_DATA;
+ assert.equal(kor.matches.length,6);
+ assert.equal(Object.keys(data.rival.KOR).length,5);
+ for(const [date,map] of Object.entries(data.rival.KOR)){
+  const m=kor.matches.find(q=>q.date===date);
+  assert.equal(map.points.length,11);assert.equal(map.points.filter(p=>p.keeper).length,1);
+  assert.equal(new Set(map.points.map(p=>p.id)).size,11);assert.equal(new Set(map.points.map(p=>p.number)).size,11);
+  assert(map.points.every(p=>m.players.some(q=>q.id===p.id&&q.number===p.number)&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100));
+ }
+ assert(!data.rival.KOR['2026-09-24']);assert(japan.matches.every(m=>!data.rival.JPN?.[m.date]));
  assert.equal(Object.keys(data.club).length,0);
 });
 

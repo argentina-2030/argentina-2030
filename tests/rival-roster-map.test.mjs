@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const js=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8'),reality=fs.readFileSync(new URL('../public/reality.js',import.meta.url),'utf8');
 const part=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)+a.length));
-const ctx=vm.createContext({window:{},escape:s=>String(s??''),sourceLink:()=>''});
+const ctx=vm.createContext({window:{},escape:s=>String(s??''),sourceLink:()=>'',block:()=>''});
 vm.runInContext(reality,ctx);
+vm.runInContext(fs.readFileSync(new URL('../public/position-data.js',import.meta.url),'utf8'),ctx);
 vm.runInContext([part('const rivalKitPrimary=','const catalanStages='),part('const formations=','const tacticsConfig='),part('const rivalRosterRoleLanes=','function rivalView(){')].join('\n'),ctx);
 const reports=ctx.window.ARG_REALITY.opponents;
 test('each full Korea and Japan call-up appears exactly once in its own horizontal roster map, with the keeper at the left',()=>{
@@ -22,11 +23,15 @@ test('each full Korea and Japan call-up appears exactly once in its own horizont
   assert.match(html,/--rival-color:#f5c64b/);
   assert(html.includes(code==='KOR'?'--rival-color:#dc344b':'--rival-color:#2456c5'));
   assert.match(ctx.rivalRosterSection(report,code,'Federacion'),/Ver lista y clubes/);
+  assert(report.roster.every(p=>html.includes('>'+p.number+'</i>')));
  }
 });
 test('observed flank roles are placed on corresponding sides, unknown midfielders remain in their documented line',()=>{
  const p=ctx.rivalRosterPositions(reports.KOR),byName=name=>p.find(q=>q.p.name===name);
- assert(byName('Lee Myung-jae').y<byName('Choi Jun').y);
+ assert(byName('Lee Myung-jae').y<byName('Kim Ji-soo').y);
+ assert(byName('Kim Ji-soo').y<byName('Kim Min-jae').y);
+ assert(byName('Kim Min-jae').y<byName('Choi Jun').y);
+ assert.equal(byName('Kim Min-jae').role,'DCD');
  assert.equal(byName('Lee Kang-in').role,'ED');
  assert.equal(byName('Son Heung-min').x,90);
  assert.equal(byName('Son Jeong-beom').role,'MED');

@@ -12,9 +12,9 @@
     {title:'Defensa de transiciones',text:'Uruguay le hizo daño con ataques rápidos; Arabia Saudita marcó tras una ruptura y pase desde banda.',url:kfa(28332),more:korSau}
    ],
    setpiece:{
-    pattern:'Tiro libre directo: dos goles de Son con derecha en el ciclo Moreno (Ecuador y Uzbekistán). Lee Kang-in ejecutó con izquierda ante Catar. No hay todavía evidencia suficiente para establecer un patrón repetido de córner, bloqueos o marcas.',
-    takers:'Son Heung-min (derecha) · Lee Kang-in (izquierda), en faltas directas observadas.',
-    targets:'Oh Hyeon-gyu: acción de córner ante Venezuela, gol anulado. Oh Se-hun: dos goles de cabeza de juego abierto; no se le atribuye un rol fijo en córners sin evidencia.',
+    pattern:'En cinco partidos (28/09–17/11): 19 córners, 3 remates y 0 goles. El patrón más claro es el pie cambiado: Lee Kang-in desde la derecha, Son principalmente desde la izquierda. Son también marcó de tiro libre ante Ecuador y Uzbekistán. No se presupone un movimiento fijo de los saltadores.',
+    takers:'Córners: Lee Kang-in 10 (todos desde la derecha); Son 7 (6 desde la izquierda); Lee Dong-gyeong y Eom Ji-sung, uno cada uno. Tiros libres: Son 6, Lee Kang-in 2, Lee Dong-gyeong 1.',
+    targets:'Son, Kim Min-jae (190 cm) y Oh Hyeon-gyu (185 cm): un remate cada uno tras córner. Son: 3 remates y 1 gol tras tiros libres de la muestra. Oh Hyeon-gyu tuvo un gol anulado de córner ante Venezuela.',
     plays:[
      {id:'kor-son-ecu',label:'24/09 · Ecuador · 58′',side:'A favor',title:'Son · tiro libre directo',outcome:'Gol',description:'Son ejecutó con derecha desde fuera del área y convirtió con un remate con efecto.',url:korEcu,scene:'direct',kicker:'Son',steps:['Falta directa','Son remata de derecha','Gol']},
      {id:'kor-son-uzb',label:'06/10 · Uzbekistán · 6′',side:'A favor',title:'Son · repetición del tiro libre',outcome:'Gol',description:'Son recibió la falta y pateó directamente con derecha. Segundo gol de tiro libre directo documentado del ciclo.',url:korUzb,scene:'direct',kicker:'Son',steps:['Falta sobre Son','Son ejecuta de derecha','Gol']},
