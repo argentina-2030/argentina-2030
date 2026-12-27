@@ -1138,7 +1138,9 @@ const drillTypes={
  situacion:{label:'Juego de situación',description:'Relacionar una tarea con el plan de partido',length:48,width:36,shape:'half'},
  minipartido:{label:'Minipartido',description:'Equipos y reglas de juego',length:40,width:28,shape:'full'},
  libre:{label:'Diseñar entrenamiento',description:'Diseño desde cero',length:105,width:68,shape:'full'},
+ eightplus3:{label:'8v8+3',length:105,width:68,shape:'full'},
  nineplus4:{label:'9v9+4',length:105,width:68,shape:'full'},
+ tenplus3:{label:'10v10+3',length:105,width:68,shape:'full'},
  presion:{label:'Presión vs Salida',length:105,width:68,shape:'full'},
  doble:{label:'11v0 (doble posición)',length:105,width:68,shape:'full'}
 };
@@ -1430,9 +1432,10 @@ function drillDate(d){
 function drillDateText(d){let date=drillDate(d);return date?date.split('-').reverse().join('/'):'Fecha por definir'}
 function activeDrill(){const u=drillState(),f=drillFixture();let list=state.trainings.filter(d=>d.fixture===f.key&&d.day===u.day);let a=list.find(d=>d.id===u.active)||list[0];if(a)u.active=a.id;return a||null}
 // Plantillas: cada lugar es editable y no se cambia la convocatoria ni el plan de partido.
-const drillPresetTypes=['nineplus4','presion','doble'];
+const drillPresetTypes=['doble','eightplus3','nineplus4','tenplus3','presion'];
 const drillPresetRoles=['POR','LE','DFC','LD','MD','MC','MP','EI','ED','DC','COM','PD'];
-const drillPresetColorNames={nineplus4:{celeste:'Equipo 1',rojo:'Equipo 2',amarillo:'Comodines'},presion:{celeste:'Salida',rojo:'Presión'},doble:{celeste:'Titulares',blanco:'Suplentes'}};
+const drillThreeColorNames={celeste:'Equipo 1',rojo:'Equipo 2',amarillo:'Comodines'};
+const drillPresetColorNames={eightplus3:drillThreeColorNames,nineplus4:drillThreeColorNames,tenplus3:drillThreeColorNames,presion:{celeste:'Salida',rojo:'Presión'},doble:{celeste:'Titulares',blanco:'Suplentes'}};
 function drillFit(p,role){
  if(!p)return 0;
  const roles=Array.isArray(p.roles)?p.roles:[],gk=p.group==='GK'||roles.includes('POR');
@@ -1455,7 +1458,11 @@ function drillPlanSnapshot(){
  });
 }
 function drillPresetSlots(type,plan=[]){
- const shape=type==='nineplus4'?
+ const shape=type==='eightplus3'?
+  [['POR',7,50],['LE',17,17],['DFC',17,50],['LD',17,83],['MC',30,23],['MD',30,50],['MC',30,77],['DC',42,50]]:
+  type==='tenplus3'?
+  [['POR',7,50],['LE',17,14],['DFC',17,37],['DFC',17,63],['LD',17,86],['MD',29,35],['MD',29,65],['EI',40,18],['ED',40,82],['DC',41,50]]:
+  type==='nineplus4'?
   [['POR',7,50],['LE',17,17],['DFC',17,50],['LD',17,83],['MC',30,23],['MD',30,50],['MC',30,77],['EI',42,32],['DC',42,68]]:
   [['POR',7,50],['LE',18,14],['DFC',18,37],['DFC',18,63],['LD',18,86],['MD',29,35],['MD',29,65],['EI',39,14],['MP',39,50],['ED',39,86],['DC',46,50]];
  if(type==='doble'){
@@ -1469,7 +1476,8 @@ function drillPresetSlots(type,plan=[]){
   return shape.flatMap(([role,x,y])=>[{role,x:half(x),y:role==='DC'?44:y,color:'celeste'},{role,x:half(100-x),y:role==='DC'?56:100-y,color:'rojo'}]);
  }
  const slots=shape.flatMap(([role,x,y])=>[{role,x,y,color:'celeste'},{role,x:100-x,y:100-y,color:'rojo'}]);
- if(type==='nineplus4')for(const y of [11,36,64,89])slots.push({role:'COM',x:50,y,color:'amarillo'});
+ const neutralY=type==='nineplus4'?[11,36,64,89]:['eightplus3','tenplus3'].includes(type)?[14,50,86]:[];
+ for(const y of neutralY)slots.push({role:'COM',x:50,y,color:'amarillo'});
  return slots;
 }
 // Sitúa cada reemplazo muy cerca de su titular, sin desplazar a este último.
@@ -1491,7 +1499,7 @@ function drillSlotAssignment(slots,players,starters=[],type='presion'){
   if(j>=players.length)return 0;
   const p=players[j];let fit=drillFit(p,slot.role);
   // Si falta un perfil preciso, completar el ejercicio con otro jugador de campo; el arco sigue reservado a arqueros.
-  if(!fit&&['nineplus4','presion'].includes(type)&&slot.role!=='POR'&&p.group!=='GK'&&!p.roles?.includes('POR'))fit=15;
+  if(!fit&&['eightplus3','nineplus4','tenplus3','presion'].includes(type)&&slot.role!=='POR'&&p.group!=='GK'&&!p.roles?.includes('POR'))fit=15;
   if(!fit)return -10000000;
   const starterBonus=type==='doble'&&slot.starter&&chosen.has(p.id)?25000:0;
   return 100000+fit*100+starterBonus+(players.length-j);
@@ -1680,7 +1688,7 @@ function drillExerciseNav(list,d){
  const options=(records,placeholder='',variant=false)=>(placeholder?'<option value="" disabled '+(!records.some(q=>q.id===d?.id)?'selected':'')+'>'+placeholder+'</option>':'')+records.map((q,i)=>'<option value="'+escape(q.id)+'" '+(q.id===d?.id?'selected id="drill-active-exercise-title"':'')+'>'+escape(variant?drillVersionLabel(q,i):(q.title||'Entrenamiento')+(records.length>1?' · '+(i+1):''))+'</option>').join('');
  const ownExercises=custom.length===1?btn('<span'+(custom[0].id===d?.id?' id="drill-active-exercise-title"':'')+'>'+escape(custom[0].title||'Entrenamiento')+'</span>','trainselect:'+escape(custom[0].id),(d?.id===custom[0].id?'primary':'secondary')+' drill-preset drill-custom-tab','aria-pressed="'+(d?.id===custom[0].id)+'"'):custom.length>1?'<select id="drill-custom-select" class="drill-exercise-select" aria-label="Entrenamientos propios">'+options(custom,'Entrenamientos propios')+'</select>':'';
  const versionPicker=versions.length>1?'<select id="drill-version-select" class="drill-exercise-select" aria-label="Versiones del ejercicio">'+options(versions,'',true)+'</select>':'';
- return '<div class="drill-exercises"><div class="drill-presets drill-unified-presets">'+presetTabs+ownExercises+btn('Diseñar entrenamiento','trainnew:libre','drill-preset drill-design')+versionPicker+'</div></div>';
+ return '<div class="drill-exercises"><div class="drill-presets drill-unified-presets">'+btn('Diseñar entrenamiento','trainnew:libre','drill-preset drill-design')+presetTabs+ownExercises+versionPicker+'</div></div>';
 }
 function trainingView(){
  const u=drillState(),f=drillFixture();let d=activeDrill();

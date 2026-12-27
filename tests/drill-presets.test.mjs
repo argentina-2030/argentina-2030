@@ -77,3 +77,25 @@ test('pressing fills all 22 places even with a shortage of natural profiles, wit
  const key=vm.runInContext('drillPresetRosterKey',context);
  assert.notEqual(key(roster,[],[],'presion'),key(roster,[],[]));
 });
+
+test('8v8+3 and 10v10+3 use the current roster with distinct players, positions and three colors',()=>{
+ const players=[...roster,{id:'extra',name:'Extra',roles:['MC'],group:'MID'}];
+ for(const [type,n] of [['eightplus3',8],['tenplus3',10]]){
+  const t=preset(type,players);
+  assert.equal(t.length,n*2+3);assert.equal(unique(t),n*2+3);
+  assert.equal(counts(t,'celeste'),n);assert.equal(counts(t,'rojo'),n);assert.equal(counts(t,'amarillo'),3);
+  assert.equal(new Set(t.map(p=>p.x+','+p.y)).size,t.length);
+  for(const color of ['celeste','rojo']){const keepers=t.filter(p=>p.color===color&&p.slotRole==='POR');assert.equal(keepers.length,1);assert.equal(players.find(p=>p.id===keepers[0].player).group,'GK');}
+  const incomplete=preset(type,players.filter(p=>p.group!=='GK').slice(0,12));
+  assert.equal(incomplete.length,n*2+3);assert.equal(unique(incomplete),12);assert.ok(incomplete.filter(p=>p.slotRole==='POR').every(p=>p.kind==='vacant'));
+ }
+});
+test('training shortcuts put design first and 11v0 second, with exactly one button for every preset',()=>{
+ const nav=vm.createContext({escape:String,btn:(label,action)=>'<button data-action="'+action+'">'+label+'</button>'});
+ vm.runInContext(source.slice(source.indexOf('const drillTypes='),source.indexOf('const drillShapes='))+'\n'+source.match(/^const drillPresetTypes=.*$/m)[0]+'\n'+source.slice(source.indexOf('function drillVersionLabel('),source.indexOf('function trainingView(')),nav);
+ const render=vm.runInContext('drillExerciseNav',nav);
+ const list=[{id:'a',type:'eightplus3',title:'8v8+3'},{id:'b',type:'eightplus3',title:'8v8+3'},{id:'c',type:'libre',title:'Entrenamiento'}];
+ const html=render(list,list[0]),labels=[...html.matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m=>m[1]);
+ assert.deepEqual(labels.slice(0,6),['Diseñar entrenamiento','11v0 (doble posición)','8v8+3','9v9+4','10v10+3','Presión vs Salida']);
+ assert.equal(labels.filter(l=>l==='8v8+3').length,1);
+});
