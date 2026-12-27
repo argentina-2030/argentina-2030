@@ -499,3 +499,30 @@
 .drill-unified-presets .drill-custom-tab{max-width:220px;white-space:normal;overflow-wrap:anywhere}
 .drill-exercise-select{font:inherit;font-size:12px;font-weight:650;color:var(--ink);background:#fff;border:1px solid #cbdde4;border-radius:8px;min-height:39px;min-width:0;max-width:220px;padding:7px 12px}
 @media(max-width:650px){.drill-unified-presets .drill-custom-tab,.drill-exercise-select{max-width:100%;width:100%}.drill-exercise-select{min-height:42px;padding:7px 5px}}
+
+/* Match plan: explicit starting XI and bench, with strong contrast and touch targets. */
+.lineup-selection{padding:0;overflow:hidden;margin-bottom:12px}
+.lineup-selection .lineup-section{padding:13px 16px 15px}
+.lineup-selection .lineup-starter-section{background:#f5faff;border-bottom:1px solid #dbe6ed}
+.lineup-selection .lineup-bench-section{background:#fff}
+.lineup-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.lineup-section-head h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:9px;font-size:18px;font-weight:800;letter-spacing:-.025em;margin:0;color:#193c54}
+.lineup-section-count{font-size:13px;font-weight:700;letter-spacing:0;color:#496879;font-variant-numeric:tabular-nums}
+.lineup-selection .lineup-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:7px;padding:0;margin:0;border:0}
+.lineup-selection .lineup-chip{display:flex;min-width:0;min-height:43px;border-radius:8px;background:#fff;border:1px solid #d6e1e7;overflow:visible}
+.lineup-selection .lineup-chip.on{background:#e1f1fb;border-color:#9fcfe7}
+.lineup-selection .lineup-chip .lineup-choice{flex:1;min-width:0;width:100%;justify-content:space-between;gap:6px;text-align:left;padding:9px 10px;border-radius:7px;background:transparent;color:#213d51;min-height:43px;font-size:13px;font-weight:700}
+.lineup-selection .lineup-chip.on .lineup-choice{color:#153d57}
+.lineup-selection .lineup-choice .lineup-player-name{font:inherit;line-height:1.25;color:inherit;overflow-wrap:anywhere}
+.lineup-selection .lineup-choice .lineup-player-action{font-size:18px;color:#275e7a;line-height:1;flex:none;font-weight:700}
+.lineup-selection .lineup-choice:disabled{opacity:1;cursor:default}
+.lineup-selection .lineup-choice:not(:disabled):hover{background:#e7f3fa}
+.lineup-selection .lineup-grip{min-width:26px;flex:none;padding:0 6px;border-radius:0 7px 7px 0;color:#547388;border-left:1px solid #e1eaf0}
+.lineup-selection .lineup-chip.pending{outline:2px solid #b97822;outline-offset:1px;background:#fff2d2;border-color:#bc8a40}
+.lineup-selection .lineup-chip.swap-target{border-color:#b97822}
+.lineup-selection .lineup-chip.swap-target .lineup-player-action{color:#8a4e08}
+.lineup-instruction{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#4e6878;font-size:12px;line-height:1.45;margin:0 0 10px}
+.lineup-instruction.replacing{background:#fff4dd;border:1px solid #e7c582;border-radius:8px;padding:8px 10px;color:#744b13}
+.lineup-instruction.locked{color:#4c6574}
+.lineup-empty{font-size:13px;color:#4e6878;margin:4px 0}
+@media(max-width:620px){.lineup-selection .lineup-section{padding:11px 10px 13px}.lineup-selection .lineup-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lineup-selection .lineup-chip .lineup-choice{min-height:45px;padding:7px 8px;font-size:12px}.lineup-selection .lineup-grip{min-width:23px;padding:0 4px}.lineup-section-head h2{font-size:17px}}
