@@ -6,29 +6,34 @@ const source=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8'
 const index=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const part=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
 const escape=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-test('Iglu replaces the two navigation items and displays the shared Argentine chat and all proposal operations together',()=>{
+test('Iglu displays only the shared Argentine chat and Convocatoria retains all proposal operations',()=>{
  assert.equal((index.match(/data-page="iglu"/g)||[]).length,1);
  assert.doesNotMatch(index,/data-page="(?:chat|share)"/);
  assert.match(source,/btn\('Iglu','nav:iglu'/);
  const c=vm.createContext({state:{manager:'Matías',squad:Array(25).fill('p')},teamCode:'ARG',MIN_SQUAD:22,MAX_SQUAD:30,proposalRole:'Cuerpo técnico',inbox:[{}],inboxHTML:()=>'<p>Propuesta guardada</p>',shareJson:()=> '{}',peer:null,comparisonHTML:()=>'<p>Comparación</p>',escape,btn:(label,action)=>'<button data-action="'+action+'">'+label+'</button>',block:(title,content)=>'<section><h2>'+title+'</h2>'+content+'</section>',top:(title,sub,right)=>'<h1>'+title+'</h1><p>'+sub+'</p>'+right,document:{addEventListener(){}},setInterval(){}});
- vm.runInContext(part('function igluProposals()','function validateRow(')+'\n'+part('const chatState=','/* Real-world workbench:'),c);
+ vm.runInContext(part('function squadProposals()','function validateRow(')+'\n'+part('const chatState=','/* Real-world workbench:'),c);
  const html=c.igluView();
  assert.match(html,/<h1>Iglu<\/h1>/);
  assert.match(html,/data-room="ARG"/);
  assert.match(html,/data-action="chatsend"/);
- for(const action of ['whatsapp','sharelink','encryptmodal','readshare','sharefile'])assert.match(html,new RegExp('data-action="'+action+'"'));
- assert.match(html,/Propuestas recibidas · 1/);
- assert.match(html,/Propuesta guardada/);
+ for(const action of ['whatsapp','sharelink','encryptmodal','readshare','sharefile'])assert.doesNotMatch(html,new RegExp('data-action="'+action+'"'));
+ assert.doesNotMatch(html,/Propuestas recibidas/);
+ const proposals=c.squadShareView();
+ for(const action of ['whatsapp','sharelink','encryptmodal','readshare','sharefile'])assert.match(proposals,new RegExp('data-action="'+action+'"'));
+ assert.match(proposals,/Propuestas recibidas · 1/);
+ assert.match(proposals,/Propuesta guardada/);
+ assert.match(proposals,/data-action="nav:squad"/);
  assert.match(html,/Chat público/);
  c.peer={kind:'list'};
- assert.match(c.igluView(),/id="iglu-comparison"/);
+ assert.doesNotMatch(c.igluView(),/Comparación/);
+ assert.match(c.squadShareView(),/id="squad-comparison"/);
 });
-test('old share and chat routes remain compatible; polling stays active in Iglu and the existing rival room',()=>{
+test('share navigates to the Convocatoria proposals; chat polling stays active in Iglu and the existing rival room',()=>{
  let calls=[],focus=0,room={dataset:{room:'ARG'},closest:()=>null};
- const c=vm.createContext({page:'home',spStop(){},drillExpanded:false,phaseState:()=>({}),render:()=>calls.push('render'),loadChat:()=>calls.push('chat'),focusIgluProposal:()=>focus++,window:{scrollTo(){}},$:(id)=>id==='#chat-room'?room:null});
+ const c=vm.createContext({page:'home',spStop(){},drillExpanded:false,phaseState:()=>({}),render:()=>calls.push('render'),loadChat:()=>calls.push('chat'),focusSquadProposal:()=>focus++,window:{scrollTo(){}},$:(id)=>id==='#chat-room'?room:null});
  vm.runInContext(part('function go(p)','function modal(')+'\n'+part('function activeChatRoom()','document.addEventListener(\x27input\x27,e=>{if(![\x27chat-author\x27'),c);
  c.go('chat');assert.equal(c.page,'iglu');assert.equal(c.activeChatRoom(),'ARG');assert.equal(focus,0);
- c.go('share');assert.equal(c.page,'iglu');assert.equal(focus,1);assert.deepEqual(calls,['render','chat','render','chat']);
+ c.go('share');assert.equal(c.page,'share');assert.equal(focus,1);assert.equal(c.activeChatRoom(),null);assert.deepEqual(calls,['render','chat','render']);
  c.page='rival';room={dataset:{room:'KOR'},closest:()=>({open:false})};assert.equal(c.activeChatRoom(),null);
  room.closest=()=>({open:true});assert.equal(c.activeChatRoom(),'KOR');
  c.page='home';assert.equal(c.activeChatRoom(),null);
