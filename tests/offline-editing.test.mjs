@@ -94,7 +94,12 @@ test('online squad is editable even during a paused simulation, including removi
  assert.deepEqual([...b.state.match.squad],['keeper','right','mid']);
  assert(!b.state.match.squad.includes('forward'));
 });
-test('online map removal is visible and interactive even for an unselected player',()=>{
+test('map names stay clear: only the selected or focused token exposes removal, beside the dot rather than over the label',()=>{
  const css=fs.readFileSync('public/style.css','utf8'),rule=css.match(/\.squad-token-remove\{([^}]+)\}/)[1];
- assert.match(rule,/pointer-events:auto/);assert.doesNotMatch(rule,/opacity:0[;}]|pointer-events:none/);
+ assert.match(rule,/visibility:hidden/);assert.match(rule,/pointer-events:none/);assert.match(rule,/top:50%/);
+ assert.match(css,/\.squad-free-token\.selected:not\(\.dragging\) \.squad-token-remove[^}]*visibility:visible;pointer-events:auto/);
+ assert.match(css,/\.squad-free-token\.remove-left \.squad-token-remove\{left:auto;right:calc\(50% \+ 15px\)\}/);
+ assert.doesNotMatch(css,/@media\(pointer:coarse\)\{\.squad-token-remove\{[^}]*opacity:/);
+ assert.match(source,/point\.x>84\?'remove-left'/);
+ assert.match(source,/classList\.toggle\('remove-left',v\.next\.x>84\)/);
 });

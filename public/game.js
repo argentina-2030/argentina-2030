@@ -357,7 +357,7 @@ function quickAdd(value=search,point=null){
 function freeMapToken(p,point,readonly=false){
  const selected=!readonly&&selectedMapPlayer===p.id,n=readonly?null:availabilityOf(p),concern=n&&['baja','duda'].includes(n.status);
  const name=escape(mapName(p)),id=escape(p.id),full=escape(p.name);
- return '<div class="squad-free-token '+(selected?'selected ':'')+(p.group==='GK'?'keeper ':'')+(concern?'has-alert':'')+'" data-mapped-player="'+id+'" style="left:'+point.x+'%;top:'+point.y+'%">'+
+ return '<div class="squad-free-token '+(selected?'selected ':'')+(p.group==='GK'?'keeper ':'')+(concern?'has-alert ':'')+(point.x>84?'remove-left':'')+'" data-mapped-player="'+id+'" style="left:'+point.x+'%;top:'+point.y+'%">'+
  (readonly?'<div class="squad-token-label"><b>'+name+'</b><i></i></div>':'<button type="button" class="squad-token-label" data-squad-token="'+id+'" aria-label="'+full+' · mover libremente con las flechas" aria-pressed="'+selected+'" title="'+full+' · arrastrar"><b>'+name+'</b><i></i></button><button type="button" class="squad-token-remove" data-action="call:'+id+'" aria-label="Quitar '+full+' de la convocatoria" title="Quitar '+full+'">×</button>')+'</div>';
 }
 function squadMapHTML(received=null){
@@ -507,7 +507,7 @@ document.addEventListener('pointermove',e=>{
  v.moved=true;e.preventDefault();
  if(v.kind==='token'){
   v.next={x:clamp(v.pos.x+(e.clientX-v.startX)/v.rect.width*100,5,95),y:clamp(v.pos.y+(e.clientY-v.startY)/v.rect.height*100,7,94)};
-  v.wrap.style.left=v.next.x+'%';v.wrap.style.top=v.next.y+'%';v.wrap.classList.add('dragging');const rel=v.field.querySelector('.relation-lines');if(rel)rel.outerHTML=relationSVG(cleanLinks(state.squadLinks,state.squad),{...squadPositions(),[v.id]:v.next});
+  v.wrap.style.left=v.next.x+'%';v.wrap.style.top=v.next.y+'%';v.wrap.classList.toggle('remove-left',v.next.x>84);v.wrap.classList.add('dragging');const rel=v.field.querySelector('.relation-lines');if(rel)rel.outerHTML=relationSVG(cleanLinks(state.squadLinks,state.squad),{...squadPositions(),[v.id]:v.next});
  }else{
   if(!v.ghost){v.ghost=document.createElement('div');v.ghost.className='squad-drag-ghost';v.ghost.textContent=mapName(player(v.id));document.body.append(v.ghost)}
   v.ghost.style.left=e.clientX+'px';v.ghost.style.top=e.clientY+'px';
@@ -520,7 +520,7 @@ function endSquadDrag(e,cancel=false){
  if(v.kind==='token'){
   v.wrap.classList.remove('dragging');
   if(v.moved&&v.next&&!cancel){placeSquadPlayer(v.id,v.next.x,v.next.y);selectSquadToken(v.id)}
-  else if(cancel){v.wrap.style.left=v.pos.x+'%';v.wrap.style.top=v.pos.y+'%'}
+  else if(cancel){v.wrap.style.left=v.pos.x+'%';v.wrap.style.top=v.pos.y+'%';v.wrap.classList.toggle('remove-left',v.pos.x>84)}
   return;
  }
  if(!v.moved||cancel)return;
@@ -542,7 +542,7 @@ document.addEventListener('keydown',e=>{
  const t=e.target.closest?.('[data-squad-token]');if(!t)return;const id=t.dataset.squadToken,q=squadPositions()[id];if(!q)return;
  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();toggleCall(id);return}
  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
- const d=e.shiftKey?5:1.5;if(placeSquadPlayer(id,q.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0),q.y+(e.key==='ArrowDown'?d:e.key==='ArrowUp'?-d:0))){const p=state.squadPositions[id],el=t.closest('[data-mapped-player]');el.style.left=p.x+'%';el.style.top=p.y+'%';selectSquadToken(id)}
+ const d=e.shiftKey?5:1.5;if(placeSquadPlayer(id,q.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0),q.y+(e.key==='ArrowDown'?d:e.key==='ArrowUp'?-d:0))){const p=state.squadPositions[id],el=t.closest('[data-mapped-player]');el.style.left=p.x+'%';el.style.top=p.y+'%';el.classList.toggle('remove-left',p.x>84);selectSquadToken(id)}
 });
 const phases=['attack','defense','press','build'];
 const phaseName={attack:'Con balón · ataque',defense:'Sin balón · defensa',press:'Presión vs Salida rival',build:'Salida nuestra vs Presión'};
