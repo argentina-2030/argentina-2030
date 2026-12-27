@@ -14,7 +14,7 @@ import weeklySeed from './lib/weekly-seed.mjs';
 import editorialSeed from './seed/editorial.json' with {type:'json'};
 import reportSeed from './seed/weekly-data.json' with {type:'json'};
 
-const VERSION='19.5.26-cf.28';
+const VERSION='19.5.27-cf.29';
 const headers={'x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow','referrer-policy':'same-origin'};
 const json=(value,status=200,cache='no-store')=>Response.json(value,{status,headers:{...headers,'cache-control':cache}});
 const noMethod=()=>json({error:'Método no permitido'},405);

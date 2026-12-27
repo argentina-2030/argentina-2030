@@ -695,3 +695,5 @@
 .abp-plan>summary::after{content:'+';font-size:25px;font-weight:500;color:var(--muted)}
 .abp-plan[open]>summary::after{content:'−'}
 .abp-plan{margin-bottom:14px}
+
+.lineup-selection .lineup-choice .lineup-player-action{display:grid;place-items:center;width:29px;height:29px;border-radius:7px;background:#e5edf2;color:#17465f;font-size:23px;font-weight:800;flex-shrink:0}.lineup-selection .lineup-chip.on .lineup-player-action{background:#c8e3f4;color:#123d56}.lineup-selection .lineup-chip.swap-target .lineup-player-action{background:#ffdba5;color:#653506}.lineup-selection .lineup-choice:focus-visible{outline:3px solid #0475ad;outline-offset:2px}

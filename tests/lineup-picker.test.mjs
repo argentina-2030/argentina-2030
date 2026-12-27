@@ -22,7 +22,7 @@ test('starting XI and bench have distinct headings, exact counts and readable na
  assert.equal((html.match(/data-action="lineuptoggle:/g)||[]).length,25);
  assert.match(html,/Jugador 1<\/span>/);
  assert.match(html,/Jugador 25<\/span>/);
- assert.match(html,/Tocá un suplente y después el titular/);
+ assert.match(html,/↑ Suplente y después ↓ titular/);
 });
 test('selecting a bench player identifies the next action; swapping preserves all four board positions',()=>{
  const {ctx,state,boards}=setup();
@@ -39,7 +39,7 @@ test('selecting a bench player identifies the next action; swapping preserves al
  assert.match(html,/data-action="lineuptoggle:p11" aria-pressed="true"/);
  assert.match(html,/data-action="lineuptoggle:p1" aria-pressed="false"/);
 });
-test('incomplete XI remains visible and can be filled; simulation shows lock without drag handles',()=>{
+test('incomplete XI can be filled even during simulation without changing live XI',()=>{
  const {ctx,state}=setup(ids.slice(0,8));
  let html=ctx.lineupPicker();
  assert.match(html,/8\/11/);
@@ -48,9 +48,11 @@ test('incomplete XI remains visible and can be filled; simulation shows lock wit
  assert.equal(state.lineup.filter(Boolean).length,9);
  state.match={minute:23};
  html=ctx.lineupPicker();
- assert.match(html,/Alineación bloqueada durante la simulación/);
- assert.match(html,/Ir a simulación/);
- assert.doesNotMatch(html,/data-lineup-drag/);
- assert.match(html,/aria-label="Jugador 9".*disabled/);
- assert.equal(ctx.lineupToggle('p12'),false);
+ assert.match(html,/Plan editable/);
+ assert.match(html,/data-lineup-drag/);
+ assert.match(html,/↓/);assert.match(html,/↑/);
+ assert.equal(ctx.lineupToggle('p12'),true);
+ assert.equal(state.lineup.filter(Boolean).length,10);
+ assert.equal(state.match.lineup.filter(Boolean).length,9);
+ assert(!state.match.lineup.includes('p12'));
 });
