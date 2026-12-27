@@ -55,7 +55,8 @@ window.ARG_IMAGE_EXPORT=(()=>{
   for(const [a,z] of board.links||[]){const p=pts.get(a),q=pts.get(z);if(p&&q)path(g,[[p.x,p.y],[q.x,q.y]],'#9ddaf1c0',3)}
   for(const a of board.arrows||[])arrow(g,pixel(a.from,b),pixel(a.to,b));
   const rivals=(board.rivals||[]).map(p=>({...pixel(p,b),p}));
-  for(const q of rivals)circle(g,q.x,q.y,radius*.9,q.p.keeper?'#f0c34a':'#f46a55','#ffffffd0',2);
+  const kitColor=(key,fallback)=>typeof board.rivalKit?.[key]==='string'&&/^#[0-9a-f]{6}$/i.test(board.rivalKit[key])?board.rivalKit[key]:fallback;
+  for(const q of rivals)circle(g,q.x,q.y,radius*.9,q.p.keeper?kitColor('keeper','#f5c64b'):kitColor('field','#8e97a7'),'#ffffffd0',2);
   for(const q of pts.values()){
    const color=q.p.keeper?'#e0448d':'#21b7ec';
    circle(g,q.x,q.y,radius,color,'#e9faff',2);

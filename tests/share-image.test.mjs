@@ -44,7 +44,7 @@ test('export layout distinguishes entire squad and one or two vertical tactical 
 });
 test('export snapshot keeps exact player coordinates, rival markers, ball, arrows and numbers without internal notes',()=>{
  const game=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
- const code=game.slice(game.indexOf('function imageSnapshot('),game.indexOf('function exportTacticalImage('));
+ const code=game.slice(game.indexOf('const rivalKitPrimary='),game.indexOf('const catalanStages='))+'\n'+game.slice(game.indexOf('function imageSnapshot('),game.indexOf('function exportTacticalImage('));
  const people={p:{id:'p',name:'Jugador',group:'M'},q:{id:'q',name:'Arquero',group:'GK'}};
  const points={p:{x:31,y:42},q:{x:8,y:48}};
  const attack={p:{x:70,y:20},q:{x:50,y:90}},defense={p:{x:35,y:60},q:{x:50,y:90}};
@@ -55,7 +55,7 @@ test('export snapshot keeps exact player coordinates, rival markers, ball, arrow
  const roster=ctx.imageSnapshot('squad');assert.equal(roster.boards[0].players[0].x,31);
  assert.equal(roster.boards[0].players[1].keeper,true);assert(!JSON.stringify(roster).includes('no exportar'));
  const plan=ctx.imageSnapshot('plan');
- assert.equal(plan.boards.length,4);assert.equal(plan.boards[0].players[0].x,70);assert.equal(plan.boards[1].players[0].x,35);
+ assert.equal(plan.boards.length,4);assert.ok(plan.boards.every(b=>b.rivalKit.field==='#dc344b'&&b.rivalKit.keeper==='#f5c64b'));assert.equal(plan.boards[0].players[0].x,70);assert.equal(plan.boards[1].players[0].x,35);
  assert.equal(plan.boards[0].players[0].number,8);assert.equal(plan.boards[0].rivals[0].keeper,true);
  assert.equal(plan.boards[0].ball.x,68);assert.equal(plan.boards[0].arrows[0].to.y,32);
  assert.equal(ctx.imageSnapshot('defense').boards.length,1);assert.equal(ctx.imageSnapshot('press').boards[0].ball.y,12);assert.equal(ctx.imageSnapshot('build').boards[0].players[0].x,25);assert(!JSON.stringify(plan).includes('no exportar'));

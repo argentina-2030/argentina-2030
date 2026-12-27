@@ -526,3 +526,10 @@
 .lineup-instruction.locked{color:#4c6574}
 .lineup-empty{font-size:13px;color:#4e6878;margin:4px 0}
 @media(max-width:620px){.lineup-selection .lineup-section{padding:11px 10px 13px}.lineup-selection .lineup-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lineup-selection .lineup-chip .lineup-choice{min-height:45px;padding:7px 8px;font-size:12px}.lineup-selection .lineup-grip{min-width:23px;padding:0 4px}.lineup-section-head h2{font-size:17px}}
+
+/* Rivals use the selected national side's palette on every board and report. */
+.rival-board-count i{background:var(--rival-color,#8e97a7);border-color:#fff}
+.board-rival-token,.board-rival-token.board-rival-keeper{background:var(--rival-color,#8e97a7);border-color:#fff;box-shadow:0 1px 4px #193b2c8c}
+.board-rival-token.board-rival-keeper{background:var(--rival-color,#f5c64b)}
+.rival-token .shirt{background:var(--rival-color,#153f96);color:var(--rival-ink,#fff)}
+.rival-token.gk .shirt{background:var(--rival-color,#dfab3b);color:var(--rival-ink,#172839)}
