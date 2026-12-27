@@ -14,7 +14,7 @@ import weeklySeed from './lib/weekly-seed.mjs';
 import editorialSeed from './seed/editorial.json' with {type:'json'};
 import reportSeed from './seed/weekly-data.json' with {type:'json'};
 
-const VERSION='19.5.24-cf.25';
+const VERSION='19.5.25-cf.26';
 const headers={'x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow','referrer-policy':'same-origin'};
 const json=(value,status=200,cache='no-store')=>Response.json(value,{status,headers:{...headers,'cache-control':cache}});
 const noMethod=()=>json({error:'Método no permitido'},405);
@@ -71,10 +71,16 @@ async function editorial(req,env,s) {
   return json({ok:true,reviewed:next.reviewed,publishedAt:next.publishedAt,news:doc.news.length,activity:doc.activity.length,availability:Object.keys(doc.availability).length});
 }
 async function chat(req,env,url){
-  if(url.searchParams.get('team')!=='ARG')return json({error:'Selección inválida'},400);
+  const room=url.searchParams.get('team');
+  if(room!=='ARG'){
+    if(!/^[A-Z]{3}$/.test(room||'')||room==='TBD')return json({error:'Selección inválida'},400);
+    const editorial=await editorialStorage(env).get('latest');
+    // Public rooms belong only to configured opponents, never arbitrary rooms.
+    if(!Object.values(editorial.matches||{}).some(f=>f.op===room))return json({error:'Rival no incorporado'},400);
+  }
   if(req.method==='GET'){
     const since=Math.min(Date.now(),Math.max(0,Number(url.searchParams.get('since'))||0));
-    const {results}=await env.DB.prepare('SELECT id,author,text,at FROM chat_messages WHERE at>=? ORDER BY at DESC LIMIT 200').bind(since).all();
+    const {results}=await env.DB.prepare('SELECT id,author,text,at FROM chat_messages WHERE room=? AND at>=? ORDER BY at DESC LIMIT 200').bind(room,since).all();
     return json({messages:results.reverse()});
   }
   if(req.method!=='POST')return noMethod();
@@ -88,7 +94,7 @@ async function chat(req,env,url){
   const ip=req.headers.get('CF-Connecting-IP')||'unknown';
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip))),b=>b.toString(16).padStart(2,'0')).join('').slice(0,24);
   const rateKey=Math.floor(at/5000)+':'+digest;
-  const result=await env.DB.prepare('INSERT OR IGNORE INTO chat_messages(id,author,text,at,rate_key) VALUES(?,?,?,?,?)').bind(id,author,text,at,rateKey).run();
+  const result=await env.DB.prepare('INSERT OR IGNORE INTO chat_messages(id,author,text,at,rate_key,room) VALUES(?,?,?,?,?,?)').bind(id,author,text,at,rateKey,room).run();
   if(!result.meta?.changes)return json({error:'Esperá unos segundos antes de escribir otro mensaje.'},429);
   return json({messages:[{id,author,text,at}]},201);
 }

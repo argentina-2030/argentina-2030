@@ -11,7 +11,7 @@ import {refreshPart,getDaily} from '../src/lib/live.mjs';
 import {refreshWeekGroup,previousWeek} from '../src/lib/weekly.mjs';
 import roster from '../src/lib/priority-roster.mjs';
 function makeEnv(){
- const sql=new DatabaseSync(':memory:');for(const name of ['0001_initial.sql','0002_club_minutes.sql'])sql.exec(fs.readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
+ const sql=new DatabaseSync(':memory:');for(const name of ['0001_initial.sql','0002_club_minutes.sql','0004_rival_chat.sql'])sql.exec(fs.readFileSync(new URL('../migrations/'+name,import.meta.url),'utf8'));
  const wrap=(query,args=[])=>({bind:(...a)=>wrap(query,a),first:async()=>sql.prepare(query).get(...args)||null,all:async()=>({results:sql.prepare(query).all(...args)}),run:async()=>{const r=sql.prepare(query).run(...args);return {meta:{changes:Number(r.changes)}}}});
  return {DB:{prepare:wrap},EDITORIAL_TOKEN:'test-secret',ASSETS:{fetch:()=>new Response('Argentina 2030')}};
 }
@@ -99,4 +99,28 @@ test('manual focus accepts up to five unique priorities and optional provider st
  env.SPORTSAPI_KEY='test-placeholder-not-real-key';
  const p=await (await req(env,'/api/club-positions?id=alexis')).json();
  assert.equal(p.status.enabled,false);assert.equal(p.status.mode,'editorial');
+});
+
+test('public rival chats use separate rooms, keep the Argentina conversation and reject unknown opponents',async(t)=>{
+ t.mock.method(Date,'now',()=>Date.parse('2026-12-27T16:00:00Z'));
+ const env=makeEnv();
+ const post=(team,ip,message)=>req(env,'/api/chat?team='+team,{method:'POST',headers:{origin:base,'CF-Connecting-IP':ip},body:JSON.stringify({author:'Usuario de prueba',text:message})});
+ assert.equal((await post('ARG','192.0.2.1','General')).status,201);
+ assert.equal((await post('KOR','192.0.2.2','Observación Corea')).status,201);
+ assert.equal((await post('JPN','192.0.2.3','Observación Japón')).status,201);
+ assert.equal((await post('KOR','192.0.2.2','Repetición')).status,429);
+ for(const [code,expected] of [['ARG','General'],['KOR','Observación Corea'],['JPN','Observación Japón']]){
+  const data=await (await req(env,'/api/chat?team='+code)).json();
+  assert.deepEqual(data.messages.map(m=>m.text),[expected]);
+ }
+ assert.equal((await req(env,'/api/chat?team=TBD')).status,400);
+ assert.equal((await req(env,'/api/chat?team=XYZ')).status,400);
+ assert.equal((await req(env,'/api/chat?team=KOR',{method:'POST',headers:{origin:'https://otra.test'},body:'{}'})).status,403);
+});
+test('rival room migration retains historical common chat rows',()=>{
+ const sql=new DatabaseSync(':memory:');
+ sql.exec(fs.readFileSync(new URL('../migrations/0001_initial.sql',import.meta.url),'utf8'));
+ sql.prepare('INSERT INTO chat_messages VALUES(?,?,?,?,?)').run('legacy','Autor','Histórico',12,'r1');
+ sql.exec(fs.readFileSync(new URL('../migrations/0004_rival_chat.sql',import.meta.url),'utf8'));
+ assert.equal(sql.prepare('SELECT room FROM chat_messages WHERE id=?').get('legacy').room,'ARG');
 });
