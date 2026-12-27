@@ -2304,10 +2304,11 @@ function weeklySummaryItem(p,report){
  const goals=weeklySum(p,'goals'),assists=weeklySum(p,'assists'),yellow=weeklySum(p,'yellow'),red=weeklySum(p,'red');
  if(goals>0)stats.push(goals+' '+(goals===1?'gol':'goles'));if(assists>0)stats.push(assists+' '+(assists===1?'asistencia':'asistencias'));if(yellow>0)stats.push(yellow+' 🟨');if(red>0)stats.push(red+' 🟥');
  const ratings=played.filter(m=>Number.isFinite(m.rating)&&m.rating>0&&m.rating<=10);if(ratings.length)stats.push('Nota '+(ratings.reduce((a,m)=>a+m.rating,0)/ratings.length).toFixed(1).replace('.',',')+(ratings.length<played.length?' ('+ratings.length+' con nota)':''));
- const parts=matches.map(m=>weekDate(m.date).slice(0,5)+' · vs. '+(m.opponent||'Rival')+' '+m.minutes+'′');
+ const recordedClubs=[...new Set(matches.map(m=>m.club).filter(Boolean))],club=matches.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).find(m=>m.club)?.club||p.club||'';
+ const parts=matches.map(m=>weekDate(m.date).slice(0,5)+' · '+(recordedClubs.length>1&&m.club?m.club+' ':'')+'vs. '+(m.opponent||'Rival')+' '+m.minutes+'′');
  const positions=weeklyPositions(p,report),zones=[...new Set(positions.map(q=>q.zone))];
  const activity=min===null?'Sin registro confirmado':min===0?'Sin ingresar · '+matches.length+' '+(matches.length===1?'partido registrado':'partidos registrados'):played.length+' '+(played.length===1?'partido con minutos':'partidos con minutos');
- return {name:p.name,id:p.id,club:p.club||'',min,activity,parts,stats,positions,zones,played:played.length,injured:(p.injuries||[]).length>0};
+ return {name:p.name,id:p.id,club,min,activity,parts,stats,positions,zones,played:played.length,injured:(p.injuries||[]).length>0};
 }
 function weeklyPlayerSummary(report,asText=false){
  const items=weeklySummaryRows(report).map(p=>weeklySummaryItem(p,report));
@@ -2319,8 +2320,8 @@ function weeklyRow(p){
  const min=minutesOf(p),played=(p.matches||[]).filter(m=>m.minutes>0).length,ga=weeklySum(p,'goals'),as=weeklySum(p,'assists'),y=weeklySum(p,'yellow'),r=weeklySum(p,'red');
  const matches=(p.matches||[]).map(m=>'<div class="weekly-match"><span>'+escape(weekDate(m.date).slice(0,5))+' · '+escape(m.opponent||'—')+'</span><b>'+escape(weeklyIcons(m))+'</b> '+sourceLink(m.url,'Ficha')+'</div>').join('');
  const injuries=(p.injuries||[]).map(i=>'<div class="weekly-match">🤕 '+escape(i.description||'Lesión informada')+' · '+sourceLink(i.url,'Fuente')+'</div>').join('');
- const label=p.status==='ok'?'Sin registro de partido':'Ficha sin confirmar';
- return '<tr><td><b>'+escape(p.name)+'</b><small class="weekly-club">'+escape(p.club||'Club por confirmar')+'</small></td><td>'+ (min===null?'—':played)+'</td><td class="weekly-min"><strong>'+ (min===null?'—':min+'′')+'</strong></td><td>'+ (ga===null?'—':ga)+'</td><td>'+ (as===null?'—':as)+'</td><td>'+ (y===null?'—':y)+(r>0?' / 🟥'+r:'')+'</td><td>'+ (matches||'<span class="weekly-unconfirmed">'+label+'</span>')+injuries+'</td></tr>'
+ const label=p.status==='ok'?'Sin registro de partido':'Ficha sin confirmar',club=(p.matches||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).find(m=>m.club)?.club||p.club||'Club por confirmar';
+ return '<tr><td><b>'+escape(p.name)+'</b><small class="weekly-club">'+escape(club)+'</small></td><td>'+ (min===null?'—':played)+'</td><td class="weekly-min"><strong>'+ (min===null?'—':min+'′')+'</strong></td><td>'+ (ga===null?'—':ga)+'</td><td>'+ (as===null?'—':as)+'</td><td>'+ (y===null?'—':y)+(r>0?' / 🟥'+r:'')+'</td><td>'+ (matches||'<span class="weekly-unconfirmed">'+label+'</span>')+injuries+'</td></tr>'
 }
 function weeklyHistoryRows(){
  if(clubWeekly?.team===weeklyTeam)return clubWeekly.history||[];

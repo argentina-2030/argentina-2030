@@ -19,6 +19,10 @@ test('weekly note lists all latest call-ups, not unrelated historical priorities
  const text=ctx.weeklyPlayerSummary(report,true);assert.match(text,/Alexis Mac Allister · 150′ registrados/);assert.match(text,/tercio medio · carril izquierdo \(parcial\)/);assert.match(text,/Enzo Fernández · 0′ registrados/);assert.match(text,/Dibu Martínez · Sin registro confirmado/);assert.doesNotMatch(text,/Extranjero|Incorrecto|carril derecho/);
  assert.match(ctx.weeklyPlayerSummary(report),/weekly-position-mini/);
 });
+test('club in the weekly summary comes from the most recent recorded appearance, even when the roster club is older',()=>{
+ const item=ctx.weeklySummaryItem({...p,club:'Club anterior',matches:[...p.matches,{date:'2026-12-27',club:'Club nuevo',opponent:'Rival',minutes:12}]},report);
+ assert.equal(item.club,'Club nuevo');assert.ok(item.parts.some(x=>x.includes('Club nuevo vs. Rival')));
+});
 test('current summary does not use a private reference or a starting position as a substitute',()=>{
  const empty={...report,positions:{}};const a=ctx.weeklySummaryItem(p,empty);assert.equal(a.positions.length,0);assert.match(ctx.weeklyPlayerSummary(empty,true),/sin mapas verificados/);
 });
