@@ -1,5 +1,5 @@
 // Cache only the self-contained bench, never the general data APIs or private content.
-const CACHE='argentina-banco-v2';
+const CACHE='argentina-banco-v3';
 const PAGE='/banco';
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.add(new Request(PAGE,{cache:'reload'}));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('argentina-banco-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));

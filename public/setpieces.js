@@ -57,7 +57,7 @@ function substitute(boards,outId,p){for(const b of boards)for(const t of b.token
 function storageGet(k){try{return JSON.parse(global.localStorage.getItem(k)||'null')}catch{return null}}
 function storagePut(k,v){try{global.localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 const CSS=`
-.abp{color:#193246;font-family:system-ui,sans-serif}.abp *{box-sizing:border-box}.abp button,.abp select,.abp input{font:inherit}.abp button,.abp select,.abp input:not([type=file]){min-height:42px;border:1px solid #dae1e5;border-radius:8px;background:white;color:#193246;padding:8px 12px}.abp button{font-weight:650;cursor:pointer;white-space:nowrap}.abp button:hover{background:#eef5f9}.abp button:disabled{opacity:.45;cursor:default}.abp button.abp-main{background:#176c8c;color:white;border-color:#176c8c}.abp button[aria-pressed=true]{background:#daedf7;border-color:#7fb5d0}.abp button.abp-warn{color:#a23135}.abp-summary{font-size:20px;font-weight:750;cursor:pointer;padding:5px 0}.abp-header,.abp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.abp-header{justify-content:space-between;margin:14px 0}.abp-header h2{margin:0;font-size:20px}.abp-switch{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin:0 0 12px}.abp-switch button{text-align:left;white-space:normal;min-height:48px}.abp-switch button small{display:block;font-size:11px;color:#70838d}.abp-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin:12px 0}.abp-field label,.abp-label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#5c717c}.abp-field input{width:100%;font-size:15px;font-weight:500}.abp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,255px);align-items:start;gap:12px}.abp-board{border:1px solid #dbe2e3;border-radius:10px;overflow:hidden;background:white}.abp-canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:grab;aspect-ratio:7/5}.abp-canvas[data-mode]:not([data-mode="select"]){cursor:crosshair}.abp-tools,.abp-inspector{border:1px solid #dbe2e5;border-radius:10px;padding:10px;background:#fafbfc}.abp-tools{display:grid;gap:8px;margin-bottom:8px}.abp-tools h3,.abp-inspector h3{font-size:14px;margin:0 0 8px}.abp-tools .abp-row button{flex:1;padding:8px}.abp-inspector{display:grid;gap:8px}.abp-inspector select,.abp-inspector input{width:100%;min-width:0}.abp-help,.abp-status{font-size:12px;color:#657b86;line-height:1.4;margin:7px 0}.abp-status{min-height:18px}.abp-more{padding:8px 0}.abp-more summary{font-weight:700;cursor:pointer}.abp-file{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;border:1px solid #dae1e5;border-radius:8px;padding:9px 12px;min-height:42px;background:white;font-weight:650}.abp-file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.abp-print{display:none}.abp-standalone{margin:0;background:#f4f6f6}.abp-standalone main{width:min(1400px,100%);margin:auto;padding:clamp(10px,2vw,24px)}.abp-standalone h1{font:750 clamp(24px,4vw,36px)/1.2 system-ui;color:#193246;margin:0}.abp-standalone .abp-layout{grid-template-columns:minmax(0,1fr) minmax(200px,270px)}.abp-full{position:fixed!important;inset:0!important;z-index:9999!important;overflow:auto;background:#f7fafb;padding:16px!important}.abp-full .abp-layout{max-width:1400px;margin:auto}.abp-full .abp-canvas{max-height:none;width:100%;height:auto}.abp-full .abp-board{display:grid;place-items:center}.abp-full .abp-header{margin-top:0}.abp-standalone .abp-switch button{min-height:45px}.abp input:focus-visible,.abp button:focus-visible,.abp select:focus-visible{outline:3px solid #e3b42e;outline-offset:2px}
+.abp{color:#193246;font-family:system-ui,sans-serif}.abp *{box-sizing:border-box}.abp button,.abp select,.abp input{font:inherit}.abp button,.abp select,.abp input:not([type=file]){min-height:42px;border:1px solid #dae1e5;border-radius:8px;background:white;color:#193246;padding:8px 12px}.abp button{font-weight:650;cursor:pointer;white-space:nowrap}.abp button:hover{background:#eef5f9}.abp button:disabled{opacity:.45;cursor:default}.abp button.abp-main{background:#176c8c;color:white;border-color:#176c8c}.abp button[aria-pressed=true]{background:#daedf7;border-color:#7fb5d0}.abp button.abp-warn{color:#a23135}.abp-summary{font-size:20px;font-weight:750;cursor:pointer;padding:5px 0}.abp-header,.abp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.abp-header{justify-content:space-between;margin:14px 0}.abp-header h2{margin:0;font-size:20px}.abp-switch{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin:0 0 12px}.abp-switch button{text-align:left;white-space:normal;min-height:48px}.abp-switch button small{display:block;font-size:11px;color:#70838d}.abp-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin:12px 0}.abp-field label,.abp-label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#5c717c}.abp-field input{width:100%;font-size:15px;font-weight:500}.abp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,255px);align-items:start;gap:12px}.abp-board{border:1px solid #dbe2e3;border-radius:10px;overflow:hidden;background:white}.abp-canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:grab;aspect-ratio:7/5}.abp-canvas[data-mode]:not([data-mode="select"]):not([data-mode="edit-mark"]){cursor:crosshair}.abp-canvas:focus-visible{outline:3px solid #176caa;outline-offset:-3px}.abp-tools button[data-abp="mode:pass"]{color:#c72531}.abp-tools button[data-abp="mode:run"]{color:#222a31}.abp-tools button[data-abp="mode:edit-mark"]{color:#176c8c}.abp-tools,.abp-inspector{border:1px solid #dbe2e5;border-radius:10px;padding:10px;background:#fafbfc}.abp-tools{display:grid;gap:8px;margin-bottom:8px}.abp-tools h3,.abp-inspector h3{font-size:14px;margin:0 0 8px}.abp-tools .abp-row button{flex:1;padding:8px}.abp-inspector{display:grid;gap:8px}.abp-inspector select,.abp-inspector input{width:100%;min-width:0}.abp-help,.abp-status{font-size:12px;color:#657b86;line-height:1.4;margin:7px 0}.abp-status{min-height:18px}.abp-more{padding:8px 0}.abp-more summary{font-weight:700;cursor:pointer}.abp-file{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;border:1px solid #dae1e5;border-radius:8px;padding:9px 12px;min-height:42px;background:white;font-weight:650}.abp-file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.abp-print{display:none}.abp-standalone{margin:0;background:#f4f6f6}.abp-standalone main{width:min(1400px,100%);margin:auto;padding:clamp(10px,2vw,24px)}.abp-standalone h1{font:750 clamp(24px,4vw,36px)/1.2 system-ui;color:#193246;margin:0}.abp-standalone .abp-layout{grid-template-columns:minmax(0,1fr) minmax(200px,270px)}.abp-full{position:fixed!important;inset:0!important;z-index:9999!important;overflow:auto;background:#f7fafb;padding:16px!important}.abp-full .abp-layout{max-width:1400px;margin:auto}.abp-full .abp-canvas{max-height:none;width:100%;height:auto}.abp-full .abp-board{display:grid;place-items:center}.abp-full .abp-header{margin-top:0}.abp-standalone .abp-switch button{min-height:45px}.abp input:focus-visible,.abp button:focus-visible,.abp select:focus-visible{outline:3px solid #e3b42e;outline-offset:2px}
 @media(max-width:750px){.abp-layout,.abp-standalone .abp-layout{grid-template-columns:1fr}.abp-field{grid-template-columns:1fr}.abp-switch{display:flex;overflow:auto;scroll-snap-type:x proximity;gap:6px;padding:2px 1px 8px}.abp-switch button{flex:0 0 auto;min-width:120px;scroll-snap-align:start}.abp-tools .abp-row button{flex:1 0 auto}.abp-inspector{grid-template-columns:repeat(2,minmax(0,1fr))}.abp-inspector h3,.abp-inspector .abp-row,.abp-inspector .abp-help{grid-column:1/-1}.abp-full .abp-canvas{max-height:none}.abp-header button{font-size:13px}}
 @media print{@page{size:A4 landscape;margin:8mm}body.abp-printing>*{display:none!important}body.abp-printing>#abp-print-pages{display:block!important;background:white!important}#abp-print-pages img{display:block;width:100%;max-height:190mm;object-fit:contain;break-after:page;page-break-after:always}#abp-print-pages img:last-child{break-after:auto;page-break-after:auto}}
 `;
@@ -76,9 +76,39 @@ function pitch(c,board){
  c.fillStyle='#102f44';c.font='800 49px system-ui';c.textBaseline='middle';c.textAlign='left';c.fillText(board.title.toUpperCase(),X(4),Y(4.8),X(92));
  c.font='650 30px system-ui';c.fillText(board.note,X(4),Y(9.7),X(92));c.font='600 18px system-ui';c.textAlign='right';c.fillStyle='#56636b';c.fillText(board.category==='defense'?'ARCO PROPIO':'ARCO RIVAL',X(96),Y(96.3));
 }
+const markNames={pass:'Pase',run:'Movimiento',zone:'Zona',line:'Línea'};
+function segmentDistance(p,a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy,t=den?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/den,0,1):0;
+ return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);
+}
+function markHit(m,p,w,h,tolerance=10,endsOnly=false){
+ const px=q=>({x:q.x*w/100,y:q.y*h/100}),a=px(m.from),b=px(m.to),q=px(p),d1=Math.hypot(q.x-a.x,q.y-a.y),d2=Math.hypot(q.x-b.x,q.y-b.y);
+ if(Math.min(d1,d2)<=tolerance)return {part:d1<=d2?'from':'to',distance:Math.min(d1,d2)};
+ if(endsOnly)return null;
+ let distance;
+ if(m.kind==='zone'){
+  const corners=[{x:a.x,y:a.y},{x:b.x,y:a.y},{x:b.x,y:b.y},{x:a.x,y:b.y}];
+  distance=Math.min(...corners.map((v,i)=>segmentDistance(q,v,corners[(i+1)%4])));
+ }else distance=segmentDistance(q,a,b);
+ return distance<=tolerance?{part:'body',distance}:null;
+}
+function findMark(marks,p,w,h,tolerance=10,selected=-1,endsOnly=false){
+ if(selected>=0&&marks[selected]){const handle=markHit(marks[selected],p,w,h,tolerance,true);if(handle)return {index:selected,...handle}}
+ if(endsOnly)return null;
+ let best=null;
+ for(let i=marks.length-1;i>=0;i--){const hit=markHit(marks[i],p,w,h,tolerance);if(hit&&(!best||hit.distance<best.distance))best={index:i,...hit}}
+ return best;
+}
+function movedMark(m,part,dx,dy){
+ if(part==='from'||part==='to')return {...m,[part]:point({x:m[part].x+dx,y:m[part].y+dy})};
+ // Translate the entire mark without changing its length or angle at the boundary.
+ dx=clamp(dx,3-Math.min(m.from.x,m.to.x),97-Math.max(m.from.x,m.to.x));
+ dy=clamp(dy,9-Math.min(m.from.y,m.to.y),94-Math.max(m.from.y,m.to.y));
+ return {...m,from:{x:m.from.x+dx,y:m.from.y+dy},to:{x:m.to.x+dx,y:m.to.y+dy}};
+}
 function drawMark(c,m){
  const x=X(m.from.x),y=Y(m.from.y),u=X(m.to.x),v=Y(m.to.y),a=Math.atan2(v-y,u-x);
- c.save();c.lineWidth=5;c.strokeStyle=m.kind==='pass'?'#d92e36':'#193f68';c.fillStyle=c.strokeStyle;
+ c.save();c.lineWidth=5;c.strokeStyle=m.kind==='pass'?'#d92e36':m.kind==='run'?'#222a31':'#193f68';c.fillStyle=c.strokeStyle;
  if(m.kind==='zone'){c.globalAlpha=.16;c.fillRect(Math.min(x,u),Math.min(y,v),Math.abs(u-x),Math.abs(v-y));c.globalAlpha=1;c.strokeRect(Math.min(x,u),Math.min(y,v),Math.abs(u-x),Math.abs(v-y));c.restore();return}
  c.setLineDash(m.kind==='run'?[15,10]:[]);c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();c.setLineDash([]);
  if(m.kind!=='line'){c.beginPath();c.moveTo(u-20*Math.cos(a-.48),v-20*Math.sin(a-.48));c.lineTo(u,v);c.lineTo(u-20*Math.cos(a+.48),v-20*Math.sin(a+.48));c.stroke()}c.restore();
@@ -96,7 +126,14 @@ function drawToken(c,t,b,color,selected){
  }
  if(selected){c.strokeStyle='#187db3';c.lineWidth=4;c.setLineDash([7,5]);c.strokeRect(t.kind==='ball'?-21:-58,t.kind==='ball'?-21:-39,t.kind==='ball'?42:116,t.kind==='ball'?42:81)}c.restore();
 }
-function paint(canvas,b,color,selection='',preview=null){const c=canvas.getContext('2d');pitch(c,b);for(const m of b.marks)drawMark(c,m);if(preview)drawMark(c,preview);for(const t of b.tokens)drawToken(c,t,b,color,t.id===selection)}
+function markHandles(c,m,canvas){
+ const scale=W/Math.max(1,canvas.clientWidth||W),r=clamp(8*scale,11,34);
+ c.save();c.strokeStyle='#176caa';c.fillStyle='#ffffff';c.lineWidth=Math.max(3,2*scale);c.setLineDash([]);
+ // Endpoints stay above shirts so they can be grabbed even where a player overlaps them.
+ for(const q of [m.from,m.to]){c.beginPath();c.arc(X(q.x),Y(q.y),r,0,Math.PI*2);c.fill();c.stroke()}
+ c.restore();
+}
+function paint(canvas,b,color,selection='',preview=null,selectedMark=-1){const c=canvas.getContext('2d');pitch(c,b);for(const m of b.marks)drawMark(c,m);if(preview)drawMark(c,preview);for(const t of b.tokens)drawToken(c,t,b,color,t.id===selection);if(b.marks[selectedMark])markHandles(c,b.marks[selectedMark],canvas)}
 function download(name,value,type){const u=URL.createObjectURL(value instanceof Blob?value:new Blob([value],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function exportCanvas(b,color){const cv=document.createElement('canvas');cv.width=W;cv.height=H;paint(cv,b,color);return cv}
 const filename=b=>'argentina-'+b.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.jpg';
@@ -111,54 +148,96 @@ function mount(host,opts={}){
  const key=KEY+str(opts.key||'general',100)+(opts.bench?':bench':':plan'),persisted=storageGet(key);
  let boards=cleanCollection(persisted?.boards?.length?persisted.boards:opts.boards?.length?opts.boards:collection(!!opts.bench)),roster=rosterClean([...(opts.roster||[]),...(persisted?.roster||[]).filter(p=>!(opts.roster||[]).some(q=>q.id===p.id))]),xi=Array.isArray(opts.xi)?opts.xi.slice(0,11):persisted?.xi||[];
  if(!persisted?.boards?.length&&!opts.boards?.length&&!opts.bench&&xi.length)for(const b of boards)useXI(b,roster,xi);
- let active=boards.find(b=>b.id===persisted?.active)?.id||boards[0].id,selected='',mode='select',gesture=null,undo=[],full=false,color=hex(opts.color||persisted?.color),status='';
+ let active=boards.find(b=>b.id===persisted?.active)?.id||boards[0].id,selected='',selectedMark=-1,mode='select',gesture=null,undo=[],full=false,color=hex(opts.color||persisted?.color),status='';
  const board=()=>boards.find(b=>b.id===active)||boards[0],token=()=>board().tokens.find(t=>t.id===selected),get=sel=>host.querySelector(sel);
  function stash(){undo.push(copy(boards));if(undo.length>40)undo.shift()}
  function save(){const ok=storagePut(key,{boards,roster,xi,active,color});status=ok?'Guardado en este dispositivo':'Guardá una copia: el navegador no permite guardar automáticamente.';const s=get('.abp-status');if(s)s.textContent=status}
  function say(s){status=s;const e=get('.abp-status');if(e)e.textContent=s}
- function pick(id){active=id;selected='';mode='select';gesture=null;save();render()}
+ function pick(id){active=id;selected='';selectedMark=-1;mode='select';gesture=null;save();render()}
  function buttons(label,action,cls='',attrs=''){return '<button type="button" data-abp="'+action+'" class="'+cls+'" '+attrs+'>'+safe(label)+'</button>'}
  function selectionOptions(t){return '<option value="">Sin asignar</option>'+roster.map(p=>'<option value="'+safe(p.id)+'" '+(p.id===t?.playerId?'selected':'')+'>'+safe((p.number?p.number+' · ':'')+p.name)+'</option>').join('')}
  function inspector(){
-  const t=token();get('.abp-inspector').innerHTML='<h3>'+(t?t.kind==='ball'?'Pelota':t.side==='arg'?'Jugador seleccionado':'Rival seleccionado':'Editar jugador')+'</h3>'+
-  (t?.kind==='shirt'&&t.side==='arg'?'<label class="abp-label">Asignar convocado<select data-abp-field="player">'+selectionOptions(t)+'</select></label><label class="abp-label">Nombre<input data-abp-field="name" maxlength="40" value="'+safe(t.name)+'" placeholder="Sin nombre"></label><label class="abp-label">Dorsal<input data-abp-field="number" inputmode="numeric" maxlength="3" value="'+safe(t.number)+'" placeholder="—"></label><label class="abp-label">Tipo<select data-abp-field="keeper"><option value="0">Jugador</option><option value="1" '+(t.keeper?'selected':'')+'>Arquero</option></select></label>':'<p class="abp-help">'+(t?'Arrastrá la ficha para moverla.':'Tocá una camiseta para asignar nombre y dorsal.')+'</p>')+
-  (t?'<div class="abp-row">'+buttons('Quitar ficha','remove','abp-warn')+'</div>':'');
+  const t=token(),m=board().marks[selectedMark],list=board().marks.length?'<label class="abp-label">Elegir trazo<select data-abp-mark><option value="">Seleccionar…</option>'+board().marks.map((q,i)=>'<option value="'+i+'" '+(selectedMark===i?'selected':'')+'>'+safe(markNames[q.kind]+' '+(i+1))+'</option>').join('')+'</select></label>':'';
+  if(m||mode==='edit-mark'){
+   get('.abp-inspector').innerHTML='<h3>'+(m?markNames[m.kind]+' · editar':'Editar flechas')+'</h3>'+list+
+    '<p class="abp-help">'+(m?'Arrastrá el trazo completo o uno de los círculos para cambiar su inicio y destino.':'Tocá una flecha o elegila en la lista.')+'</p>'+
+    (m?'<div class="abp-row">'+(m.kind==='pass'||m.kind==='run'?buttons('Invertir sentido','reverse-mark'):'')+buttons('Quitar trazo','remove-mark','abp-warn')+'</div>':'');
+   return;
+  }
+get('.abp-inspector').innerHTML='<h3>'+(t?t.kind==='ball'?'Pelota':t.side==='arg'?'Jugador seleccionado':'Rival seleccionado':'Editar jugador')+'</h3>'+
+  (t?.kind==='shirt'&&t.side==='arg'?'<label class="abp-label">Asignar convocado<select data-abp-field="player">'+selectionOptions(t)+'</select></label><label class="abp-label">Nombre<input data-abp-field="name" maxlength="40" value="'+safe(t.name)+'" placeholder="Sin nombre"></label><label class="abp-label">Dorsal<input data-abp-field="number" inputmode="numeric" maxlength="3" value="'+safe(t.number)+'" placeholder="—"></label><label class="abp-label">Tipo<select data-abp-field="keeper"><option value="0">Jugador</option><option value="1" '+(t.keeper?'selected':'')+'>Arquero</option></select></label>':'<p class="abp-help">'+(t?'Arrastrá la ficha para moverla.':'Tocá una camiseta o una flecha para editarla.')+'</p>')+
+  (t?'<div class="abp-row">'+buttons('Quitar ficha','remove','abp-warn')+'</div>':list);
  }
- function refresh(preview){const cv=get('.abp-canvas');cv.dataset.mode=mode;paint(cv,board(),color,selected,preview);get('[data-abp="undo"]').disabled=!undo.length}
+ function refresh(preview){const cv=get('.abp-canvas');cv.dataset.mode=mode;paint(cv,board(),color,selected,preview,selectedMark);get('[data-abp="undo"]').disabled=!undo.length}
  function payload(blank=false){return {format:'arg2030-setpieces-v1',key:str(opts.key||'general',100),boards:blank?blankCopy(boards):copy(boards),roster,xi,color}}
  function render(){
   host.innerHTML='<div class="abp-header" style="justify-content:'+(full?'space-between':'flex-end')+'">'+(full?'<h2>Balón parado</h2>':'')+'<div class="abp-row">'+buttons(full?'Salir pantalla completa':'Pantalla completa','full')+(!opts.bench?buttons('Banco sin conexión','open-bench','abp-main'):'')+buttons('↓ Banco HTML','offline')+'</div></div>'+
   '<div class="abp-switch" aria-label="Jugadas">'+boards.map(b=>buttons(b.title,'choose:'+b.id,'','aria-pressed="'+(b.id===board().id)+'"')).join('')+buttons('+ Nueva jugada','new')+'</div>'+
   '<div class="abp-field"><label>Título de la lámina<input data-abp-field="title" maxlength="65" value="'+safe(board().title)+'"></label><label>Consigna / señal (opcional)<input data-abp-field="note" maxlength="150" value="'+safe(board().note)+'" placeholder="Escribí una indicación breve"></label></div>'+
-  '<div class="abp-layout"><div><div class="abp-board"><canvas class="abp-canvas" width="'+W+'" height="'+H+'" aria-label="Pizarra de balón parado editable"></canvas></div><div class="abp-row" style="margin-top:9px">'+buttons('Imprimir lámina','print','abp-main')+buttons('Imprimir todas','print-all')+buttons('↓ JPG','jpg')+buttons('Compartir imagen','share')+'</div></div>'+
-  '<div><div class="abp-tools"><h3>Pizarra</h3><div class="abp-row">'+[['select','Mover'],['pass','Pase →'],['run','Movimiento ⇢'],['zone','Zona ▧'],['line','Línea']].map(([k,l])=>buttons(l,'mode:'+k,'','aria-pressed="'+(mode===k)+'"')).join('')+'</div><div class="abp-row">'+buttons('+ Argentina','add:arg')+buttons('+ Rival','add:rival')+buttons('+ Pelota','add:ball')+'</div><div class="abp-row">'+buttons('Deshacer','undo')+buttons('Quitar trazos','clear-marks')+'</div><div class="abp-row">'+buttons(board().blank?'Camisetas blancas':'Camisetas Argentina','blank','','aria-pressed="'+board().blank+'"')+buttons('Cargar XI','xi','',xi.length?'':'disabled')+(opts.bench?buttons('Sin nombres','unnamed'):'')+'</div></div><div class="abp-inspector"></div></div></div>'+
+  '<div class="abp-layout"><div><div class="abp-board"><canvas class="abp-canvas" width="'+W+'" height="'+H+'" tabindex="0" aria-label="Pizarra de balón parado editable"></canvas></div><div class="abp-row" style="margin-top:9px">'+buttons('Imprimir lámina','print','abp-main')+buttons('Imprimir todas','print-all')+buttons('↓ JPG','jpg')+buttons('Compartir imagen','share')+'</div></div>'+
+  '<div><div class="abp-tools"><h3>Pizarra</h3><div class="abp-row">'+[['select','Mover'],['edit-mark','Editar flechas'],['pass','Pase →'],['run','Movimiento ⇢'],['zone','Zona ▧'],['line','Línea']].map(([k,l])=>buttons(l,'mode:'+k,'','aria-pressed="'+(mode===k)+'"')).join('')+'</div><div class="abp-row">'+buttons('+ Argentina','add:arg')+buttons('+ Rival','add:rival')+buttons('+ Pelota','add:ball')+'</div><div class="abp-row">'+buttons('Deshacer','undo')+buttons('Quitar trazos','clear-marks')+'</div><div class="abp-row">'+buttons(board().blank?'Camisetas blancas':'Camisetas Argentina','blank','','aria-pressed="'+board().blank+'"')+buttons('Cargar XI','xi','',xi.length?'':'disabled')+(opts.bench?buttons('Sin nombres','unnamed'):'')+'</div></div><div class="abp-inspector"></div></div></div>'+
   '<details class="abp-more"><summary>Más opciones · colección y cambios</summary><div class="abp-row" style="margin-top:8px">'+buttons('Duplicar jugada','duplicate')+buttons('Invertir lado','flip')+buttons('Cambiar arco','category')+buttons('Vaciar cancha','empty')+buttons('Quitar jugada','delete','abp-warn')+buttons('↓ Colección JSON','json')+'<label class="abp-file">Importar colección<input type="file" accept=".json,application/json" data-abp-import aria-label="Importar colección"></label></div></details>'+
   '<div class="abp-row" style="margin-top:9px"><label class="abp-label">Sale<select data-abp-sub-out>'+selectionOptions(null)+'</select></label><label class="abp-label">Entra<select data-abp-sub-in>'+selectionOptions(null)+'</select></label>'+buttons('Cambiar en todas','sub')+'</div>'+(opts.bench?'<details class="abp-more"><summary>Añadir jugador al banco</summary><div class="abp-row" style="margin-top:8px"><input maxlength="40" placeholder="Nombre" aria-label="Nombre del jugador nuevo" data-abp-roster-name><input maxlength="3" inputmode="numeric" placeholder="Dorsal" aria-label="Dorsal del jugador nuevo" data-abp-roster-number>'+buttons('Añadir','roster-add')+'</div></details>':'')+
-  '<p class="abp-help">Arrastrá las fichas. Tocá una camiseta para editarla. Los cambios quedan en este dispositivo; compartí la imagen o la colección si querés enviarlos.</p>'+
+  '<p class="abp-help">Arrastrá fichas y flechas. Ajustá los extremos de cada flecha con sus círculos. Los cambios quedan en este dispositivo.</p>'+
   (opts.bench&&opts.hosted?'<div class="abp-row">'+buttons('Preparar sin conexión','cache','abp-main')+(opts.boards?.length?buttons('Traer plan en blanco','from-plan'):'')+'<a href="/">Volver a Argentina 2030</a></div>':'')+'<p class="abp-status" role="status">'+safe(status)+'</p>';
   inspector();refresh();bindCanvas();
  }
  function getPoint(e,cv){const r=cv.getBoundingClientRect();return point({x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100})}
  function hit(p){return [...board().tokens].reverse().find(t=>Math.abs(X(t.x-p.x))<=(t.kind==='ball'?22:60)&&Math.abs(Y(t.y-p.y))<=(t.kind==='ball'?22:53))}
  function bindCanvas(){
-  const cv=get('.abp-canvas');cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const p=getPoint(e,cv);e.preventDefault();cv.setPointerCapture?.(e.pointerId);if(mode==='select'){const t=hit(p);selected=t?.id||'';inspector();refresh();if(t)gesture={pointer:e.pointerId,type:'drag',id:t.id,p,orig:{x:t.x,y:t.y},before:copy(boards),moved:false}}
-   else gesture={pointer:e.pointerId,type:'draw',from:p,to:p,kind:mode}});
-  cv.addEventListener('pointermove',e=>{if(!gesture||gesture.pointer!==e.pointerId)return;const p=getPoint(e,cv);if(gesture.type==='drag'){const t=token();if(t){const delta={x:p.x-gesture.p.x,y:p.y-gesture.p.y};if(Math.hypot(delta.x,delta.y)>.4)gesture.moved=true;Object.assign(t,point({x:gesture.orig.x+delta.x,y:gesture.orig.y+delta.y}));refresh()}}else{gesture.to=p;refresh(gesture)}});
-  const end=(e,cancel=false)=>{if(!gesture||gesture.pointer!==e.pointerId)return;const g=gesture;gesture=null;if(g.type==='drag'){if(cancel)boards=g.before;else if(g.moved){undo.push(g.before);if(undo.length>40)undo.shift();save()}}else if(!cancel&&Math.hypot(g.to.x-g.from.x,g.to.y-g.from.y)>1){stash();board().marks.push({kind:g.kind,from:g.from,to:g.to});save()}refresh()};cv.addEventListener('pointerup',e=>end(e));cv.addEventListener('pointercancel',e=>end(e,true))
+  const cv=get('.abp-canvas');
+  cv.addEventListener('pointerdown',e=>{
+   if(gesture||e.pointerType==='mouse'&&e.button!==0)return;
+   const p=getPoint(e,cv),r=cv.getBoundingClientRect(),tol=e.pointerType==='touch'?18:10;
+   e.preventDefault();cv.focus?.({preventScroll:true});cv.setPointerCapture?.(e.pointerId);
+   if(mode==='select'||mode==='edit-mark'){
+    let hitTrace=findMark(board().marks,p,r.width,r.height,tol,selectedMark,true);
+    const t=!hitTrace&&mode==='select'?hit(p):null;
+    if(!hitTrace&&!t)hitTrace=findMark(board().marks,p,r.width,r.height,tol,selectedMark);
+    if(hitTrace){selected='';selectedMark=hitTrace.index;gesture={pointer:e.pointerId,type:'mark',index:hitTrace.index,part:hitTrace.part,p,orig:copy(board().marks[hitTrace.index]),before:copy(boards),moved:false}}
+    else{selected=t?.id||'';selectedMark=-1;if(t)gesture={pointer:e.pointerId,type:'drag',id:t.id,p,orig:{x:t.x,y:t.y},before:copy(boards),moved:false}}
+    inspector();refresh();
+   }else{
+    if(board().marks.length>=100){say('Máximo 100 trazos por lámina.');return}
+    selected='';selectedMark=-1;gesture={pointer:e.pointerId,type:'draw',from:p,to:p,kind:mode};
+   }
+  });
+  cv.addEventListener('pointermove',e=>{
+   const g=gesture;if(!g||g.pointer!==e.pointerId)return;const p=getPoint(e,cv);
+   if(g.type==='drag'||g.type==='mark'){
+    const dx=p.x-g.p.x,dy=p.y-g.p.y;
+    if(Math.hypot(dx,dy)>.35)g.moved=true;
+    if(!g.moved)return;
+    if(g.type==='mark')board().marks[g.index]=movedMark(g.orig,g.part,dx,dy);
+    else{const t=token();if(t)Object.assign(t,point({x:g.orig.x+dx,y:g.orig.y+dy}))}
+    refresh();
+   }else{g.to=p;refresh(g)}
+  });
+  const end=(e,cancel=false)=>{
+   const g=gesture;if(!g||g.pointer!==e.pointerId)return;gesture=null;
+   if(g.type==='drag'||g.type==='mark'){
+    if(cancel)boards=g.before;
+    else if(g.moved){undo.push(g.before);if(undo.length>40)undo.shift();save()}
+   }else if(!cancel&&Math.hypot(g.to.x-g.from.x,g.to.y-g.from.y)>1){
+    stash();board().marks.push({kind:g.kind,from:g.from,to:g.to});selectedMark=board().marks.length-1;mode='edit-mark';save();render();return;
+   }
+   refresh();
+  };
+  cv.addEventListener('pointerup',e=>end(e));cv.addEventListener('pointercancel',e=>end(e,true));cv.addEventListener('lostpointercapture',e=>end(e,true));
  }
  function chooseNew(title){boards.push({id:uid(),title,category:'attack',note:'',blank:!!opts.bench,tokens:[],marks:[]});pick(boards.at(-1).id)}
  host.onclick=async e=>{
   const el=e.target.closest('[data-abp]');if(!el||!host.contains(el))return;const [action,arg]=el.dataset.abp.split(':');const b=board(),t=token();
-  if(action==='choose'){pick(arg);return}if(action==='mode'){mode=arg;selected='';render();return}
+  if(action==='choose'){pick(arg);return}if(action==='mode'){mode=arg;selected='';selectedMark=-1;render();return}
   if(action==='full'){full=!full;host.classList.toggle('abp-full',full);render();return}
   if(action==='print'||action==='print-all'){printBoards(action==='print'?[b]:boards,color);return}
   if(action==='jpg'||action==='share'){const cv=exportCanvas(b,color),fileName=filename(b);cv.toBlob(async blob=>{if(!blob)return say('No se pudo crear la imagen.');const f=new File([blob],fileName,{type:'image/jpeg'});if(action==='share'&&global.navigator.canShare?.({files:[f]})){try{await global.navigator.share({files:[f],title:b.title});return}catch(err){if(err.name==='AbortError')return}}download(fileName,blob,'image/jpeg');say('Imagen descargada. Compartila por WhatsApp.');},'image/jpeg',.88);return}
   if(action==='json'){download('Argentina-balón-parado.json',JSON.stringify(payload(),null,2),'application/json');return}
   if(action==='offline'){download('Argentina-Banco.html',offlineHTML({...payload(!opts.bench),key:'archivo-'+uid()},false),'text/html');say('Archivo descargado. Abrilo en un navegador antes del partido.');return}
   if(action==='open-bench'){if(!/^https?:$/.test(global.location.protocol)){download('Argentina-Banco.html',offlineHTML({...payload(true),key:'archivo-'+uid()}),'text/html');return}if(!storagePut(SEED,payload(true))){say('No se puede preparar el banco en este navegador. Descargá el HTML.');return}global.open('/banco','_blank','noopener');return}
-  if(action==='from-plan'){if(!opts.boards?.length)return;stash();boards=blankCopy(opts.boards);active=boards[0].id;selected='';save();render();say('Jugada del plan cargada en blanco.');return}
+  if(action==='from-plan'){if(!opts.boards?.length)return;stash();boards=blankCopy(opts.boards);active=boards[0].id;selected='';selectedMark=-1;save();render();say('Jugada del plan cargada en blanco.');return}
   if(action==='cache'){try{if(!navigator.serviceWorker)throw Error('unsupported');const reg=await navigator.serviceWorker.register('/banco-sw.js',{scope:'/banco'});await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),12000))]);if(!reg.active)throw Error('not active');say('Banco preparado sin conexión. Agregá esta página a Inicio y probala en modo avión.')}catch{say('No se pudo habilitar el acceso offline. Descargá Banco HTML.')}return}
-  if(action==='undo'){if(!undo.length)return;boards=undo.pop();active=boards.some(b=>b.id===active)?active:boards[0].id;selected='';save();render();return}
+  if(action==='undo'){if(!undo.length)return;boards=undo.pop();active=boards.some(b=>b.id===active)?active:boards[0].id;selected='';selectedMark=-1;save();render();return}
   if(action==='roster-add'){const name=get('[data-abp-roster-name]').value.trim(),number=get('[data-abp-roster-number]').value.replace(/[^0-9]/g,'').slice(0,3);if(!name)return say('Escribí el nombre del jugador.');if(roster.length>=60)return say('Máximo 60 jugadores.');if(roster.some(p=>p.name.toLowerCase()===name.toLowerCase()))return say('Ese nombre ya está en el banco.');roster.push({id:'manual-'+uid(),name,number,keeper:false});save();render();say('Jugador añadido. Ya podés asignarlo o sustituirlo.');return}
   if(action==='sub'){const out=get('[data-abp-sub-out]').value,inc=get('[data-abp-sub-in]').value,p=roster.find(p=>p.id===inc);if(!out||!p||out===inc)return say('Elegí dos jugadores distintos.');if(!boards.some(b=>b.tokens.some(t=>t.playerId===out)))return say('El jugador que sale no está asignado a ninguna lámina.');stash();substitute(boards,out,p);save();render();say('Cambio aplicado en todas las láminas.');return}
   if(action==='new'&&boards.length>=40)return say('Máximo 40 láminas.');if(action==='duplicate'&&boards.length>=40)return say('Máximo 40 láminas.');
@@ -167,10 +246,12 @@ function mount(host,opts={}){
   if(action==='new'){chooseNew('Nueva jugada');return}
   if(action==='duplicate'){let q=copy(b);q.id=uid();q.title=str(b.title+' · copia',65);boards.push(q);pick(q.id);return}
   if(action==='delete'){boards=boards.filter(x=>x.id!==active);pick(boards[0].id);return}
-  if(action==='add'){if(b.tokens.length>=45)return say('Máximo 45 fichas.');const q=arg==='ball'?ballToken(50,45):playerToken(50,40,arg);b.tokens.push(q);selected=q.id;mode='select'}
+  if(action==='add'){if(b.tokens.length>=45)return say('Máximo 45 fichas.');const q=arg==='ball'?ballToken(50,45):playerToken(50,40,arg);b.tokens.push(q);selected=q.id;selectedMark=-1;mode='select'}
   if(action==='remove'&&t){b.tokens=b.tokens.filter(x=>x.id!==t.id);selected=''}
-  if(action==='empty'){b.tokens=[];b.marks=[];selected=''}
-  if(action==='clear-marks')b.marks=[];
+  if(action==='empty'){b.tokens=[];b.marks=[];selected='';selectedMark=-1}
+  if(action==='clear-marks'){b.marks=[];selectedMark=-1}
+  if(action==='remove-mark'&&b.marks[selectedMark]){b.marks.splice(selectedMark,1);selectedMark=-1}
+  if(action==='reverse-mark'&&b.marks[selectedMark]){const m=b.marks[selectedMark];[m.from,m.to]=[m.to,m.from]}
   if(action==='blank')b.blank=!b.blank;
   if(action==='unnamed'){b.blank=true;for(const q of b.tokens)if(q.side==='arg')assign(q,null)}
   if(action==='xi'){useXI(b,roster,xi)}
@@ -179,7 +260,8 @@ function mount(host,opts={}){
   save();render();
  };
  host.onchange=async e=>{
-  if(e.target.matches('[data-abp-import]')){try{const file=e.target.files[0];if(!file||file.size>1000000)throw Error();const data=JSON.parse(await file.text());if(data.format!=='arg2030-setpieces-v1')throw Error();const next=cleanCollection(data.boards);if(!next.length)throw Error();stash();boards=next;if(data.roster?.length)roster=rosterClean([...roster,...data.roster.filter(p=>!roster.some(q=>q.id===p.id))]);active=boards[0].id;selected='';save();render();say('Colección importada en este dispositivo.')}catch{say('No se pudo importar la colección. Revisá el archivo JSON.')}return}
+  if(e.target.matches('[data-abp-mark]')){const i=e.target.value===''?-1:Number(e.target.value);selectedMark=board().marks[i]?i:-1;selected='';mode='edit-mark';render();return}
+  if(e.target.matches('[data-abp-import]')){try{const file=e.target.files[0];if(!file||file.size>1000000)throw Error();const data=JSON.parse(await file.text());if(data.format!=='arg2030-setpieces-v1')throw Error();const next=cleanCollection(data.boards);if(!next.length)throw Error();stash();boards=next;if(data.roster?.length)roster=rosterClean([...roster,...data.roster.filter(p=>!roster.some(q=>q.id===p.id))]);active=boards[0].id;selected='';selectedMark=-1;save();render();say('Colección importada en este dispositivo.')}catch{say('No se pudo importar la colección. Revisá el archivo JSON.')}return}
   const k=e.target.dataset.abpField;if(!k||['title','note','name','number'].includes(k))return;const b=board(),t=token();stash();
   if(k==='title'||k==='note')b[k]=str(e.target.value,k==='title'?65:150);
   else if(t){if(k==='player')assign(t,roster.find(p=>p.id===e.target.value));else if(k==='keeper')t.keeper=e.target.value==='1';else if(k==='name'||k==='number'){t[k]=k==='number'?str(e.target.value,3).replace(/[^0-9]/g,''):str(e.target.value,40);if(k==='name')t.playerId=''}}
@@ -193,12 +275,18 @@ function mount(host,opts={}){
   else if(t){t[k]=k==='number'?str(e.target.value,3).replace(/[^0-9]/g,''):str(e.target.value,40);if(k==='name')t.playerId=''}
   save();refresh();
  };
- host.onkeydown=e=>{if(e.key==='Escape'&&full){full=false;host.classList.remove('abp-full');render()}};
+ host.onkeydown=e=>{
+  if(e.key==='Escape'){if(full){full=false;host.classList.remove('abp-full');render()}else if(selectedMark>=0){selectedMark=-1;mode='select';render()}return}
+  if(!e.target.matches('.abp-canvas')||!board().marks[selectedMark])return;
+  if(['Delete','Backspace'].includes(e.key)){e.preventDefault();stash();board().marks.splice(selectedMark,1);selectedMark=-1;save();render();return}
+  const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},d=directions[e.key];
+  if(d){e.preventDefault();stash();const step=e.shiftKey?5:1;board().marks[selectedMark]=movedMark(board().marks[selectedMark],'body',d[0]*step,d[1]*step);save();refresh()}
+ };
  save();render();return {snapshot:()=>payload(),destroy:()=>host.replaceChildren()};
 }
 function startBench(hosted){
  const el=document.getElementById('abp-data'),data=JSON.parse(el?.textContent||'{}'),seed=hosted?storageGet(SEED):null;
  const p=seed||data;mount(document.querySelector('#abp-bench'),{...p,bench:true,hosted,key:p.key||'banco-general'});
 }
-global.ARG_SETPIECES={mount,offlineHTML,startBench,template,collection,cleanBoard,cleanCollection,blankCopy,useXI,substitute,rosterClean};
+global.ARG_SETPIECES={mount,offlineHTML,startBench,template,collection,cleanBoard,cleanCollection,blankCopy,useXI,substitute,rosterClean,markHit,findMark,movedMark};
 })(globalThis);

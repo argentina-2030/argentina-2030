@@ -35,3 +35,33 @@ test('downloadable full app embeds scripts without replacement-string corruption
  const h=fs.readFileSync('public/Argentina-2030.html','utf8'),scripts=[...h.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)];
  assert.equal(scripts.length,7);for(const m of scripts)assert.doesNotThrow(()=>new vm.Script(m[1]));
 });
+test('all marks can be selected and translated without changing their shape, even at the pitch edge',()=>{
+ for(const b of sp.collection()){
+  for(const m of b.marks){
+   const mid={x:(m.from.x+m.to.x)/2,y:(m.from.y+m.to.y)/2};
+   const p=m.kind==='zone'?{x:mid.x,y:m.from.y}:mid;
+   assert.equal(sp.markHit(m,p,700,500,4)?.part,'body');
+   assert.equal(sp.markHit(m,m.from,350,250,18)?.part,'from');
+   const q=sp.movedMark(m,'body',500,-500);
+   assert.ok(q.from.x<=97&&q.to.x<=97&&q.from.y>=9&&q.to.y>=9);
+   assert.ok(Math.abs((q.to.x-q.from.x)-(m.to.x-m.from.x))<1e-8);
+   assert.ok(Math.abs((q.to.y-q.from.y)-(m.to.y-m.from.y))<1e-8);
+  }
+ }
+});
+test('arrow endpoints can be moved independently and selected handles have priority over overlapping marks',()=>{
+ const pass={kind:'pass',from:{x:10,y:80},to:{x:60,y:55}};
+ const run={kind:'run',from:{x:60,y:55},to:{x:80,y:35}};
+ const q=sp.movedMark(pass,'to',7,-12);
+ assert.deepEqual(q.from,pass.from);assert.deepEqual(q.to,{x:67,y:43});
+ assert.deepEqual(pass.to,{x:60,y:55});
+ assert.equal(sp.findMark([pass,run],pass.to,350,250,16,0,true).index,0);
+ assert.equal(sp.findMark([pass,run],pass.to,350,250,16,0,true).part,'to');
+ assert.equal(sp.findMark([pass,run],{x:35,y:67.5},700,500,8).index,0);
+ assert.equal(sp.markHit(pass,{x:15,y:20},700,500,10),null);
+});
+test('offline and online editors provide arrow editing, individual removal and reversal',()=>{
+ const html=sp.offlineHTML({boards:sp.collection(true)});
+ assert.match(html,/Editar flechas/);assert.match(html,/Quitar trazo/);
+ assert.match(html,/Invertir sentido/);assert.match(html,/movedMark\(g\.orig,g\.part/);
+});
