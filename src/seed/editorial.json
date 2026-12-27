@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-26",
+  "reviewed": "2026-12-27",
   "news": [
     {
       "id": "prestianni-20261225",
@@ -168,7 +168,7 @@
       "id": "kor-coach-20261202",
       "date": "2026-12-02",
       "title": "Corea del Sur · Robert Moreno, entrenador definitivo",
-      "body": "Español; asumió interinamente el 1/09 después de la salida de Hong Myung-bo. La KFA aprobó su continuidad hasta el final de la Copa Asiática 2027. Exasistente de Luis Enrique en Barcelona y la selección española. En sus seis amistosos: 3 victorias, 1 empate y 2 derrotas (9 goles a favor, 7 en contra). El 18/12 Moreno expresó que pretende un equipo protagonista y utilizará marzo y junio para evaluar futbolistas. El material observado pertenece a su propio ciclo (septiembre–noviembre); no es un once confirmado para Seúl.",
+      "body": "Nombrado interinamente en septiembre de 2026. La KFA ratificó su continuidad hasta el final de la Copa Asiática 2027.",
       "source": "KFA",
       "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28492",
       "player": null,
@@ -187,8 +187,8 @@
     {
       "id": "kor-game-20261117",
       "date": "2026-11-17",
-      "title": "Corea del Sur 1–0 Catar · 4-4-2",
-      "body": "Presión alta sostenida y 21 remates (10 antes del descanso). El gol llegó a los 43′: centro de Song Min-kyu y cabezazo de Oh Se-hun. Cambió siete titulares respecto de Arabia Saudita; repitieron Kim Min-jae, Hwang In-beom, Lee Kang-in y Son. Catar pasó a cinco defensores en el segundo tiempo. Once inicial: Song Bum-keun, Lee Myung-jae, Kim Ji-soo, Kim Min-jae, Choi Jun, Song Min-kyu, Hwang In-beom, Kim Bong-soo, Lee Kang-in, Son Heung-min, Oh Se-hun. 66′ Lee Jae-sung, Cho Hyun-taek, Lee Dong-gyeong, Jeong Woo-yeong; 75′ Eom Ji-sung y Park Tae-joon; 86′ Oh Hyeon-gyu.",
+      "title": "Corea del Sur 1–0 Catar",
+      "body": "Corea ganó 1–0 con gol de Oh Se-hun a los 43′. La KFA registra 21 remates y siete cambios en el once respecto del amistoso ante Arabia Saudita. Once inicial anunciado en 4-4-2.",
       "source": "KFA",
       "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28452",
       "player": null,
@@ -197,8 +197,8 @@
     {
       "id": "kor-game-20261113",
       "date": "2026-11-13",
-      "title": "Corea del Sur 2–3 Arabia Saudita · 4-4-2",
-      "body": "Oh Hyeon-gyu igualó a los 47′. Corea sufrió dos goles en los minutos 56 y 58, el segundo de córner. Lee Jae-sung redujo la distancia a los 68′, después de combinar con Hwang Hee-chan y recibir el pase atrás. El último cabezazo de Oh Se-hun tras centro de Lee Kang-in salió desviado. Once inicial: Kim Seung-gyu, Cho Hyun-taek, Kim Min-jae, Lee Han-beom, Seol Young-woo, Hwang Hee-chan, Hwang In-beom, Park Jin-seob, Lee Kang-in, Son Heung-min, Oh Hyeon-gyu. 46′ Lee Myung-jae; 66′ Kim Ji-soo, Choi Jun, Lee Jae-sung y Oh Se-hun; 81′ Eom Ji-sung.",
+      "title": "Corea del Sur 2–3 Arabia Saudita",
+      "body": "Derrota 2–3. Marcaron Oh Hyeon-gyu (47′) y Lee Jae-sung (68′); Arabia Saudita convirtió a los 45+1′, 56′ y 58′. Once inicial anunciado en 4-4-2.",
       "source": "KFA",
       "url": "https://www.kfa.or.kr/live/live.php?act=news_tv_detail&div_code=news&idx=28434",
       "player": null,
@@ -207,8 +207,8 @@
     {
       "id": "kor-scout-20261226",
       "date": "2026-12-26",
-      "title": "Corea del Sur · observaciones para Seúl",
-      "body": "Propuestas de preparación, no instrucciones confirmadas del rival. Salir por relaciones ante dos delanteros: Enzo y Alexis próximos y a distinta altura: atraer un delantero, ofrecer tercer hombre por dentro y dejar una salida detrás de los volantes externos. Ajustar según la distancia real de la primera línea, sin fijar un esquema propio. / Lee Kang-in y las recepciones por dentro: Cerrar su línea de recepción interior sin saltar ambos sobre él. Si baja a recibir, que el más próximo temporice y el compañero proteja el pase hacia Son; controlar simultáneamente la proyección exterior. / Son + el nueve: relaciones en el área: Coordinar centrales y mediocampista cercano para anticipar el centro, la descarga y la segunda jugada. No perseguir a Son fuera de zona sin cobertura; observar si alterna altura y ataque de intervalo. / Acelerar tras atraer; sostener el equilibrio: Probar ataque después de superar su salto de presión con apoyos cortos y ruptura de un tercer jugador; sostener coberturas de pérdida. Verificar con video cómo quedan los laterales y no presuponer un espacio fijo. / Centro al área y pase atrás: Ensayar defensa del centro y del pase atrás: coordinación del defensor que sale, central del primer palo, protección frontal y segundo palo. Atención a balón detenido y segundas pelotas.",
+      "title": "Corea del Sur · referencias de los últimos amistosos",
+      "body": "Los onces iniciales del 13/11 y 17/11 se anunciaron en 4-4-2. La preparación requiere analizar en vídeo los comportamientos por fase. No se afirma una estructura predominante ni se anticipa el plan de marzo.",
       "source": "Análisis propio · referencia KFA",
       "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28452",
       "player": null,
@@ -737,8 +737,8 @@
     {
       "date": "2026-12-18",
       "source": "KFA",
-      "title": "Moreno: continuidad y protagonismo",
-      "body": "En su primera conferencia como técnico definitivo explicó que observará jugadores y aprovechará las ventanas de marzo y junio para conformar el equipo de la Copa Asiática. Pretende asumir la iniciativa.",
+      "title": "Conferencia del seleccionador",
+      "body": "Moreno indicó que aprovechará las ventanas de marzo y junio para evaluar futbolistas y preparar la Copa Asiática.",
       "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28522",
       "op": "KOR"
     },
@@ -746,7 +746,7 @@
       "date": "2026-12-02",
       "source": "KFA",
       "title": "Ratificación del cuerpo técnico",
-      "body": "El comité ejecutivo aprobó el contrato definitivo de Moreno junto al resto del staff hasta la Copa Asiática, reprogramada para diciembre de 2027.",
+      "body": "La federación aprobó la continuidad de Moreno y su cuerpo técnico hasta la conclusión de la Copa Asiática 2027.",
       "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28492",
       "op": "KOR"
     },

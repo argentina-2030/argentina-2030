@@ -870,18 +870,56 @@ function rivalVideoLink(op){
  if(!url)return '';
  return '<a class="btn secondary rival-video-link" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">Informe y videos ↗</a>';
 }
+// Full call-up, not a starting eleven or tracking map. Prefer the most recently
+// observed starting role, otherwise use the published position group.
+const rivalRosterRoleLanes={POR:0,LE:1,DFC:1,LD:1,DEF:1,MD:2,MC:2,MED:2,MP:3,EI:3,ED:3,'MED/DEL':3,DC:4,DEL:4,UNKNOWN:2};
+const rivalRosterRoleNames={POR:'Arquero',LE:'Lateral izquierdo',DFC:'Defensor central',LD:'Lateral derecho',DEF:'Defensor',MD:'Mediocampista defensivo',MC:'Mediocampista',MED:'Mediocampista',MP:'Mediapunta',EI:'Extremo izquierdo',ED:'Extremo derecho','MED/DEL':'Mediocampista / delantero',DC:'Delantero',DEL:'Delantero',UNKNOWN:'Sin puesto preciso'};
+function rivalRosterPositions(report){
+ const roster=Array.isArray(report?.roster)?report.roster:[],observed=new Map();
+ for(const m of [...(report?.matches||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))){
+  const shape=formations[m.shape];if(!shape||!Array.isArray(m.lineup))continue;
+  m.lineup.forEach((id,i)=>{const role=shape[i]?.[0];if(role&&id!=null&&!observed.has(String(id)))observed.set(String(id),role)});
+ }
+ const lanes=Array.from({length:5},()=>[]),xs=[10,30,50,70,90];
+ const declared={ARQ:'POR',GK:'POR',DEF:'DEF',D:'DEF',MED:'MED',M:'MED',DEL:'DEL',F:'DEL','MED/DEL':'MED/DEL'};
+ for(const p of roster){
+  const group=Object.hasOwn(declared,p.group)?declared[p.group]:'UNKNOWN',explicit=[...(Array.isArray(p.roles)?p.roles:[]),p.role,p.position].find(role=>role&&Object.hasOwn(rivalRosterRoleLanes,role));
+  const seen=observed.get(String(p.id??p.number??'')),role=group==='POR'?'POR':explicit||seen||group;
+  const lane=rivalRosterRoleLanes[role]??2;
+  lanes[lane].push({p,role,lane,observed:!explicit&&!!seen,side:['LE','EI'].includes(role)?0:['LD','ED'].includes(role)?2:1});
+ }
+ // One column per line; known left/right flank roles are placed toward their
+ // corresponding touchline. All players in a column get a unique vertical slot.
+ return lanes.flatMap((items,lane)=>{
+  const ordered=items.sort((a,b)=>a.side-b.side),n=ordered.length;
+  // Spread busy lines as far as possible while keeping names clear of the edge.
+  const step=n<=1?0:Math.min(17,76/(n-1)),start=50-(n-1)*step/2;
+  return ordered.map((v,i)=>({...v,x:xs[lane],y:Math.round((start+i*step)*10)/10}));
+ });
+}
+function rivalRosterMap(report,op){
+ const items=rivalRosterPositions(report);if(!items.length)return '<p class="note">Todavía no hay una convocatoria incorporada.</p>';
+ const density=Math.max(...Array.from({length:5},(_,i)=>items.filter(v=>v.lane===i).length));
+ return '<div class="roster-map-scroll rival-roster-scroll" tabindex="0" aria-label="Mapa de convocados del rival, desplazable horizontalmente"><div class="roster-pitch squad-free-pitch readonly-map rival-roster-pitch" style="--roster-density:'+density+'" role="group" aria-label="Última convocatoria del rival · mapa por posiciones">'+
+ '<div class="roster-lines" aria-hidden="true"><i class="rp-mid"></i><i class="rp-circle"></i><i class="rp-pen left"></i><i class="rp-pen right"></i><i class="rp-six left"></i><i class="rp-six right"></i><i class="rp-arc left"></i><i class="rp-arc right"></i></div>'+
+ items.map(({p,role,x,y})=>{const label=escape(p.name),detail=escape([p.name,rivalRosterRoleNames[role],p.club].filter(Boolean).join(' · '));return '<div class="rival-roster-token'+(role==='POR'?' keeper':'')+'" style="left:'+x+'%;top:'+y+'%;'+rivalKitStyle(op,role==='POR')+'" title="'+detail+'" aria-label="'+detail+'"><b>'+label+'</b><i aria-hidden="true"></i></div>'}).join('')+'</div></div>';
+}
+function rivalRosterSection(report,op,fed){
+ const roster=Array.isArray(report.roster)?report.roster:[],numbers=roster.some(p=>p.number!=null);
+ const table='<div class="table-wrap"><table><thead><tr>'+(numbers?'<th>Dorsal</th>':'')+'<th>Jugador</th><th>Posición</th><th>Club en convocatoria</th></tr></thead><tbody>'+roster.map(p=>'<tr>'+(numbers?'<td>'+escape(p.number??'—')+'</td>':'')+'<td><b>'+escape(p.name)+'</b></td><td>'+escape(p.group)+'</td><td>'+escape(p.club)+'</td></tr>').join('')+'</tbody></table></div>';
+ return '<section class="card pad rival-roster-card"><div class="section-header"><h2>'+escape(report.squadLabel||'Última convocatoria')+'</h2></div>'+rivalRosterMap(report,op)+'<p class="note rival-roster-note">Ubicaciones orientativas por puesto · no es el once inicial ni un mapa de posiciones promedio.</p><details class="club-position-detail"><summary>Ver lista y clubes</summary><p class="note">'+escape(report.squadNote||'Convocatoria registrada; no anticipa la próxima.')+'</p>'+table+sourceLink(report.squadSource,'Convocatoria oficial '+fed)+'</details></section>';
+}
 function rivalView(){
  let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+rivalVideoLink(f.op)+btn('Plan de partido','nav:tactics','primary')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
  if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>')+rivalClubPanel(f.op);
  if(rivalObservedOp!==f.op){rivalMatch=0;rivalObservedOp=f.op;rivalMapMode='auto'}
- let m=r.matches[Math.min(rivalMatch,r.matches.length-1)],ref=positionRef(f.op,m),updates=[...(r.news||[]),...(reality.opponentUpdates||[]).filter(x=>x.op===f.op)].sort((a,b)=>b.date.localeCompare(a.date)),fed=r.federation||'JFA',hasNumbers=r.roster.some(p=>p.number!=null);
+ let m=r.matches[Math.min(rivalMatch,r.matches.length-1)],ref=positionRef(f.op,m),updates=[...(r.news||[]),...(reality.opponentUpdates||[]).filter(x=>x.op===f.op)].sort((a,b)=>b.date.localeCompare(a.date)),fed=r.federation||'JFA';
  return top(teamSmall(f.op)+' '+escape(side),subtitle,right)+
  '<div class="card pad rival-head"><div><h2>'+escape(r.coach.name)+'</h2><p><b>'+escape(r.coach.status)+'</b></p><p>'+escape(r.coach.bio)+'</p>'+sourceLink(r.coach.official,'Nombramiento '+fed)+' · '+sourceLink(r.coach.url,'Declaraciones / información')+'</div><div><small class="note">Revisión · '+escape(r.date)+'</small><p class="note">'+escape(r.context||'La evidencia corresponde al ciclo Moriyasu. Se actualizará con el primer material de Oiwa.')+'</p></div></div>'+
- rivalClubPanel(f.op,r.roster)+
+ rivalRosterSection(r,f.op,fed)+rivalClubPanel(f.op,r.roster)+
  (r.recentResults?block('Últimos partidos','<div class="rival-results">'+r.recentResults.map(q=>'<div><small>'+escape(q.date)+'</small><b>'+escape(q.score)+'</b><span>'+escape(q.op)+'</span></div>').join('')+'</div>'+sourceLink(r.resultsSource,'Historial oficial')):'')+
  '<div class="rival-layout"><section class="card"><div class="table-top"><div><h2>'+(ref?'Posiciones promedio':'Once inicial observado')+'</h2><small class="note">'+escape(m.date)+' · '+escape(m.shape||'Amistoso')+'</small></div><select id="rival-match" aria-label="Partido del rival">'+r.matches.map((q,i)=>'<option value="'+i+'" '+(i===rivalMatch?'selected':'')+'>'+escape(q.title)+'</option>').join('')+'</select></div>'+rivalMapControls(f.op,m)+rivalPitch(r,m,ref,f.op)+'<div class="pad"><p>'+escape(m.summary)+'</p>'+(m.subs?'<p class="note"><b>Cambios:</b> '+escape(m.subs)+'</p>':'')+sourceLink(m.url,'Informe '+fed)+(m.lineupSource?' · '+sourceLink(m.lineupSource,'Once oficial'):'')+'<div class="row-actions" style="margin-top:8px">'+btn('Cargar referencia privada','privateposition','secondary small')+'</div></div></section>'+block('Novedades',updates.map(n=>'<article class="rival-news"><small>'+escape(n.date)+' · '+escape(n.source)+'</small><h3>'+escape(n.title)+'</h3><p>'+escape(n.body)+'</p>'+sourceLink(n.url,'Fuente')+'</article>').join(''))+'</div>'+
- block('Cómo juega · ideas para Argentina','<p class="note">Observaciones de partidos y propuestas de preparación; contrastar con vídeo y con la convocatoria de marzo.</p><div class="rival-analysis">'+r.analysis.map((a,i)=>'<article><span class="badge">'+escape(PLAN_FIELDS.find(([k])=>k===a.phase)?.[1]||a.phase)+'</span><h3>'+escape(a.title)+'</h3><b>Observación</b><p>'+escape(a.evidence)+' '+sourceLink(a.url,fed)+'</p><b>Propuesta Argentina</b><p>'+escape(a.idea)+'</p>'+btn('Añadir idea a mi plan','rivalidea:'+i,'secondary small')+'</article>').join('')+'</div>')+
- block(r.squadLabel||'Última convocatoria · noviembre 2026','<p class="note">'+escape(r.squadNote||'Referencia del torneo de Singapur. No es la convocatoria de marzo. Clubes y dorsales registrados entonces; Kamada quedó fuera el 14/11.')+'</p><div class="table-wrap"><table><thead><tr>'+(hasNumbers?'<th>Dorsal</th>':'')+'<th>Jugador</th><th>Posición</th><th>Club en convocatoria</th></tr></thead><tbody>'+r.roster.map(p=>'<tr>'+(hasNumbers?'<td>'+escape(p.number??'—')+'</td>':'')+'<td><b>'+escape(p.name)+'</b></td><td>'+escape(p.group)+'</td><td>'+escape(p.club)+'</td></tr>').join('')+'</tbody></table></div>'+sourceLink(r.squadSource,'Convocatoria oficial '+fed));
+ block('Cómo juega · ideas para Argentina','<p class="note">Observaciones de partidos y propuestas de preparación; contrastar con vídeo y con la convocatoria de marzo.</p><div class="rival-analysis">'+r.analysis.map((a,i)=>'<article><span class="badge">'+escape(PLAN_FIELDS.find(([k])=>k===a.phase)?.[1]||a.phase)+'</span><h3>'+escape(a.title)+'</h3><b>Observación</b><p>'+escape(a.evidence)+' '+sourceLink(a.url,fed)+'</p><b>Propuesta Argentina</b><p>'+escape(a.idea)+'</p>'+btn('Añadir idea a mi plan','rivalidea:'+i,'secondary small')+'</article>').join('')+'</div>');
 }
 function addRivalIdea(i){const f=planContext(),a=reality.opponents?.[f.op]?.analysis?.[i];if(!a)return;const d=planData(),line=a.title+': '+a.idea;const prev=d[a.phase]||'';if(prev.includes(line))return notify('La idea ya está en tu plan.');if((prev+'\n'+line).length>1200)return notify('Revisá el espacio disponible en el plan antes de añadir más ideas.');saveInlinePlan(a.phase,(prev?prev+'\n':'')+line);notify('Idea incorporada a tu plan.')}
 document.addEventListener('change',e=>{if(e.target.id==='rival-match'){rivalMatch=Number(e.target.value);rivalMapMode='auto';render()}});

@@ -44,10 +44,11 @@ test('D1 chat writes, reads, origin check, rate limiting',async(t)=>{
 });
 test('administrative editorial API requires a secret and retains validated data',async()=>{
  const env=makeEnv(),path='/api/editorial';
- const report={...seed,reviewed:'2026-12-27'};
+ const nextDay=new Date(Date.parse(seed.reviewed+'T12:00:00Z')+86400000).toISOString().slice(0,10);
+ const report={...seed,reviewed:nextDay};
  assert.equal((await req(env,path,{method:'PUT',body:JSON.stringify(report)})).status,401);
  assert.equal((await req(env,path,{method:'PUT',headers:{Authorization:'Bearer test-secret'},body:JSON.stringify(report)})).status,200);
- assert.equal((await (await req(env,path)).json()).reviewed,'2026-12-27');
+ assert.equal((await (await req(env,path)).json()).reviewed,nextDay);
  assert.equal((await req(env,path,{method:'PUT',headers:{Authorization:'Bearer test-secret'},body:JSON.stringify(seed)})).status,409);
 });
 test('daily slot uses one provider request, retains valid observations, avoids identity confusion',async()=>{

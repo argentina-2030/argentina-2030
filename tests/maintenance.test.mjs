@@ -32,9 +32,11 @@ test('Korea report loads without altering the official squad or changing other r
  assert.equal(JSON.stringify(kor.roster),originalRoster);
  assert.equal(JSON.stringify(context.window.ARG_REALITY.opponents.JPN),japan);
  assert.match(kor.context,/4-4-2/);
- assert.equal(kor.analysis.length,6);
+ assert.equal(kor.analysis.length,3);
  assert(kor.analysis.some(a=>a.title.includes('Lee Kang-in')));
- assert(kor.analysis.some(a=>a.evidence.includes('cinco defensores')));
+ assert(!JSON.stringify(kor).includes('variante de cinco defensores'));
+ assert(!JSON.stringify(kor).includes('predomina'));
+ assert(kor.analysis.every(a=>a.url.includes('kfa.or.kr')));
  assert(!JSON.stringify(kor).includes('Wyscout'));
 });
 

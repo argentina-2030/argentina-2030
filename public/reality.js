@@ -861,15 +861,15 @@ window.ARG_REALITY.activity.push(
 window.ARG_REALITY.spotlightEditorial=['echeverri','lucasb2','benja','pelle','vicente_taborda'];
 
 window.ARG_REALITY.opponents.KOR = {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "coach": {
     "name": "Robert Moreno",
     "status": "Seleccionador definitivo desde el 2 de diciembre de 2026",
-    "bio": "Español; asumió interinamente el 1/09 después de la salida de Hong Myung-bo. La KFA aprobó su continuidad hasta el final de la Copa Asiática 2027. Exasistente de Luis Enrique en Barcelona y la selección española. En sus seis amistosos: 3 victorias, 1 empate y 2 derrotas (9 goles a favor, 7 en contra).",
+    "bio": "Nombrado interinamente en septiembre de 2026. La KFA ratificó su continuidad hasta el final de la Copa Asiática 2027.",
     "official": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28492",
     "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28522"
   },
-  "context": "El 18/12 Moreno expresó que pretende un equipo protagonista y utilizará marzo y junio para evaluar futbolistas. El material observado pertenece a su propio ciclo (septiembre–noviembre); no es un once confirmado para Seúl.",
+  "context": "Últimos amistosos: 2–3 ante Arabia Saudita (13/11) y 1–0 ante Catar (17/11). Los onces iniciales anunciados por la KFA fueron 4-4-2. No se extrapola esa disposición al desarrollo del juego ni al partido de marzo.",
   "squadLabel": "Última convocatoria · noviembre 2026 (26 jugadores)",
   "squadNote": "Nómina anunciada el 29/10 para los amistosos ante Arabia Saudita y Catar. Clubes según esa convocatoria; no se anticipan altas, bajas ni dorsales de marzo.",
   "squadSource": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28395",
@@ -1083,7 +1083,7 @@ window.ARG_REALITY.opponents.KOR = {
         "son-heung-min",
         "oh-se-hun"
       ],
-      "summary": "Presión alta sostenida y 21 remates (10 antes del descanso). El gol llegó a los 43′: centro de Song Min-kyu y cabezazo de Oh Se-hun. Cambió siete titulares respecto de Arabia Saudita; repitieron Kim Min-jae, Hwang In-beom, Lee Kang-in y Son. Catar pasó a cinco defensores en el segundo tiempo.",
+      "summary": "Corea ganó 1–0 con gol de Oh Se-hun a los 43′. La KFA registra 21 remates y siete cambios en el once respecto del amistoso ante Arabia Saudita.",
       "subs": "66′ Lee Jae-sung, Cho Hyun-taek, Lee Dong-gyeong, Jeong Woo-yeong; 75′ Eom Ji-sung y Park Tae-joon; 86′ Oh Hyeon-gyu.",
       "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28452",
       "lineupSource": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28451"
@@ -1105,9 +1105,9 @@ window.ARG_REALITY.opponents.KOR = {
         "son-heung-min",
         "oh-hyeon-gyu"
       ],
-      "summary": "Oh Hyeon-gyu igualó a los 47′. Corea sufrió dos goles en los minutos 56 y 58, el segundo de córner. Lee Jae-sung redujo la distancia a los 68′, después de combinar con Hwang Hee-chan y recibir el pase atrás. El último cabezazo de Oh Se-hun tras centro de Lee Kang-in salió desviado.",
+      "summary": "Derrota 2–3. Marcaron Oh Hyeon-gyu (47′) y Lee Jae-sung (68′); Arabia Saudita convirtió a los 45+1′, 56′ y 58′.",
       "subs": "46′ Lee Myung-jae; 66′ Kim Ji-soo, Choi Jun, Lee Jae-sung y Oh Se-hun; 81′ Eom Ji-sung.",
-      "url": "https://www.kfa.or.kr/live/live.php?act=news_tv_detail&div_code=news&idx=28434",
+      "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28452",
       "lineupSource": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28433"
     }
   ],
@@ -1115,15 +1115,15 @@ window.ARG_REALITY.opponents.KOR = {
     {
       "date": "2026-12-18",
       "source": "KFA",
-      "title": "Moreno: continuidad y protagonismo",
-      "body": "En su primera conferencia como técnico definitivo explicó que observará jugadores y aprovechará las ventanas de marzo y junio para conformar el equipo de la Copa Asiática. Pretende asumir la iniciativa.",
+      "title": "Conferencia del seleccionador",
+      "body": "Moreno indicó que aprovechará las ventanas de marzo y junio para evaluar futbolistas y preparar la Copa Asiática.",
       "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28522"
     },
     {
       "date": "2026-12-02",
       "source": "KFA",
       "title": "Ratificación del cuerpo técnico",
-      "body": "El comité ejecutivo aprobó el contrato definitivo de Moreno junto al resto del staff hasta la Copa Asiática, reprogramada para diciembre de 2027.",
+      "body": "La federación aprobó la continuidad de Moreno y su cuerpo técnico hasta la conclusión de la Copa Asiática 2027.",
       "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28492"
     },
     {
@@ -1137,38 +1137,24 @@ window.ARG_REALITY.opponents.KOR = {
   "analysis": [
     {
       "phase": "ball",
-      "title": "Salir por relaciones ante dos delanteros",
-      "evidence": "El 4-4-2 se mantuvo en los seis amistosos; contra Catar el informe oficial describe recuperación alta y presión desde el comienzo. Son acompañó a un nueve en los dos últimos partidos.",
-      "idea": "Enzo y Alexis próximos y a distinta altura: atraer un delantero, ofrecer tercer hombre por dentro y dejar una salida detrás de los volantes externos. Ajustar según la distancia real de la primera línea, sin fijar un esquema propio.",
-      "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28452"
+      "title": "Once inicial: dos delanteros",
+      "evidence": "Son Heung-min y Oh Hyeon-gyu iniciaron ante Arabia Saudita; Son y Oh Se-hun ante Catar. La KFA publicó ambos onces en 4-4-2.",
+      "idea": "Comprobar en vídeo la altura, la separación y las relaciones de los dos delanteros en fase defensiva antes de definir nuestra salida.",
+      "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28433"
     },
     {
       "phase": "without",
-      "title": "Lee Kang-in y las recepciones por dentro",
-      "evidence": "Desde derecha, Lee produjo centros hacia Oh Se-hun y recibió en el área después de una recuperación alta. También ejecutó una falta directa peligrosa.",
-      "idea": "Cerrar su línea de recepción interior sin saltar ambos sobre él. Si baja a recibir, que el más próximo temporice y el compañero proteja el pase hacia Son; controlar simultáneamente la proyección exterior.",
-      "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28452"
+      "title": "Lee Kang-in y Son Heung-min",
+      "evidence": "Lee Kang-in, Son Heung-min, Hwang In-beom y Kim Min-jae fueron los cuatro titulares que repitieron en ambos amistosos.",
+      "idea": "Revisar sus interacciones y posiciones según cada fase; diferenciar observación de partido y plan para marzo.",
+      "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28451"
     },
     {
       "phase": "without",
-      "title": "Son + el nueve: relaciones en el área",
-      "evidence": "Son fue titular con Oh Hyeon-gyu ante Arabia Saudita y con Oh Se-hun ante Catar. Este último marcó de cabeza y una devolución atrás de él generó una ocasión de Son.",
-      "idea": "Coordinar centrales y mediocampista cercano para anticipar el centro, la descarga y la segunda jugada. No perseguir a Son fuera de zona sin cobertura; observar si alterna altura y ataque de intervalo.",
+      "title": "Catar: referencia ofensiva",
+      "evidence": "Oh Se-hun marcó el gol del 1–0 a los 43′. La crónica de KFA contabiliza 21 remates de Corea.",
+      "idea": "Identificar en vídeo el origen de las ocasiones y las relaciones de los jugadores próximos al área.",
       "url": "https://www.kfa.or.kr/layer_popup/popup_live.php?act=news_tv_detail&div_code=news&idx=28452"
-    },
-    {
-      "phase": "ball",
-      "title": "Acelerar tras atraer; sostener el equilibrio",
-      "evidence": "Arabia Saudita marcó tres veces; dos goles llegaron seguidos después del empate coreano. Se documenta además un gol de córner. No alcanza para concluir una debilidad permanente.",
-      "idea": "Probar ataque después de superar su salto de presión con apoyos cortos y ruptura de un tercer jugador; sostener coberturas de pérdida. Verificar con video cómo quedan los laterales y no presuponer un espacio fijo.",
-      "url": "https://www.kfa.or.kr/live/live.php?act=news_tv_detail&div_code=news&idx=28434"
-    },
-    {
-      "phase": "without",
-      "title": "Centro al área y pase atrás",
-      "evidence": "Song Min-kyu asistió el gol de Catar; ante Arabia Saudita Hwang Hee-chan y Lee Jae-sung construyeron el segundo gol por izquierda con una devolución atrás.",
-      "idea": "Ensayar defensa del centro y del pase atrás: coordinación del defensor que sale, central del primer palo, protección frontal y segundo palo. Atención a balón detenido y segundas pelotas.",
-      "url": "https://www.kfa.or.kr/live/live.php?act=news_tv_detail&div_code=news&idx=28434"
     }
   ]
 };

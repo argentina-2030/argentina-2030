@@ -619,3 +619,14 @@
 .form-indicator.positive{background:#e2f3e8;color:#176c40}
 .form-indicator.negative{background:#fce8e7;color:#ac3437}
 .scout-row .form-indicator{margin:0 auto}
+
+/* Rival call-up: same horizontal pitch as Argentina, with enough room for full names. */
+.rival-roster-card{min-width:0;margin-bottom:16px}
+.rival-roster-scroll{margin:0;overflow-x:auto;overscroll-behavior-x:contain}
+.rival-roster-pitch{width:100%;min-width:820px;max-width:1200px;margin:auto;min-height:max(500px,calc(var(--roster-density,8)*60px));height:auto;aspect-ratio:105/68;touch-action:auto;overflow:hidden}
+.rival-roster-token{position:absolute;transform:translate(-50%,-50%);width:19%;display:flex;flex-direction:column;align-items:center;gap:4px;color:white;text-align:center;z-index:2;pointer-events:auto}
+.rival-roster-token b{font-size:clamp(12px,1.1vw,15px);font-weight:800;line-height:1.15;white-space:nowrap;text-shadow:0 1px 3px #18371e,0 1px 6px #213a25bf}
+.rival-roster-token i{width:16px;height:16px;display:block;background:var(--rival-color);border:1.5px solid #fff9;border-radius:50%;box-shadow:0 1px 3px #172c2266}
+.rival-roster-note{margin:8px 0}
+.rival-roster-card .club-position-detail{margin-top:8px}
+@media(max-width:900px){.rival-roster-pitch{min-width:800px}.rival-roster-token b{font-size:13px}}
