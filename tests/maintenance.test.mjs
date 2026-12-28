@@ -124,7 +124,7 @@ test('convocatoria groups by main position without losing priority or unassigned
  assert.match(ctx.candidatePositionControl(),/value="M" selected>Mediocampistas/);
 });
 
-test('rival video link opens the supplied Drive folder only for Korea',()=>{
+test('rival video link opens the supplied Drive folder for Korea and Japan',()=>{
  const game=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8');
  const code=game.slice(game.indexOf('const rivalVideoFolders='),game.indexOf('function rivalView()'));
  const ctx=vm.createContext({escape:s=>s});
@@ -133,6 +133,7 @@ test('rival video link opens the supplied Drive folder only for Korea',()=>{
  assert.match(link,/href="https:\/\/drive\.google\.com\/drive\/folders\/1PUuhR6-xeeCMiakW9TyjlmLoNOaRhzMv"/);
  assert.match(link,/target="_blank" rel="noopener noreferrer"/);
  assert.match(link,/Informe y videos/);
- assert.equal(ctx.rivalVideoLink('JPN'),'');
+ assert.match(ctx.rivalVideoLink('JPN'), /href="https:\/\/drive\.google\.com\/drive\/folders\/1a_cEnQ2DQwyIo4v5ILmxKU87zPE5wc1e"/);
+ assert.equal(ctx.rivalVideoLink('BRA'),'');
  assert.match(game,/rivalChooser\(f\)\+rivalVideoLink\(f.op\)\+btn\('Plan de partido'/);
 });

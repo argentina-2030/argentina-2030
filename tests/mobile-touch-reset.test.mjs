@@ -42,5 +42,5 @@ test('restart returns to first match and preserves tactical data, roster and tra
  assert.equal(next.match,null);assert.equal(next.records.length,0);assert.equal(next.fixtures[0].op,'KOR');assert.equal(next.cycle,0);assert.equal(next.morale,82);assert.equal(next.playerData.a.caps,0);
  for(const k of ['squad','lineup','boards','trainings','squadPositions','fixtures'])assert.equal(next[k],old[k]);
  assert.equal(ctx.restartSimulationState({...old,cycle:2},initial).fixtures,initial.fixtures);
- assert.match(src,/case 'restartsimconfirm':resetSimulationModal/);assert.match(src,/btn\('Volver al inicio','restartsimconfirm'/);
+ assert.match(src,/case 'restartsimconfirm':resetSimulationModal/);assert.match(src,/btn\('Reiniciar','restartsimconfirm'/);
 });

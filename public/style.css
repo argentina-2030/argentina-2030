@@ -321,7 +321,7 @@
 @media(max-width:620px){.draw-tool{padding:5px;min-height:33px}.draw-toolset{gap:2px}.draw-toolbar{padding:6px}.draw-inspector{padding:7px;gap:6px 9px}}
 
 /* Convocatoria: same free map on desktop, tap-first mobile workspace. */
-.squad-page{min-width:0}.squad-mobile-nav{display:none}
+.squad-page{min-width:0}.squad-scroll-footer{display:none}
 .squad-page .candidate-scope{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 .squad-page .candidate-scope .candidate-filter{font-size:10px;min-height:33px;white-space:normal;line-height:1.12;padding:4px 2px}
 .squad-page .candidate-header{background:#fff}
@@ -335,7 +335,7 @@
 .squad-page .candidate-pick:hover{background:#eaf4f8}
 .squad-page .candidate-pick:active{background:#d8eaf3}
 .squad-page .candidate-pick:disabled{cursor:default}
-.squad-page .candidate-pick:focus-visible,.squad-page .candidate-info:focus-visible,.squad-mobile-nav button:focus-visible{outline:2px solid #3b90bf;outline-offset:-2px}
+.squad-page .candidate-pick:focus-visible,.squad-page .candidate-info:focus-visible,.squad-jump:focus-visible{outline:2px solid #3b90bf;outline-offset:-2px}
 .squad-page .candidate-info{font:600 16px/1 Arial,sans-serif;color:#7892a0;flex:0 0 25px;height:44px;display:grid;place-items:center;background:transparent;border:0;border-radius:5px;padding:0;cursor:pointer}
 .squad-page .candidate-info:hover{color:#2e7198;background:#e8f1f5}
 .squad-page .candidate-pick .candidate-toggle{flex-shrink:0}
@@ -345,10 +345,6 @@
 .squad-page .candidate-drag{cursor:grab}
 @media(min-width:901px){.squad-page .free-squad-workbench{grid-template-columns:minmax(0,1fr) minmax(320px,33%)}.squad-page .candidate-header{padding:10px 8px 7px}}
 @media(max-width:900px){
- .squad-page .free-squad-workbench[data-mobile-mode="list"] .squad-map-card,.squad-page .free-squad-workbench[data-mobile-mode="map"] .squad-candidates{display:none}
- .squad-mobile-nav{display:flex;flex-basis:100%;gap:3px;background:#e7eef2;padding:3px;border-radius:8px}
- .squad-mobile-nav button{flex:1;min-height:38px;font:inherit;font-size:13px;font-weight:700;border-radius:6px;color:#496b7c;padding:7px 10px;text-align:center}
- .squad-mobile-nav button.active{background:white;box-shadow:0 1px 4px #13344b1c;color:#184c6b}
  .squad-page .squad-summary{flex-wrap:wrap}
  .squad-page .candidate-drag{display:none}
  .squad-page .candidate-info{flex:0 0 39px;height:46px;font-size:19px}
@@ -372,9 +368,6 @@
  .squad-page .squad-total span{font-size:11px}
  .squad-page .squad-confirm{flex:1 1 140px;gap:4px;justify-content:flex-end;flex-wrap:nowrap;order:0;margin-left:auto}
  .squad-page .squad-confirm .btn{font-size:11px;white-space:normal;min-height:41px;padding:5px 7px;flex:0 1 auto}
- .squad-page .squad-mobile-nav{order:5}
- .squad-page .squad-mobile-nav button{min-height:39px}
- .squad-page .free-squad-workbench .candidate-scroll{overflow:visible;max-height:none;min-height:120px;overscroll-behavior:auto}
  .squad-page .candidate-heading{display:none}
  .squad-page .candidate-header{padding:9px 8px 8px;gap:6px}
  .squad-page .quick-add input{font-size:16px;min-height:44px}
@@ -821,12 +814,9 @@
  .squad-page .squad-confirm{order:0;flex:1 1 155px;justify-content:flex-end;margin:0;gap:4px}
  .squad-page .squad-confirm .btn{min-height:44px;font-size:11px;font-weight:750;padding:6px 7px}
  .squad-page .squad-confirm .btn.primary{flex:1 1 90px}
- .squad-page .squad-mobile-nav{order:5;flex-basis:100%}
- .squad-page .squad-mobile-nav button{font-size:14px;min-height:44px}
  .squad-page .squad-header-actions{gap:5px;overflow-x:auto;flex-wrap:nowrap;max-width:100%;width:100%;padding-bottom:3px}
  .squad-page .squad-header-actions .btn{white-space:nowrap;flex:0 0 auto;min-height:44px}
  .squad-page .candidate-scope .candidate-filter{min-height:44px;font-size:12px}
- .squad-page .free-squad-workbench .candidate-scroll{max-height:none;overflow:visible}
  .squad-page .squad-free-pitch{height:clamp(280px,80vw,490px);min-width:0}
  .squad-page .squad-map-card .roster-map-scroll{overflow:visible}
  .squad-page .squad-map-header .btn{min-height:44px}
@@ -1035,3 +1025,19 @@
  .drill-more-equipment>summary{min-height:44px}
 }
 @media print{.mobile-plan-tabs,.mobile-phase-tabs,.mobile-lineup-slot{display:none!important}}
+
+
+/* Convocatoria móvil: lista con desplazamiento propio y cancha en la misma pantalla. */
+@media(max-width:900px){
+ .squad-page .free-squad-workbench{display:flex;flex-direction:column;gap:9px}
+ .squad-page .free-squad-workbench .squad-candidates{order:0;width:100%;min-width:0;scroll-margin-top:96px}
+ .squad-page .free-squad-workbench .squad-map-card{order:1;width:100%;min-width:0;scroll-margin-top:96px}
+ .squad-page .free-squad-workbench .candidate-scroll{max-height:clamp(170px,32vh,320px);max-height:clamp(170px,32svh,320px);min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+ .squad-page .squad-scroll-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;border-top:1px solid var(--line);font-size:11px;color:#526b7b}
+ .squad-page .squad-jump{min-height:36px;white-space:nowrap;font-size:12px}
+ .squad-page .touch-board-hint{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 9px;font-size:11px;color:#526b7b}
+ .squad-page .free-squad-workbench .candidate-header{gap:5px;padding:8px 9px}
+ .squad-page .free-candidate-row{min-height:46px}
+ .squad-page .candidate-position-group .candidate-pick{min-height:46px}
+ .squad-page .candidate-pick{min-height:44px;padding-top:3px;padding-bottom:3px}
+}
