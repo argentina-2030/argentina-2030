@@ -961,3 +961,77 @@
 .drill-player-pick b{font-size:13px;line-height:1.2}
 .drill-player-pick small{font-size:11px;color:#657785}
 @media(max-width:760px),(pointer:coarse){.training-touch-hint{display:block;padding:6px 10px;font-size:11px;color:#426276}.drill-player-pick{min-height:44px}}
+
+/* A focused technical workspace on every device. No ratings or collectible cards. */
+.squad-page .candidate-header .candidate-position-control{display:none}
+.squad-page .candidate-header .position-chips{display:flex}
+.squad-candidates[data-candidate-details="false"] .candidate-extra{display:none}
+.squad-candidates[data-candidate-details="false"] #radar-status{display:none}
+.squad-page .candidate-name{font-size:14px;line-height:1.2}
+.squad-page .candidate-meta{font-size:12px;color:#4e6470}
+.squad-page .candidate-info{min-width:36px;min-height:44px;font-size:17px}
+.squad-page .candidate-pick{min-height:45px}
+.squad-page .candidate-detail-toggle{min-height:40px;font-size:12px}
+.mobile-plan-body[data-mobile-plan="lineup"]>:not(.lineup-picker),
+.mobile-plan-body[data-mobile-plan="abp"]>:not(.abp-plan){display:none!important}
+.mobile-plan-body[data-mobile-plan="board"]:not([data-plan-compare="true"])>.lineup-picker,
+.mobile-plan-body[data-mobile-plan="board"]>.abp-plan{display:none!important}
+.mobile-plan-tabs,.mobile-phase-tabs{display:grid;gap:4px}
+.mobile-plan-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mobile-phase-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mobile-lineup-slot{display:flex;position:absolute;z-index:4;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;align-items:center;justify-content:center;flex-direction:column;background:#0c342d99;color:#fff;border:1.5px dashed #daf4e5;touch-action:manipulation;padding:0;gap:0}
+.mobile-lineup-slot strong{font-size:20px;line-height:1}
+.mobile-lineup-slot small{font-size:10px;font-weight:700}
+.mobile-plan-body[data-mobile-plan="lineup"] .lineup-grip{display:none}
+.mobile-phase-tabs .desktop-compare{display:none}
+.mobile-calendar-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;margin-bottom:8px;min-height:44px}
+.training-calendar-wrap[data-mobile-calendar="false"]>.drill-calendar{display:none}
+.drill-more-equipment{min-width:112px}
+.drill-more-equipment>summary{list-style:none;cursor:pointer;display:flex;min-height:40px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:700;color:#24465b;background:white}
+.drill-more-equipment>summary::after{content:'+';margin-left:9px}
+.drill-more-equipment[open]>summary::after{content:'−'}
+.drill-more-equipment .row-actions{padding-top:5px;flex-wrap:wrap}
+@media(min-width:761px){
+ .mobile-plan-tabs,.mobile-phase-tabs{background:#e3ebef;border:1px solid #d1dfe4;border-radius:12px;padding:4px;margin:8px 0 12px}
+ .mobile-plan-tabs{max-width:620px}
+ .mobile-phase-tabs{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(115px,auto);max-width:940px}
+ .mobile-phase-tabs .desktop-compare{display:block}
+ .mobile-plan-tabs button,.mobile-phase-tabs button{color:#315568;font-size:15px;font-weight:750;border-radius:8px;min-height:44px;padding:6px 12px;line-height:1.2}
+ .mobile-plan-tabs button[aria-pressed=true],.mobile-phase-tabs button[aria-pressed=true]{background:#17445d;color:#fff;box-shadow:0 2px 5px #12324722}
+ .two-boards:not([data-compare="true"]){grid-template-columns:minmax(0,1fr);max-width:940px}
+ .two-boards:not([data-compare="true"])[data-mobile-phase="attack"]>.board-card:not([data-board-phase="attack"]),
+ .two-boards:not([data-compare="true"])[data-mobile-phase="defense"]>.board-card:not([data-board-phase="defense"]),
+ .two-boards:not([data-compare="true"])[data-mobile-phase="press"]>.board-card:not([data-board-phase="press"]),
+ .two-boards:not([data-compare="true"])[data-mobile-phase="build"]>.board-card:not([data-board-phase="build"]){display:none}
+ .two-boards:not([data-compare="true"]) .board-card{display:flex;flex-direction:column}
+ .two-boards:not([data-compare="true"]) .board-card .table-top{padding:10px 14px;min-height:0;order:0}
+ .two-boards:not([data-compare="true"]) .board-card .board-preset-toolbar{order:1}
+ .two-boards:not([data-compare="true"]) .annotation-toolbar{order:2}
+ .two-boards:not([data-compare="true"]) .touch-board-hint{display:block;order:3;padding:3px 14px;color:#536c79;font-size:12px}
+ .two-boards:not([data-compare="true"]) .free-pitch-container{order:4}
+ .two-boards:not([data-compare="true"]) .rival-board-toolbar{order:5}
+ .two-boards:not([data-compare="true"]) .free-pitch:not(.horizontal-pitch){max-width:min(100%,490px);width:100%;aspect-ratio:68/105;min-height:0;height:auto;margin:0 auto}
+ .two-boards:not([data-compare="true"]) .free-pitch.horizontal-pitch{max-width:880px;margin:auto}
+ .mobile-plan-body .free-pitch .board-token .shirt{width:34px;height:35px;font-size:15px}
+ .mobile-plan-body .free-pitch .board-token b{font-size:12px;line-height:1.18;max-width:94px}
+ .mobile-plan-body .board-rival-token{width:19px;height:19px}
+ .mobile-plan-body .free-pitch .board-token{min-width:40px;min-height:44px}
+ .tactical-context{padding:10px 14px;margin-bottom:10px;gap:8px}
+ .tactical-context h2{font-size:18px}
+ .tactical-context .note{font-size:12px}
+ .sidebar nav button{min-height:44px;font-size:15px}
+ .training-focus:not(.expanded) .draw-toolbar .draw-toolset{display:flex;overflow-x:auto;flex-wrap:nowrap;gap:5px}
+ .training-focus:not(.expanded) .draw-toolset>*{flex:0 0 auto;white-space:nowrap}
+ .training-focus .draw-tool,.training-focus .draw-history .btn{min-height:44px}
+ .drill-more-equipment>summary{min-height:44px}
+ #modal:has(.pitch-picker) .modal-box{max-width:570px}
+}
+@media(max-width:760px){
+ .mobile-plan-body .free-pitch .board-token .shirt{width:29px;height:30px;font-size:14px}
+ .mobile-plan-body .horizontal-pitch .board-token .shirt{width:23px;height:24px;font-size:12px}
+ .mobile-plan-body .board-rival-token{width:17px;height:17px}
+ .mobile-lineup-slot{width:37px;height:37px}
+ .squad-page .candidate-info{min-width:34px}
+ .drill-more-equipment>summary{min-height:44px}
+}
+@media print{.mobile-plan-tabs,.mobile-phase-tabs,.mobile-lineup-slot{display:none!important}}
