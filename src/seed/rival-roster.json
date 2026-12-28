@@ -387,5 +387,579 @@
       "slug": "kaoru-mitoma",
       "watch": true
     }
+  ],
+  "USA": [
+    {
+      "id": "matt-freese",
+      "name": "Matt Freese",
+      "group": "ARQ",
+      "club": "New York City FC",
+      "number": 1,
+      "slug": "matt-freese"
+    },
+    {
+      "id": "diego-kochen",
+      "name": "Diego Kochen",
+      "group": "ARQ",
+      "club": "Lyngby",
+      "number": 18,
+      "slug": "diego-kochen"
+    },
+    {
+      "id": "brian-schwake",
+      "name": "Brian Schwake",
+      "group": "ARQ",
+      "club": "Nashville SC",
+      "slug": "brian-schwake"
+    },
+    {
+      "id": "reed-baker-whiting",
+      "name": "Reed Baker-Whiting",
+      "group": "DEF",
+      "club": "Nashville SC",
+      "number": 2,
+      "slug": "reed-baker-whiting"
+    },
+    {
+      "id": "alex-freeman",
+      "name": "Alex Freeman",
+      "group": "DEF",
+      "club": "Villarreal",
+      "number": 16,
+      "slug": "alex-freeman"
+    },
+    {
+      "id": "mark-mckenzie",
+      "name": "Mark McKenzie",
+      "group": "DEF",
+      "club": "Toulouse",
+      "number": 22,
+      "slug": "mark-mckenzie"
+    },
+    {
+      "id": "neil-pierre",
+      "name": "Neil Pierre",
+      "group": "DEF",
+      "club": "Philadelphia Union",
+      "number": 12,
+      "slug": "neil-pierre"
+    },
+    {
+      "id": "bryan-reynolds",
+      "name": "Bryan Reynolds",
+      "group": "DEF",
+      "club": "Stade Rennais",
+      "number": 15,
+      "slug": "bryan-reynolds"
+    },
+    {
+      "id": "chris-richards",
+      "name": "Chris Richards",
+      "group": "DEF",
+      "club": "Crystal Palace",
+      "number": 3,
+      "slug": "chris-richards"
+    },
+    {
+      "id": "antonee-robinson",
+      "name": "Antonee Robinson",
+      "group": "DEF",
+      "club": "Fulham",
+      "number": 5,
+      "slug": "antonee-robinson"
+    },
+    {
+      "id": "auston-trusty",
+      "name": "Auston Trusty",
+      "group": "DEF",
+      "club": "Celtic",
+      "number": 6,
+      "slug": "auston-trusty"
+    },
+    {
+      "id": "tyler-adams",
+      "name": "Tyler Adams",
+      "group": "MED",
+      "club": "Bournemouth",
+      "number": 4,
+      "slug": "tyler-adams"
+    },
+    {
+      "id": "mathis-albert",
+      "name": "Mathis Albert",
+      "group": "MED",
+      "club": "Borussia Dortmund",
+      "number": 21,
+      "slug": "mathis-albert"
+    },
+    {
+      "id": "sebastian-berhalter",
+      "name": "Sebastian Berhalter",
+      "group": "MED",
+      "club": "Middlesbrough",
+      "number": 14,
+      "slug": "sebastian-berhalter"
+    },
+    {
+      "id": "santiago-castaneda",
+      "name": "Santiago Castañeda",
+      "group": "MED",
+      "club": "SC Paderborn",
+      "number": 23,
+      "slug": "santiago-castaneda"
+    },
+    {
+      "id": "jack-mcglynn",
+      "name": "Jack McGlynn",
+      "group": "MED",
+      "club": "Stoke City",
+      "number": 7,
+      "slug": "jack-mcglynn"
+    },
+    {
+      "id": "weston-mckennie",
+      "name": "Weston McKennie",
+      "group": "MED",
+      "club": "Juventus",
+      "number": 8,
+      "slug": "weston-mckennie"
+    },
+    {
+      "id": "adri-mehmeti",
+      "name": "Adri Mehmeti",
+      "group": "MED",
+      "club": "Red Bull New York",
+      "number": 13,
+      "slug": "adri-mehmeti"
+    },
+    {
+      "id": "malik-tillman",
+      "name": "Malik Tillman",
+      "group": "MED",
+      "club": "Bayer Leverkusen",
+      "number": 17,
+      "slug": "malik-tillman"
+    },
+    {
+      "id": "folarin-balogun",
+      "name": "Folarin Balogun",
+      "group": "DEL",
+      "club": "Monaco",
+      "number": 20,
+      "slug": "folarin-balogun"
+    },
+    {
+      "id": "justin-ellis",
+      "name": "Justin Ellis",
+      "group": "DEL",
+      "club": "Orlando City SC",
+      "number": 9,
+      "slug": "justin-ellis"
+    },
+    {
+      "id": "julian-hall",
+      "name": "Julian Hall",
+      "group": "DEL",
+      "club": "Red Bull New York",
+      "number": 19,
+      "slug": "julian-hall"
+    },
+    {
+      "id": "christian-pulisic",
+      "name": "Christian Pulisic",
+      "group": "DEL",
+      "club": "AC Milan",
+      "number": 10,
+      "slug": "christian-pulisic"
+    },
+    {
+      "id": "cavan-sullivan",
+      "name": "Cavan Sullivan",
+      "group": "DEL",
+      "club": "Philadelphia Union",
+      "number": 11,
+      "slug": "cavan-sullivan"
+    }
+  ],
+  "CAN": [
+    {
+      "id": "maxime-crepeau",
+      "name": "Maxime Crépeau",
+      "group": "ARQ",
+      "club": "Orlando City SC",
+      "number": 16,
+      "slug": "maxime-crepeau"
+    },
+    {
+      "id": "owen-goodman",
+      "name": "Owen Goodman",
+      "group": "ARQ",
+      "club": "Dundee FC",
+      "slug": "owen-goodman"
+    },
+    {
+      "id": "dayne-st-clair",
+      "name": "Dayne St. Clair",
+      "group": "ARQ",
+      "club": "Inter Miami",
+      "slug": "dayne-st-clair"
+    },
+    {
+      "id": "richard-chukwu",
+      "name": "Richard Chukwu",
+      "group": "DEF",
+      "club": "Toronto FC",
+      "number": 15,
+      "slug": "richard-chukwu"
+    },
+    {
+      "id": "alphonso-davies",
+      "name": "Alphonso Davies",
+      "group": "DEF",
+      "club": "Bayern München",
+      "number": 19,
+      "role": "LE",
+      "slug": "alphonso-davies"
+    },
+    {
+      "id": "luc-de-fougerolles",
+      "name": "Luc de Fougerolles",
+      "group": "DEF",
+      "club": "Real Salt Lake",
+      "number": 4,
+      "slug": "luc-de-fougerolles"
+    },
+    {
+      "id": "jovan-ivanisevic",
+      "name": "Jovan Ivanisevic",
+      "group": "DEF",
+      "club": "FK Sarajevo",
+      "number": 2,
+      "slug": "jovan-ivanisevic"
+    },
+    {
+      "id": "richie-laryea",
+      "name": "Richie Laryea",
+      "group": "DEF",
+      "club": "Toronto FC",
+      "number": 22,
+      "slug": "richie-laryea"
+    },
+    {
+      "id": "ralph-priso",
+      "name": "Ralph Priso",
+      "group": "DEF",
+      "club": "Vancouver Whitecaps",
+      "number": 3,
+      "slug": "ralph-priso"
+    },
+    {
+      "id": "niko-sigur",
+      "name": "Niko Sigur",
+      "group": "DEF",
+      "club": "Toulouse",
+      "number": 8,
+      "slug": "niko-sigur"
+    },
+    {
+      "id": "joel-waterman",
+      "name": "Joel Waterman",
+      "group": "DEF",
+      "club": "Portland Timbers",
+      "number": 5,
+      "slug": "joel-waterman"
+    },
+    {
+      "id": "tajon-buchanan",
+      "name": "Tajon Buchanan",
+      "group": "MED",
+      "club": "Villarreal",
+      "number": 17,
+      "slug": "tajon-buchanan"
+    },
+    {
+      "id": "mathieu-choiniere",
+      "name": "Mathieu Choinière",
+      "group": "MED",
+      "club": "LAFC",
+      "number": 6,
+      "slug": "mathieu-choiniere"
+    },
+    {
+      "id": "kevin-khan",
+      "name": "Kevin Khan",
+      "group": "MED",
+      "club": "Feyenoord",
+      "number": 14,
+      "slug": "kevin-khan"
+    },
+    {
+      "id": "liam-millar",
+      "name": "Liam Millar",
+      "group": "MED",
+      "club": "Birmingham City",
+      "number": 11,
+      "slug": "liam-millar"
+    },
+    {
+      "id": "jonathan-osorio",
+      "name": "Jonathan Osorio",
+      "group": "MED",
+      "club": "Toronto FC",
+      "slug": "jonathan-osorio"
+    },
+    {
+      "id": "nathan-saliba",
+      "name": "Nathan Saliba",
+      "group": "MED",
+      "club": "Villarreal",
+      "number": 13,
+      "slug": "nathan-saliba"
+    },
+    {
+      "id": "jacob-shaffelburg",
+      "name": "Jacob Shaffelburg",
+      "group": "MED",
+      "club": "LAFC",
+      "slug": "jacob-shaffelburg"
+    },
+    {
+      "id": "jonathan-david",
+      "name": "Jonathan David",
+      "group": "DEL",
+      "club": "Atlético de Madrid",
+      "number": 10,
+      "slug": "jonathan-david"
+    },
+    {
+      "id": "promise-david",
+      "name": "Promise David",
+      "group": "DEL",
+      "club": "Brighton",
+      "number": 9,
+      "slug": "promise-david"
+    },
+    {
+      "id": "daniel-jebbison",
+      "name": "Daniel Jebbison",
+      "group": "DEL",
+      "club": "Bournemouth",
+      "number": 7,
+      "slug": "daniel-jebbison"
+    },
+    {
+      "id": "tani-oluwaseyi",
+      "name": "Tani Oluwaseyi",
+      "group": "DEL",
+      "club": "Villarreal",
+      "number": 12,
+      "slug": "tani-oluwaseyi"
+    },
+    {
+      "id": "jacen-russell-rowe",
+      "name": "Jacen Russell-Rowe",
+      "group": "DEL",
+      "club": "Toulouse",
+      "number": 21,
+      "slug": "jacen-russell-rowe"
+    }
+  ],
+  "MEX": [
+    {
+      "id": "raul-rangel",
+      "name": "Raúl Rangel",
+      "group": "ARQ",
+      "club": "Chivas",
+      "slug": "raul-rangel"
+    },
+    {
+      "id": "oscar-garcia",
+      "name": "Óscar García",
+      "group": "ARQ",
+      "club": "León",
+      "slug": "oscar-garcia"
+    },
+    {
+      "id": "alex-padilla",
+      "name": "Alex Padilla",
+      "group": "ARQ",
+      "club": "Athletic Club",
+      "slug": "alex-padilla"
+    },
+    {
+      "id": "rodrigo-huescas",
+      "name": "Rodrigo Huescas",
+      "group": "DEF",
+      "club": "Copenhague",
+      "slug": "rodrigo-huescas"
+    },
+    {
+      "id": "kevin-alvarez",
+      "name": "Kevin Álvarez",
+      "group": "DEF",
+      "club": "América",
+      "slug": "kevin-alvarez"
+    },
+    {
+      "id": "cesar-montes",
+      "name": "César Montes",
+      "group": "DEF",
+      "club": "Lokomotiv Moscú",
+      "slug": "cesar-montes"
+    },
+    {
+      "id": "israel-reyes",
+      "name": "Israel Reyes",
+      "group": "DEF",
+      "club": "América",
+      "slug": "israel-reyes"
+    },
+    {
+      "id": "diego-campillo",
+      "name": "Diego Campillo",
+      "group": "DEF",
+      "club": "Chivas",
+      "slug": "diego-campillo"
+    },
+    {
+      "id": "johan-vasquez",
+      "name": "Johan Vásquez",
+      "group": "DEF",
+      "club": "Genoa",
+      "slug": "johan-vasquez"
+    },
+    {
+      "id": "jesus-orozco-chiquete",
+      "name": "Jesús Orozco Chiquete",
+      "group": "DEF",
+      "club": "Cruz Azul",
+      "slug": "jesus-orozco-chiquete"
+    },
+    {
+      "id": "jesus-gallardo",
+      "name": "Jesús Gallardo",
+      "group": "DEF",
+      "club": "Toluca",
+      "slug": "jesus-gallardo"
+    },
+    {
+      "id": "mateo-chavez",
+      "name": "Mateo Chávez",
+      "group": "DEF",
+      "club": "AZ",
+      "slug": "mateo-chavez"
+    },
+    {
+      "id": "erik-lira",
+      "name": "Erik Lira",
+      "group": "MED",
+      "club": "Cruz Azul",
+      "slug": "erik-lira"
+    },
+    {
+      "id": "luis-romo",
+      "name": "Luis Romo",
+      "group": "MED",
+      "club": "Chivas",
+      "slug": "luis-romo"
+    },
+    {
+      "id": "erick-sanchez",
+      "name": "Erick Sánchez",
+      "group": "MED",
+      "club": "América",
+      "slug": "erick-sanchez"
+    },
+    {
+      "id": "obed-vargas",
+      "name": "Obed Vargas",
+      "group": "MED",
+      "club": "Atlético de Madrid",
+      "slug": "obed-vargas"
+    },
+    {
+      "id": "alvaro-fidalgo",
+      "name": "Álvaro Fidalgo",
+      "group": "MED",
+      "club": "Betis",
+      "slug": "alvaro-fidalgo"
+    },
+    {
+      "id": "gilberto-mora",
+      "name": "Gilberto Mora",
+      "group": "MED",
+      "club": "Tijuana",
+      "slug": "gilberto-mora"
+    },
+    {
+      "id": "andres-montano",
+      "name": "Andrés Montaño",
+      "group": "MED",
+      "club": "Cruz Azul",
+      "slug": "andres-montano"
+    },
+    {
+      "id": "santiago-sandoval",
+      "name": "Santiago Sandoval",
+      "group": "MED",
+      "club": "Chivas",
+      "slug": "santiago-sandoval"
+    },
+    {
+      "id": "isaias-violante",
+      "name": "Isaías Violante",
+      "group": "DEL",
+      "club": "América",
+      "slug": "isaias-violante"
+    },
+    {
+      "id": "roberto-alvarado",
+      "name": "Roberto Alvarado",
+      "group": "DEL",
+      "club": "Chivas",
+      "slug": "roberto-alvarado"
+    },
+    {
+      "id": "jesus-corona",
+      "name": "Jesús Corona",
+      "group": "DEL",
+      "club": "Monterrey",
+      "slug": "jesus-corona"
+    },
+    {
+      "id": "alexis-vega",
+      "name": "Alexis Vega",
+      "group": "DEL",
+      "club": "Toluca",
+      "slug": "alexis-vega"
+    },
+    {
+      "id": "armando-leon",
+      "name": "Armando León",
+      "group": "DEL",
+      "club": "NK Osijek",
+      "slug": "armando-leon"
+    },
+    {
+      "id": "julian-quinones",
+      "name": "Julián Quiñones",
+      "group": "DEL",
+      "club": "Al Qadsiah",
+      "slug": "julian-quinones"
+    },
+    {
+      "id": "santiago-gimenez",
+      "name": "Santiago Giménez",
+      "group": "DEL",
+      "club": "FC Porto",
+      "slug": "santiago-gimenez"
+    },
+    {
+      "id": "armando-gonzalez",
+      "name": "Armando González",
+      "group": "DEL",
+      "club": "Olympiakos",
+      "slug": "armando-gonzalez"
+    }
   ]
 }

@@ -21,12 +21,15 @@ const initialName=(a,b)=>{const x=norm(a).split(' '),y=norm(b).split(' ');return
 const idMatch=(p,r)=>r&&((p.verifiedSlug&&r.slug===p.verifiedSlug)||fullname(r.name,p.name));
 export function rivalRoster(editorial,now=Date.now()){
  const date=localDay(now),codes=[...new Set(Object.values(editorial.matches||{}).filter(m=>m.status==='Confirmado'&&(!m.date||m.date>=shift(date,-10))).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(m=>m.op))].slice(0,2);
- return codes.flatMap(op=>(editorial.rivalRoster?.[op]||seed[op]||[]).map(p=>({...p,op,key:op+'/'+p.id})));
+ return [...new Set([...codes,...['USA','CAN','MEX']])].flatMap(op=>(editorial.rivalRoster?.[op]||seed[op]||[]).map(p=>({...p,op,key:op+'/'+p.id})));
 }
 export function rivalIdentity(p,d){
  if(!identityMatches(p,d))return false;
  const n=norm(d.nationality?.name??d.nationality);
  if(p.nationality)return n===norm(p.nationality);
+ if(p.op==='USA')return ['united states','usa','united states of america','us'].includes(n);
+ if(p.op==='CAN')return n==='canada';
+ if(p.op==='MEX')return n==='mexico';
  return p.op==='KOR'?['south korea','korea republic','korea republic of','republic of korea','korea south'].includes(n):p.op==='JPN'?n==='japan':false;
 }
 export async function refreshRivalProfile(store,editorial,{now=Date.now(),fetcher=fetch,onProfile=null}={}){
@@ -117,7 +120,7 @@ export async function currentView(store,editorial,daily,now=Date.now()){
   const rows=[...matches.values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
   let availability=[f?.availability,e.availability,...manual.map(q=>q.availability)].filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;
   if(availability&&rows.some(m=>m.min>0&&m.date>availability.date))availability=null;
-  (rivals[p.op]??=[]).push({id:p.id,name:p.name,club:e.updatedAt>(f?.updated||0)?e.club:f?.club||p.club,watch:!!p.watch,group:p.group||null,position:normalizeFootballPosition(p.position)||f?.position||null,matches:rows,availability,checkedAt:profiles.checks[p.key]?.at||0,verifiedAt:Math.max(f?.updated||0,e.updatedAt||0,...manual.map(q=>Date.parse(q.date)||0))});
+  (rivals[p.op]??=[]).push({id:p.id,name:p.name,club:e.updatedAt>(f?.updated||0)?e.club:f?.club||p.club,watch:!!p.watch,group:p.group||null,position:normalizeFootballPosition(p.position)||f?.position||null,dob:f?.dob||null,height:f?.height??null,foot:f?.foot||null,matches:rows,availability,checkedAt:profiles.checks[p.key]?.at||0,verifiedAt:Math.max(f?.updated||0,e.updatedAt||0,...manual.map(q=>Date.parse(q.date)||0))});
  }
  return {checkedAt:current.checkedAt,lastVerified:current.lastVerified,online:current.online,profileCheckedAt:profiles.checkedAt||0,arg,rivals};
 }
