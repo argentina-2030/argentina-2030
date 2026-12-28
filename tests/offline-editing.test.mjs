@@ -107,3 +107,22 @@ test('map names stay clear: no removal X is rendered on any player, even on touc
  assert.match(html,/style\.css\?v=[\w.-]+/);
  assert.match(html,/game\.js\?v=[\w.-]+/);
 });
+
+test('live simulation advances one minute per timer tick and pauses at 45 and 90',()=>{
+ const code=slice('function start(override=false)', 'function otherGame(');
+ const ids=Array.from({length:22},(_,i)=>'p'+i);
+ const players=Object.fromEntries(ids.map((id,i)=>[id,{id,name:'Jugador '+i,group:i===0?'GK':'M'}]));
+ const state={squad:ids,lineup:ids.slice(0,11),match:null,stageDone:false,morale:82,formation:'4-3-3',tactics:{style:'control',tempo:'medium',mentality:'balanced',press:'medium',width:'normal'},playerData:Object.fromEntries(ids.map(id=>[id,{fitness:98}]))};
+ let saved, timer, tickId=0;
+ const ctx=vm.createContext({page:'match',document:{hidden:false,getElementById:()=>null},$:()=>({hidden:true}),setTimeout:fn=>{timer=fn;return ++tickId},clearTimeout:()=>{timer=null},simulationClock:()=>'',simulationStatus:()=>'',simulationEvents:()=>'',simulationStats:()=>'',state,teamCode:'ARG',navigator:{onLine:false},MIN_SQUAD:22,MAX_SQUAD:30,player:id=>players[id],upcoming:()=>({op:'KOR',kind:'friendly'}),reportedOut:()=>false,closeModal(){},go(){},notify:s=>{throw Error(s)},boardsFor:()=>({}),keepSimulationXI(){},matchLineup:()=>state.match.lineup,profile:()=>({att:85,def:85,mid:85,overall:85}),teams:{KOR:{name:'Corea del Sur',rating:80}},clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),round:Math.round,formations:{'4-3-3':Array.from({length:11},(_,i)=>[i===0?'POR':'MC'])},clubFormSignal:()=>({scoring:1}),effective:()=>85,attrs:p=>state.playerData[p.id],save:()=>{saved=JSON.parse(JSON.stringify(state))},render(){},fetch(){throw Error('No hay conexión')}});
+ vm.runInContext(code+"\nstart()",ctx);
+ assert.equal(state.match.minute,0);
+ for(let i=1;i<=45;i++){const fn=timer;timer=null;assert.equal(typeof fn,'function');fn();assert.equal(state.match.minute,i)}
+ assert.equal(timer,null);
+ vm.runInContext('startSimulation()',ctx);
+ for(let i=46;i<=90;i++){const fn=timer;timer=null;assert.equal(typeof fn,'function');fn();assert.equal(state.match.minute,i)}
+ assert.equal(timer,null);
+ assert.equal(saved.match.minute,90);assert.equal(saved.match.fixture.op,'KOR');assert.equal(saved.match.lineup.length,11);
+ assert.ok(saved.match.events.length>=6);assert.ok(Number.isInteger(saved.match.gf));assert.ok(Number.isInteger(saved.match.ga));
+});
+
