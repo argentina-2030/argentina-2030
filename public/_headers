@@ -31,3 +31,6 @@
 /offline-sw.js
   Cache-Control: no-cache
   Service-Worker-Allowed: /
+
+/copa-2028.js
+  Cache-Control: no-cache
