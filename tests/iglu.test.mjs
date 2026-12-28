@@ -6,7 +6,7 @@ const source=fs.readFileSync(new URL('../public/game.js',import.meta.url),'utf8'
 const index=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const part=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)+a.length));
 const escape=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-test('Iglu displays only the shared Argentine chat and Convocatoria retains all proposal operations',()=>{
+test('Iglu displays the shared Argentine chat and links to all proposal operations',()=>{
  assert.equal((index.match(/data-page="iglu"/g)||[]).length,1);
  assert.doesNotMatch(index,/data-page="(?:chat|share)"/);
  assert.match(source,/btn\('Iglu','nav:iglu'/);
@@ -15,20 +15,20 @@ test('Iglu displays only the shared Argentine chat and Convocatoria retains all 
  const html=c.igluView();
  assert.match(html,/<h1>Iglu<\/h1>/);
  assert.match(html,/data-room="ARG"/);
- assert.match(html,/data-action="chatsend"/);
+ assert.match(html,/data-action="chatsend"/);assert.match(html,/data-action="nav:share"/);
  for(const action of ['whatsapp','sharelink','encryptmodal','readshare','sharefile'])assert.doesNotMatch(html,new RegExp('data-action="'+action+'"'));
  assert.doesNotMatch(html,/Propuestas recibidas/);
  const proposals=c.squadShareView();
  for(const action of ['whatsapp','sharelink','encryptmodal','readshare','sharefile'])assert.match(proposals,new RegExp('data-action="'+action+'"'));
  assert.match(proposals,/Propuestas recibidas · 1/);
  assert.match(proposals,/Propuesta guardada/);
- assert.match(proposals,/data-action="nav:squad"/);
+ assert.match(proposals,/data-action="nav:iglu"/);
  assert.match(html,/Chat público/);
  c.peer={kind:'list'};
  assert.doesNotMatch(c.igluView(),/Comparación/);
  assert.match(c.squadShareView(),/id="squad-comparison"/);
 });
-test('share navigates to the Convocatoria proposals; chat polling stays active in Iglu and the existing rival room',()=>{
+test('share navigates to the Iglu proposals; chat polling stays active in Iglu and the existing rival room',()=>{
  let calls=[],focus=0,room={dataset:{room:'ARG'},closest:()=>null};
  const c=vm.createContext({page:'home',spStop(){},drillExpanded:false,phaseState:()=>({}),render:()=>calls.push('render'),loadChat:()=>calls.push('chat'),focusSquadProposal:()=>focus++,window:{scrollTo(){}},$:(id)=>id==='#chat-room'?room:null});
  vm.runInContext(part('function go(p)','function modal(')+'\n'+part('function activeChatRoom()','document.addEventListener(\x27input\x27,e=>{if(![\x27chat-author\x27'),c);

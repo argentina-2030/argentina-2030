@@ -21,7 +21,7 @@ test('mobile navigation tracks the active page and preserves every secondary des
  const context=vm.createContext({page:'share',document:{body:{dataset:{}},querySelectorAll:()=>buttons},modal:(title,content)=>{menu=content}});
  vm.runInContext(part('function mobileMore()','function tacticsView()'),context);
  context.updateMobileNavigation();
- assert.equal(buttons[1]['aria-current'],'page');
+ assert.equal(buttons[4]['aria-current'],'page');assert.equal(buttons[1]['aria-current'],undefined);
  context.page='weekly';context.updateMobileNavigation();
  assert.equal(buttons[4]['aria-current'],'page');
  assert.equal(buttons[1]['aria-current'],undefined);
