@@ -1041,3 +1041,33 @@
  .squad-page .candidate-position-group .candidate-pick{min-height:46px}
  .squad-page .candidate-pick{min-height:44px;padding-top:3px;padding-bottom:3px}
 }
+
+/* Informe de partidos y relaciones de pase */
+.report-coach-grid,.report-pair-grid,.report-kpis,.arg-report-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.report-coach-grid>div,.report-pair-grid>div,.report-kpis>div{border:1px solid var(--line);border-radius:10px;padding:12px;background:#f5f8f9}
+.report-coach-grid p{margin:6px 0 0}.report-links{line-height:1.8}
+.report-select{display:flex;align-items:center;gap:10px}.report-select select{flex:1}
+.pass-hub{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2.4fr);align-items:center;gap:8px;margin:16px 0}
+.pass-hub-source{background:#174fa4;color:#fff;border-radius:10px;padding:12px;display:grid;gap:4px}
+.pass-hub-source small{opacity:.8}.pass-hub-targets{display:grid;gap:6px}
+.pass-hub-row{display:grid;grid-template-columns:minmax(16px,1fr) 28px minmax(85px,2.4fr);align-items:center;gap:5px}
+.pass-hub-edge{height:var(--edge);background:#2766aa;border-radius:99px;position:relative}
+.pass-hub-edge:after{content:'';position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-left:8px solid #2766aa;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.pass-hub-row span:last-child{border:1px solid var(--line);padding:7px;border-radius:8px}
+.report-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.report-two-col>div{min-width:0}
+.report-abp-maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.report-abp-pitch{--sp-color:#2463bd;aspect-ratio:1.3;min-height:120px}.observed-abp{margin:14px 0}.report-compact-table th,.report-compact-table td{padding:6px 8px}
+.arg-report-list,.report-pair-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.arg-report-card{display:grid;gap:7px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:13px;background:#eef6fb;color:#142d42;cursor:pointer}
+.arg-report-card strong{font-size:.85rem;color:#175e91}.arg-report-card b{font-size:1.1rem}.arg-report-card span,.arg-report-card small{font-size:.85rem}
+.report-pair-grid>div{display:grid;gap:7px}.report-pair-grid span{display:flex;justify-content:space-between;gap:8px}.report-pair-grid small{color:#5c7585}
+.arg-report-modal .report-kpis{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.report-kpis small,.report-kpis b{display:block}.report-kpis b{font-size:1.25rem}
+.report-pitches select{width:100%;margin-bottom:8px}.report-pitches .rival-study-pitch{max-width:none}
+.arg-network{position:relative}.arg-network-lines{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;z-index:1}
+.arg-network-node{border:0;background:transparent;padding:0;z-index:2}.arg-network-node i{background:#73c9ef!important;color:#102e43!important;border:1px solid white}.arg-network-node.substitute i{background:#e2e4e7!important;color:#233e51!important}.arg-network-node.selected i{outline:2px solid #ffd64f;outline-offset:2px}
+.report-pair-highlight{background:#eaf5fb;border-radius:10px;padding:12px;margin:12px 0}
+.report-edge-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-bottom:15px}.report-edge-list>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:7px 0}
+.report-matrix table{white-space:nowrap;font-size:.82rem}.report-matrix td,.report-matrix th{padding:5px 8px;text-align:center}.report-matrix th:first-child{text-align:left;position:sticky;left:0;background:#f5f8f9}.strong-pass{background:#b7ddf5}.medium-pass{background:#e7f3fb}
+.report-page{margin:8px 0;border-bottom:1px solid var(--line);padding:5px}.report-page pre{white-space:pre;overflow:auto;max-height:68vh;background:#f3f6f8;color:#233a48;padding:10px;font-size:12px;line-height:1.45}
+@media(max-width:680px){.report-two-col,.arg-report-list,.report-pair-grid{grid-template-columns:1fr}.report-coach-grid{grid-template-columns:1fr 1fr}.report-edge-list{grid-template-columns:1fr}.report-abp-maps{grid-template-columns:1fr 1fr}.report-pitches .rival-study-pitch{max-width:340px;margin:auto}.arg-report-card{min-height:75px}.report-pair-grid span{font-size:14px}.pass-hub{grid-template-columns:95px minmax(0,1fr)}}
+#modal:has(.arg-report-modal) .modal-box{width:min(1120px,calc(100vw - 40px));max-width:1120px}
+@media(max-width:680px){#modal:has(.arg-report-modal) .modal-box{width:100%;padding:12px}}

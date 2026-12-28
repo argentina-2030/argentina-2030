@@ -56,7 +56,7 @@ test('observed maps preserve roster identity, use historic shirts and never fill
   assert.equal(new Set(map.points.map(p=>p.id)).size,11);assert.equal(new Set(map.points.map(p=>p.number)).size,11);
   assert(map.points.every(p=>m.players.some(q=>q.id===p.id&&q.number===p.number)&&p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100));
  }
- assert(!data.rival.KOR['2026-09-24']);assert(japan.matches.every(m=>!data.rival.JPN?.[m.date]));
+ assert(!data.rival.KOR['2026-09-24']);assert.equal(Object.keys(data.rival.JPN).length,5);assert(!data.rival.JPN['2026-11-17']);for(const [date,map] of Object.entries(data.rival.JPN)){const m=japan.matches.find(q=>q.date===date);assert.equal(map.points.length,11);assert(map.points.every(p=>m.players.some(q=>q.id===p.id&&q.number===p.number)));}
  assert.equal(Object.keys(data.club).length,0);
 });
 
