@@ -135,5 +135,5 @@ test('rival video link opens the supplied Drive folder for Korea and Japan',()=>
  assert.match(link,/Informe y videos/);
  assert.match(ctx.rivalVideoLink('JPN'), /href="https:\/\/drive\.google\.com\/drive\/folders\/1a_cEnQ2DQwyIo4v5ILmxKU87zPE5wc1e"/);
  assert.equal(ctx.rivalVideoLink('BRA'),'');
- assert.match(game,/rivalChooser\(f\)\+rivalVideoLink\(f.op\)\+btn\('Plan de partido'/);
+ assert.match(game,/rivalChooser\(f\)\+rivalVideoLink\(f.op\)\+\(f.op!==.*?btn\('Balón parado','rivalabpopen:.*?\+btn\('Plan de partido'/);
 });

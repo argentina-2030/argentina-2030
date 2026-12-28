@@ -1025,7 +1025,7 @@ function rivalSamplePanel(op){
 }
 function rivalView(){let f=planContext();return (f.copaId?'<div class="row-actions" style="margin-bottom:14px">'+btn('Dossier Copa América · '+copaName(f.op),'copadossier:'+f.op,'primary')+'</div>':'')+normalRivalView()}
 function normalRivalView(){
- let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+rivalVideoLink(f.op)+btn('Plan de partido','nav:tactics','primary')+copaEntry('rival')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
+ let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+rivalVideoLink(f.op)+(f.op!=='TBD'?btn('Balón parado','rivalabpopen:'+f.op,'secondary'):'')+btn('Plan de partido','nav:tactics','primary')+copaEntry('rival')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
  if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+rivalClubPanel(f.op)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>')+(f.op!=='TBD'?rivalAnalysisSection(f.op)+rivalChatSection(f.op):'');
  if(rivalObservedOp!==f.op){rivalMatch=0;rivalObservedOp=f.op}
  let m=r.matches[Math.min(rivalMatch,r.matches.length-1)],ref=positionRef(f.op,m),updates=[...new Map([...(r.news||[]),...(reality.opponentUpdates||[]).filter(x=>x.op===f.op)].map(x=>[x.date+'|'+x.title,x])).values()].sort((a,b)=>b.date.localeCompare(a.date)),fed=r.federation||'JFA';
@@ -1064,16 +1064,33 @@ function rivalPlayStage(op,play){
  '<div class="sp-steps" role="list">'+play.steps.map((step,i)=>'<div role="listitem" class="sp-step'+(i===0?' active':'')+'" data-step="'+i+'">'+escape(step)+'</div>').join('')+'</div>'+
  '<div class="sp-controls"><button type="button" class="btn primary small" data-sp-control="play">▶ Reproducir</button><button type="button" class="btn secondary small" data-sp-control="reset">↻ Reiniciar</button><span class="note sp-time" aria-live="off">1 / '+play.steps.length+'</span></div></div>';
 }
+function rivalAbpPlayList(op,set,play){
+ const plays=set.plays||[];
+ return '<div class="abp-play-grid">'+['A favor','En contra'].map(side=>'<section><h4>'+side+'</h4>'+(plays.filter(p=>p.side===side).map(p=>'<button type="button" class="abp-play-button'+(play?.id===p.id?' selected':'')+'" data-action="rivalabpplay:'+escape(op)+':'+escape(p.id)+'" aria-pressed="'+(play?.id===p.id)+'"><b>'+escape(p.title)+'</b><small>'+escape(p.label+' · '+p.outcome)+'</small></button>').join('')||'<p class="note">Sin jugadas verificadas.</p>')+'</section>').join('')+'</div>';
+}
 function rivalSetPieces(op){
  const set=rivalStudy(op)?.setpiece,play=selectedRivalPlay(op);
- if(!set||!play)return '<h3>Balón parado</h3><p class="note">Todavía no hay acciones documentadas para este rival.</p>';
- return '<div class="rival-setpieces"><h3>Balón parado</h3><p class="sp-pattern"><b>Patrones observados</b> '+escape(set.pattern)+'</p><div class="sp-facts"><div><b>Lanzadores</b><p>'+escape(set.takers)+'</p></div><div><b>Rematadores</b><p>'+escape(set.targets)+'</p></div></div>'+
- observedAbpPanel(op)+'<div class="sp-clip"><label for="rival-sp-select">Jugada</label><select id="rival-sp-select" data-op="'+escape(op)+'">'+set.plays.map(p=>'<option value="'+escape(p.id)+'" '+(p.id===play.id?'selected':'')+'>'+escape(p.label+' · '+p.title)+'</option>').join('')+'</select><div class="sp-clip-heading"><div><h4>'+escape(play.title)+'</h4><small class="note">'+escape(play.label+' · '+play.side+' · '+play.outcome)+'</small></div>'+(play.url?sourceLink(play.url,'Ficha del partido'):'<small class="note">Fuente: Wyscout, p. 19</small>')+'</div><p>'+escape(play.description)+'</p>'+rivalPlayStage(op,play)+'</div></div>';
+ if(!set)return '<h3>Balón parado</h3><p class="note">Todavía no hay acciones documentadas para este rival.</p>';
+ return '<div class="rival-setpieces"><p class="sp-pattern"><b>Patrones observados</b> '+escape(set.pattern||'Sin patrón confirmado.')+'</p>'+
+ ('<div class="sp-facts"><div><b>Lanzadores · córners y tiros libres</b><p>'+escape(set.takers||'Sin datos comprobados.')+'</p></div><div><b>Rematadores y cabeceadores documentados</b><p>'+escape(set.targets||'Sin datos comprobados.')+'</p></div></div>')+
+ observedAbpPanel(op)+(play?'<h3>Jugadas documentadas</h3>'+rivalAbpPlayList(op,set,play)+'<div class="sp-clip" id="rival-abp-clip"><div class="sp-clip-heading"><div><h4>'+escape(play.title)+'</h4><small class="note">'+escape(play.label+' · '+play.side+' · '+play.outcome)+'</small></div>'+(play.url?sourceLink(play.url,'Ficha del partido'):'<small class="note">Fuente: Wyscout, p. 19</small>')+'</div><p>'+escape(play.description)+'</p>'+rivalPlayStage(op,play)+'</div>':'<p class="note">Todavía no hay secuencias de jugadas documentadas.</p>')+'</div>';
 }
 function rivalAnalysisSection(op){
- const brief=rivalStudy(op)?.brief||[];
- return '<details class="card pad rival-fold" id="rival-analysis-detail" data-op="'+escape(op)+'" '+(rivalAnalysisOpen.has(op)?'open':'')+'><summary>Balón parado</summary><div class="rival-fold-content">'+rivalSetPieces(op)+
- (brief.length?'<h3>Claves de juego</h3><ul class="rival-brief">'+brief.slice(0,4).map(a=>'<li><b>'+escape(a.title)+'.</b> '+escape(a.text)+' '+sourceLink(a.url,'Ficha')+(a.more?' · '+sourceLink(a.more,'Otra ficha'):'')+'</li>').join('')+'</ul>':'<p class="note">Sin otras observaciones comprobadas.</p>')+'</div></details>';
+ const brief=rivalStudy(op)?.brief||[],open=rivalAnalysisOpen.has(op);
+ return '<section class="card pad rival-fold rival-analysis" id="rival-analysis-detail" data-op="'+escape(op)+'"><button type="button" class="rival-abp-toggle" data-action="rivalabp:'+escape(op)+'" aria-expanded="'+open+'" aria-controls="rival-abp-panel"><span>Balón parado</span><span class="abp-toggle-symbol" aria-hidden="true">'+(open?'−':'+')+'</span></button><div class="rival-fold-content" id="rival-abp-panel" data-rival-abp-panel'+(open?'':' hidden')+'><h3>Balón parado · '+escape(loc(teams[op]?.name||op))+'</h3>'+rivalSetPieces(op)+
+ (brief.length?'<h3>Claves de juego</h3><ul class="rival-brief">'+brief.slice(0,4).map(a=>'<li><b>'+escape(a.title)+'.</b> '+escape(a.text)+' '+sourceLink(a.url,'Ficha')+(a.more?' · '+sourceLink(a.more,'Otra ficha'):'')+'</li>').join('')+'</ul>':'<p class="note">Sin otras observaciones comprobadas.</p>')+'</div></section>';
+}
+function toggleRivalAbp(op,forceOpen=false){
+ const root=document.getElementById('rival-analysis-detail');if(!root||root.dataset.op!==op)return;
+ const panel=root.querySelector('[data-rival-abp-panel]'),button=root.querySelector('.rival-abp-toggle');if(!panel||!button)return;
+ const open=forceOpen||panel.hidden;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));const symbol=button.querySelector('.abp-toggle-symbol');if(symbol)symbol.textContent=open?'−':'+';
+ if(open){rivalAnalysisOpen.add(op);root.scrollIntoView?.({block:'start',behavior:'smooth'})}else{rivalAnalysisOpen.delete(op);spStop(true)}
+}
+function selectRivalAbpPlay(op,id){
+ const root=document.getElementById('rival-analysis-detail');if(!root||root.dataset.op!==op||!rivalStudy(op)?.setpiece?.plays?.some(p=>p.id===id))return;
+ rivalPlaySelection.set(op,id);spStop(true);
+ const target=root.querySelector('.rival-setpieces');if(target)target.outerHTML=rivalSetPieces(op);
+ root.querySelector('#rival-abp-clip')?.scrollIntoView({block:'start',behavior:'smooth'});
 }
 function spPosition(points,t){
  const x=Math.max(0,Math.min(1,t))*(points.length-1),i=Math.min(points.length-2,Math.floor(x)),u=x-i;
@@ -1092,7 +1109,7 @@ function spPaint(stage,play,value){
 function spStop(reset=false){if(spPlayback.frame!=null)cancelAnimationFrame(spPlayback.frame);spPlayback.frame=null;spPlayback.running=false;spPlayback.last=0;if(reset){spPlayback.key='';spPlayback.value=0}}
 function spTick(now){
  const stage=document.querySelector('.sp-stage'),play=stage&&selectedRivalPlay(stage.dataset.op);
- if(!stage||!play||stage.dataset.playId!==spPlayback.key||!stage.closest('details')?.open){spStop();return}
+ if(!stage||!play||stage.dataset.playId!==spPlayback.key||stage.closest('[data-rival-abp-panel]')?.hidden!==false){spStop();return}
  if(spPlayback.last)spPlayback.value=Math.min(1,spPlayback.value+(now-spPlayback.last)/4800);
  spPlayback.last=now;
  if(spPlayback.value>=1)spStop();
@@ -1108,14 +1125,6 @@ document.addEventListener('click',e=>{
  if(spPlayback.value>=1)spPlayback.value=0;
  spPlayback.running=true;spPlayback.last=0;spPaint(stage,play,spPlayback.value);spPlayback.frame=requestAnimationFrame(spTick);
 });
-document.addEventListener('change',e=>{if(e.target.id==='rival-sp-select'){
- const op=e.target.dataset.op;if(!rivalStudy(op)?.setpiece?.plays.some(p=>p.id===e.target.value))return;
- rivalPlaySelection.set(op,e.target.value);spStop(true);
- const target=e.target.closest('.rival-setpieces');if(target)target.outerHTML=rivalSetPieces(op);
-}});
-document.addEventListener('toggle',e=>{if(e.target.id==='rival-analysis-detail'){
- const op=e.target.dataset.op;if(e.target.open)rivalAnalysisOpen.add(op);else{rivalAnalysisOpen.delete(op);spStop(true)}
-}},true);
 document.addEventListener('change',e=>{if(e.target.id==='rival-match'){rivalMatch=Number(e.target.value);render()}});
 
 function pitchHTML(){return boardHTML('attack')}
@@ -2055,6 +2064,7 @@ function nextCycle(){if(!state.stageDone||state.done)return;state.history.push({
 function pick(i,id){if(!matchSquad().includes(id))return;const ids=state.match?matchLineup():state.lineup;let old=ids[i],p=player(id);if((formations[state.formation][i][0]==='POR')!==(p.group==='GK'))return notify('Posición no compatible.');if(state.match){if(state.match.minute===90||state.match.subs>=5||state.match.used.includes(id))return notify('Este cambio no es posible.');keepSimulationXI();ids[i]=id;state.match.used.push(id);state.match.subs++;event(state.match,state.match.minute,'sub','Entra '+p.name+' por '+player(old).name+'.')}else{let j=ids.indexOf(id);if(j>=0)ids[j]=old;ids[i]=id}if(old&&old!==id){for(const phase of phases){const b=(state.match?state.match.boards:boardsFor())[phase];if(b?.[old]&&!b[id])b[id]={...b[old]}}}closeModal();render();notify(state.match?'Cambio realizado.':'Once actualizado.')}
 function settings(){modal('Configuració','<div class="settings-field"><label for="manager-input">Nom del seleccionador</label><input id="manager-input" value="'+escape(state.manager)+'" maxlength="40"></div>'+btn('Desar nom','savename','primary block')+'<p class="note" style="margin:16px 0">La partida es desa en aquest navegador. Si esborres les dades del navegador, es perdrà el progrés.</p><div class="row-actions">'+btn('Exportar partida','export')+btn('Importar partida','import')+'</div><input type="file" id="import-file" accept="application/json" hidden><hr style="margin:20px 0;border:0;border-top:1px solid var(--line)">'+btn('Reiniciar simulación · conservar trabajo','restartsimconfirm','secondary block')+btn('Borrar toda la partida','resetconfirm','danger block')+'<p class="note" style="margin-top:12px">Simulación independiente y no oficial. No afiliada a la AFA ni a FIFA.</p>')}
 function handle(action){const [a,b,c]=action.split(':');if(a.startsWith('copa'))return copaActions(a,b);switch(a){
+case 'rivalabp':toggleRivalAbp(b);break;case 'rivalabpopen':toggleRivalAbp(b,true);break;case 'rivalabpplay':selectRivalAbpPlay(b,c);break;
 case 'mobilemore':mobileMore();break;
 case 'mobilego':closeModal();if(b==='offline')offlineModal();else if(b==='settings')settings();else go(b);break;
 case 'boardplayer':if(page==='tactics')pitchPicker(b,Number(c));break;
@@ -2643,7 +2653,7 @@ function dailySummary(){
  return '<div class="daily-status"><div><strong>Actualización diaria</strong><small>Informe editorial: '+escape(reality.reviewed||reality.updated)+' · Estadísticas compartidas: '+escape(date)+'</small></div><span class="badge '+(n?'green':'yellow')+'">'+n+'/'+total+' fichas consultadas</span></div><p class="note">Consulta de partidos finalizados cada 10 minutos; revisión de fichas completa al cierre del día. Una ficha sin actualizar queda pendiente; no se inventan estadísticas, lesiones ni altas.</p>';
 }
 function dailyUpdates(){return dailySummary()+currentArgentinaPanel()+block('Agenda de clubes y actuaciones',activityToday(),btn('Ver seguimiento','nav:scouting','secondary small'))+block('Disponibilidad y lesiones',[...new Set([...Object.keys(reality.availability||{}),...Object.keys(clubCurrent.arg||{}).filter(id=>clubCurrent.arg[id].availability)])].map(id=>[id,player(id)?availabilityOf(player(id)):null]).filter(([id,n])=>n&&player(id)&&isPriority(player(id))).map(([id])=>'<article class="activity-row"><div><button class="text-player" data-action="profile:'+escape(id)+'"><b>'+escape(player(id).name)+'</b></button>'+availabilityPanel(player(id))+'</div></article>').join('')||'<p class="note">No hay partes documentados incorporados en esta revisión. No equivale a que todos estén disponibles.</p>')}
-function refreshVisibleData(){updateShell();if(page==='rival'&&(spPlayback.running||document.activeElement?.closest('#chat-room,.rival-setpieces')))return;if($('#modal').hidden&&(page==='home'||page==='news'||page==='competition'||page==='rival'||page==='minutes'||page==='history'))render();else if(page==='squad'&&$('#player-table')&&!squadDrag)refreshSquadCandidates();else if(page==='scouting'&&$('#scout-table'))$('#scout-table').innerHTML=scoutTable();}
+function refreshVisibleData(){updateShell();if(page==='rival'&&(spPlayback.running||document.activeElement?.closest('#chat-room,.rival-analysis')||document.querySelector('#rival-abp-panel:not([hidden])')))return;if($('#modal').hidden&&(page==='home'||page==='news'||page==='competition'||page==='rival'||page==='minutes'||page==='history'))render();else if(page==='squad'&&$('#player-table')&&!squadDrag)refreshSquadCandidates();else if(page==='scouting'&&$('#scout-table'))$('#scout-table').innerHTML=scoutTable();}
 function mergeEditorial(b){
  if(!b?.reviewed||b.reviewed<(reality.reviewed||reality.updated)||!Array.isArray(b.news)||!Array.isArray(b.activity))return;
  const merge=(a,x)=>Array.from(new Map([...a,...x].map(n=>[n.id,n])).values());

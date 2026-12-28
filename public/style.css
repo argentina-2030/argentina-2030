@@ -1092,3 +1092,27 @@
 /* Matchday live: same controls and timing on desktop, touch and offline. */
 .sim-live-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:13px;align-items:start}.sim-score-card{grid-column:1;padding:20px;background:#142e43;color:white;display:grid;gap:12px}.sim-event-card{grid-column:1;grid-row:2 / span 2}.sim-stat-card{grid-column:2;grid-row:1 / span 2}.sim-decisions{grid-column:2;grid-row:3}.sim-clock-row{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#d9edf9}.sim-clock-row b{font-size:22px;font-variant-numeric:tabular-nums}.sim-status{color:#acddbd;font-weight:700;font-size:13px}.sim-scoreline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center}.sim-scoreline>div{min-width:0;display:grid;justify-items:center;gap:6px;font-size:15px;line-height:1.1}.sim-scoreline .team-symbol{width:48px;height:48px}.sim-scoreline strong{font-size:clamp(40px,7vw,72px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}.sim-track{height:9px;position:relative;border-radius:8px;background:#ffffff27;overflow:hidden}.sim-track i{display:block;height:100%;background:#a4d7ef;transition:width .16s linear}.sim-track b{position:absolute;left:50%;width:2px;top:0;bottom:0;background:white}.sim-minutes{display:flex;justify-content:space-between;font-size:11px;color:#d1e2eb;margin-top:5px}.sim-controls{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:8px}.sim-controls .btn{min-height:44px;white-space:nowrap;padding:9px 12px}.sim-controls .btn.block{grid-column:1/-1}.sim-speed{display:flex;align-items:center;justify-content:space-between;gap:8px}.sim-speed label{display:flex;align-items:center;gap:6px;font-size:13px;color:#d0e2eb}.sim-speed select{color:#142e43;max-width:135px;border-radius:6px;padding:6px}.sim-speed .btn{min-height:36px}.sim-events{max-height:340px;min-height:160px;overflow:auto;overscroll-behavior:contain}.sim-decisions summary{cursor:pointer;font-size:17px;padding:6px 0}.sim-decisions details[open] summary{margin-bottom:12px}.sim-pens{text-align:center;font-weight:bold}
 @media(max-width:760px){.sim-live-layout{grid-template-columns:1fr;gap:10px}.sim-score-card,.sim-event-card,.sim-stat-card,.sim-decisions{grid-column:1;grid-row:auto}.sim-score-card{padding:13px;gap:10px}.sim-scoreline .team-symbol{width:38px;height:38px}.sim-scoreline>div{font-size:12px}.sim-scoreline strong{font-size:51px}.sim-events{max-height:210px;min-height:110px}.sim-controls .btn{font-size:13px;padding:8px 9px}.sim-clock-row b{font-size:19px}.sim-stat-card .compare-stat{margin:6px 0}.sim-event-card,.sim-stat-card,.sim-decisions{padding:13px}}
+
+
+/* Rival set-piece workbench: explicit accessible disclosure, no native summary dependency. */
+.rival-analysis{scroll-margin-top:20px}
+.rival-abp-toggle{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:transparent;text-align:left;color:#16364a;font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding:0}
+.rival-abp-toggle:focus-visible{outline:3px solid #80bcdf;outline-offset:4px;border-radius:6px}
+.abp-toggle-symbol{font-size:25px;color:#52778d;font-weight:500}
+.rival-analysis [hidden]{display:none!important}
+.abp-breakdown{margin:12px 0 18px;min-width:0}
+.abp-breakdown h4,.abp-play-grid h4{margin:16px 0 8px;font-size:16px;color:#183b50}
+.abp-kpi-grid,.abp-target-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.abp-kpi-grid>div,.abp-target-card{background:#eff4f6;border:1px solid #dce7eb;border-radius:9px;padding:12px;min-width:0;display:grid;gap:4px}
+.abp-kpi-grid strong,.abp-target-card strong{font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:#244f67}
+.abp-kpi-grid small,.abp-target-card small{font-size:12px;color:#536975}
+.abp-target-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.abp-side-grid,.abp-play-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.abp-side-card{border:1px solid #dce7eb;border-radius:9px;padding:11px;background:#f7fafb;min-width:0}
+.abp-side-card h5{margin:0 0 10px;font-size:14px;color:#365a6c}
+.abp-bar-row{display:grid;grid-template-columns:minmax(100px,1.4fr) minmax(45px,1fr) 25px;align-items:center;gap:9px;margin:7px 0;font-size:13px}
+.abp-bar-row>i{height:9px;display:block;background:#dfe8ed;border-radius:20px;overflow:hidden}
+.abp-bar-row>i>b{display:block;background:#3685aa;height:100%;border-radius:20px}.abp-bar-row>strong{text-align:right}
+.abp-play-grid{margin:0 0 12px}.abp-play-button{display:grid;gap:3px;text-align:left;width:100%;padding:10px 12px;border:1px solid #dce7eb;background:#fff;border-radius:8px;margin:0 0 6px;color:#183b50;cursor:pointer;min-height:48px}.abp-play-button small{font-size:12px;color:#58717f}.abp-play-button.selected{background:#e0f0f9;border-color:#6aa9ca}.abp-play-button:focus-visible{outline:3px solid #80bcdf;outline-offset:2px}
+#rival-abp-clip{scroll-margin-top:20px}
+@media(max-width:680px){.rival-analysis,#rival-abp-clip{scroll-margin-top:90px}.abp-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.abp-side-grid,.abp-play-grid{grid-template-columns:1fr}.abp-target-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.abp-target-card{padding:8px;overflow-wrap:anywhere}.abp-target-card b{font-size:12px}.abp-target-card strong{font-size:22px}}
