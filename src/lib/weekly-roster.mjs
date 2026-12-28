@@ -1119,7 +1119,7 @@ export default [
   {
     "id": "juvenil_brian_gutierrez",
     "name": "Brian Gutiérrez",
-    "y": null,
+    "y": 2007,
     "slug": "brian-gutierrez"
   },
   {

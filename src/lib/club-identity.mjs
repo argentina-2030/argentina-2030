@@ -2,7 +2,7 @@
 // partial names (e.g. Madrid, Manchester, or a parent club and its reserve team).
 const normalize=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const aliases={
- 'coventry':'coventry city','tottenham hotspur':'tottenham','spurs':'tottenham','brighton and hove albion':'brighton','brighton hove albion':'brighton',
+ 'torque':'montevideo city torque','city torque':'montevideo city torque','coventry':'coventry city','tottenham hotspur':'tottenham','spurs':'tottenham','brighton and hove albion':'brighton','brighton hove albion':'brighton',
  'newcastle united':'newcastle','ipswich':'ipswich town','hull':'hull city','man utd':'manchester united','man city':'manchester city',
  'atletico de madrid':'atletico madrid','atletico madrid':'atletico madrid','internazionale milano':'inter','inter milan':'inter','internazionale':'inter',
  'olympique lyonnais':'lyon','olympique lyon':'lyon','olympique de marseille':'marseille','olympique marseille':'marseille',

@@ -10,6 +10,7 @@ const ctx=vm.createContext({window:{},document:{addEventListener(){}},escape,loc
 vm.runInContext(read('reality.js'),ctx);
 vm.runInContext(data,ctx);
 vm.runInContext(read('position-data.js'),ctx);
+vm.runInContext(read('rival-abp.js'),ctx);
 vm.runInContext('const positionData=window.ARG_POSITION_DATA;',ctx);
 vm.runInContext(part('function rivalDossier(op)',"if(typeof document!=='undefined')document.addEventListener('change',e=>{if(e.target.id==='rival-passer')"),ctx);
 vm.runInContext(part('// Compact public scouting;',"document.addEventListener('change',e=>{if(e.target.id==='rival-match')"),ctx);
@@ -57,4 +58,10 @@ test('explicit set-piece disclosure opens, persists in render, closes, and handl
  ctx.toggleRivalAbp('JPN');assert.equal(panel.hidden,false);
  ctx.toggleRivalAbp('KOR');assert.equal(panel.hidden,true);
  assert.match(js,/case 'rivalabp':toggleRivalAbp\(b\)/);assert.match(js,/case 'rivalabpplay':selectRivalAbpPlay\(b,c\)/);
+});
+
+test('The same tactical map renders and changes tabs for every rival',()=>{
+ const h=ctx.rivalAbpMapView('KOR');assert.match(h,/abp-atlas-field/);assert.match(h,/Son Heung-min/);assert.match(h,/Desde la derecha/);assert.match(h,/Kim Min-jae/);assert.match(h,/data-action="rivalabpmap:KOR:free"/);
+ const j=ctx.rivalAbpMapView('JPN');assert.match(j,/Junya Ito/);assert.match(j,/Koki Ogawa/);assert.match(j,/abp-atlas-player head/);
+ const box={outerHTML:''};ctx.document.getElementById=()=>({dataset:{op:'JPN'},querySelector:()=>box});ctx.selectRivalAbpMap('JPN','free');assert.match(box.outerHTML,/Shio Fukuda/);assert.match(box.outerHTML,/rivalabpmap:JPN:free" aria-pressed="true"/);
 });
