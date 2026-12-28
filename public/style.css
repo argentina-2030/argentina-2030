@@ -908,3 +908,56 @@
  .training-focus:not(.expanded) .drill-palette{gap:5px;flex-wrap:wrap}
  .training-focus:not(.expanded) .drill-swatch{width:32px;height:32px}
 }
+
+/* Direct touch editing: keep visual tokens compact but their touch targets forgiving. */
+.touch-board-hint,.candidate-header .position-chips,.mobile-lineup-slot{display:none}
+.squad-free-pitch:not(.readonly-map) .squad-token-label b{pointer-events:auto;cursor:grab}
+.position-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin}
+.position-chips button{flex:1 0 auto;min-height:44px;background:#f4f7f8;color:#35596b;border:1px solid #d2e0e5;border-radius:9px;font-size:12px;font-weight:750;padding:6px 11px}
+.position-chips button[aria-pressed=true]{background:#17445d;color:#fff;border-color:#17445d}
+.pitch-picker{display:grid;gap:10px;min-width:0}
+.pitch-picker-current{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#e9f4fa;border:1px solid #cee0eb;padding:10px;border-radius:10px}
+.pitch-picker-list{min-width:0}
+.pitch-picker-list h3{font-size:13px;color:#456879;padding:7px 2px;margin:6px 0}
+.pitch-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pitch-pick-player{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;min-height:64px;padding:10px 9px;border:1px solid #d9e4e8;background:#fff;border-radius:10px;color:#142e43}
+.pitch-pick-player span{display:grid;min-width:0;gap:4px}
+.pitch-pick-player b{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.pitch-pick-player small{font-size:11px;color:#526b7a;line-height:1.2}
+.pitch-pick-player strong{font-size:19px;color:#176c8c}
+.pitch-pick-player.current{background:#e3f0f8;border-color:#a4d0e6;opacity:1}
+.drill-board .drill-token b,.free-pitch .board-token b{pointer-events:auto}
+.drill-board:not(.draw-mode) .drill-token,.free-pitch .board-token,.squad-token-label{ -webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media(max-width:760px),(pointer:coarse){
+ .squad-page .touch-board-hint,.mobile-plan-body .touch-board-hint{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 9px;font-size:11px;color:#426276;line-height:1.2}
+ .squad-page .squad-free-pitch{height:clamp(340px,92vw,490px)}
+ .squad-page .candidate-header .candidate-position-control{display:none}
+ .squad-page .candidate-header .position-chips{display:flex}
+ .squad-page .candidate-position-group .candidate-pick{min-height:52px}
+ .mobile-plan-body .board-touch-hint{order:3}
+ .mobile-plan-body .board-card .free-pitch-container{order:4}
+ .mobile-plan-body .board-card .rival-board-toolbar{order:5}
+ .mobile-plan-body .free-pitch,.training-focus .drill-board,.squad-page .squad-free-pitch{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+ .mobile-plan-body .board-token.dragging,.training-focus .drill-token.dragging,.squad-free-token.dragging{z-index:30}
+ .mobile-lineup-slot{display:flex;position:absolute;z-index:4;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;flex-direction:column;background:#0c342d99;color:#fff;border:1.5px dashed #daf4e5;touch-action:manipulation;padding:0;gap:0}
+ .mobile-lineup-slot strong{font-size:20px;line-height:1}
+ .mobile-lineup-slot small{font-size:10px;font-weight:700}
+ .free-pitch .board-token{min-height:42px}
+ .horizontal-pitch .board-token{min-height:35px}
+ .squad-page .squad-token-label{min-height:26px}
+ .squad-page .squad-token-label b{font-size:11px;bottom:26px}
+ .squad-page .squad-token-label i{width:15px;height:15px}
+}
+@media(max-width:760px){
+ #modal:has(.pitch-picker){align-items:flex-end;padding:0}
+ #modal:has(.pitch-picker) .modal-box{width:100%;max-width:100%;margin:0;border-radius:20px 20px 0 0;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px));max-height:85dvh;overflow-y:auto}
+ #modal:has(.pitch-picker) .section-header{position:sticky;top:-16px;background:white;z-index:2;padding:7px 0}
+ .pitch-picker .position-chips{position:sticky;top:44px;background:white;z-index:1}
+ .pitch-picker-current .btn{font-size:12px}
+}
+@media print{.touch-board-hint,.mobile-lineup-slot,.position-chips{display:none!important}}
+.drill-board.draw-mode .drill-token b{pointer-events:none}
+.drill-player-pick{background:transparent;border:0;padding:5px 2px;min-width:0;flex:1;min-height:39px;text-align:left;color:inherit;display:grid;gap:3px}
+.drill-player-pick b{font-size:13px;line-height:1.2}
+.drill-player-pick small{font-size:11px;color:#657785}
+@media(max-width:760px),(pointer:coarse){.training-touch-hint{display:block;padding:6px 10px;font-size:11px;color:#426276}.drill-player-pick{min-height:44px}}
