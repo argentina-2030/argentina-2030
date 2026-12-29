@@ -33,7 +33,8 @@ test('standalone hosted route, explicit offline cache, and plan disclosure integ
 test('downloadable full app embeds scripts without replacement-string corruption',()=>{
  if(!fs.existsSync('public/Argentina-2030.html'))execFileSync(process.execPath,['scripts/build.mjs']);
  const h=fs.readFileSync('public/Argentina-2030.html','utf8'),scripts=[...h.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)];
- assert.equal(scripts.length,10);assert.match(h,/ARG_POSITION_DATA\.argentinaReportPages/);for(const m of scripts)assert.doesNotThrow(()=>new vm.Script(m[1]));
+ const index=fs.readFileSync('public/index.html','utf8'),expected=[...index.matchAll(/<script src="[^"]+"><\/script>/g)].length;
+ assert.equal(scripts.length,expected);assert.doesNotMatch(h,/<script src=/);assert.match(h,/ARG_ABP_STATIC/);assert.match(h,/Patrones de córner · Corea del Sur/);assert.match(h,/ARG_POSITION_DATA\.argentinaReportPages/);for(const m of scripts)assert.doesNotThrow(()=>new vm.Script(m[1]));
 });
 test('all marks can be selected and translated without changing their shape, even at the pitch edge',()=>{
  for(const b of sp.collection()){
