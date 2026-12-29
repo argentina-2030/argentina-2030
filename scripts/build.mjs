@@ -2,6 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import '../public/setpieces.js';
+// Compile the small workflow extension into the existing game's private closure.
+const gamePath='public/game.js',workflowStart='/* BEGIN GENERATED GAME WORKFLOW EXTENSION */',workflowEnd='/* END GENERATED GAME WORKFLOW EXTENSION */';
+let game=fs.readFileSync(gamePath,'utf8');
+const marker='\n})();\n\nif(typeof document';
+const start=game.indexOf(workflowStart);
+if(start!==-1){const end=game.indexOf(workflowEnd,start);if(end<0)throw Error('Incomplete workflow extension');game=game.slice(0,start-(game[start-1]==='\n'?1:0))+game.slice(end+workflowEnd.length);}
+if(!game.includes(marker))throw Error('Game closure marker missing');
+game=game.replace(marker,()=> '\n'+workflowStart+'\n'+fs.readFileSync('scripts/game-workflow-extension.js','utf8')+'\n'+workflowEnd+marker);
+fs.writeFileSync(gamePath,game);
 let html=fs.readFileSync('public/index.html','utf8');
 // Normalize online versioned asset URLs before embedding the same code offline.
 html=html.replace(/(\.(?:css|js))\?v=[\w.-]+(?=")/g,'$1');
