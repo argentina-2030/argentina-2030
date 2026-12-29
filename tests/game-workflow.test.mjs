@@ -52,7 +52,7 @@ test('custom drills do not get extra fichas simply because the squad grew, and c
 });
 test('workflow is compiled into online and standalone builds exactly once',()=>{
  assert.equal((game.match(/BEGIN GENERATED GAME WORKFLOW EXTENSION/g)||[]).length,1);
- assert.match(read('public/index.html'),/game\.js\?v=cf68/);
+ assert.match(read('public/index.html'),/game\.js\?v=cf69/);
  assert.match(read('public/Argentina-2030.html'),/function synchronizeTrainingRoster\(/);
 });
 test('Trayectoria contains an explicit Partidos anteriores entry for the three imported Wyscout reports',()=>{
@@ -64,4 +64,29 @@ test('Trayectoria contains an explicit Partidos anteriores entry for the three i
  context.page='minutes';assert.match(context.argentinaOverview(),/análisis post Mundial/);
  assert.match(game,/followTabs\('history'\)\+argentinaOverview\(\)/);
  assert.match(read('public/Argentina-2030.html'),/function syncStoredPlans\(/);
+});
+
+test('Argentina match reports show eleven nominal starters, the measured map, pass network, and specific SofaScore links without fabricated ratings',()=>{
+ const d=vm.createContext({window:{}});
+ for(const f of ['reality.js','rival-scout.js','position-data.js','argentina-reports.js'])vm.runInContext(read('public/'+f),d);
+ const rs=d.window.ARG_POSITION_DATA.argentinaReports;
+ const ctx=vm.createContext({escape:String,sourceLink:(url,label)=>'<a href="'+url+'">'+label+'</a>',fieldLines:()=>'<div class="field"></div>',argentinaReports:()=>rs,
+ argentinaReportBody:()=>'<div class="arg-report-modal"><h3>Posiciones y mapa de pases</h3><div></div><div class="report-pair-highlight">original</div></div>',
+ argentinaReportPositionMap:()=>'<div data-wyscout-map></div>',argentinaNetwork:()=>'<div data-pass-map></div>',
+ followTabs:()=>'<nav></nav>',rivalView:()=>'<div class="row-actions rival-actions">',rivalClubPanel:()=>'<section>club</section>',copaDossierView:()=>'<div class="row-actions">Sin coordenadas de seguimiento registradas.</div>',rivalMatchPanel:()=>'<div class="rival-map-empty"><p>Sin posiciones promedio comprobadas para este encuentro.</p></div><div class="rival-match-details">',profileModal:()=>{},weeklyTeam:'ARG',planContext:()=>({op:'KOR'})});
+ vm.runInContext(source.slice(source.indexOf('// BEGIN ARGENTINA REPORT VIEWS')),ctx);
+ for(const m of rs){
+  ctx.m=m;const points=vm.runInContext('argStartingPoints(m)',ctx);
+  assert.equal(points.length,11);assert.deepEqual(Array.from(points,p=>p.number).sort((a,b)=>a-b),Array.from(m.points.filter(p=>p.starter),p=>p.number).sort((a,b)=>a-b));
+  const html=vm.runInContext('argentinaReportBody(m)',ctx);
+  assert.match(html,/arg-starting-pitch/);assert.match(html,/data-wyscout-map/);assert.match(html,/data-pass-map/);assert.match(html,/sofascore.com\/es\/football\/match\//);
+  assert.match(html,/arg-report-match-selector/);assert.match(html,/report-pair-highlight/);
+  assert.equal(html.includes('9.4'),m.date==='2026-11-18');
+ }
+ assert.match(vm.runInContext('followTabs("weekly")',ctx),/sofa-follow-team/);
+ assert.match(vm.runInContext('rivalMatchPanel({},"KOR",{date:"2026-09-24"},"KFA")',ctx),/ecuador-south-korea\/KUbshVb/);
+ assert.doesNotMatch(vm.runInContext('rivalMatchPanel({},"KOR",{date:"2026-09-24"},"KFA")',ctx),/Sin posiciones promedio/);
+ assert.match(vm.runInContext('copaDossierView({},"USA")',ctx),/usa\/4724/);
+ assert.match(vm.runInContext('sofaTeamUrl("GUF")',ctx),/french-guiana\/52906/);
+ assert.match(read('public/Argentina-2030.html'),/function argStartingPitch\(/);
 });

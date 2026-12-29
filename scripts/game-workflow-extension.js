@@ -170,3 +170,122 @@ if(typeof document!=='undefined'){
  if(synchronizeTrainingRoster())workflowSave();synchronizeSetPieceRoster();
  mountLatestStartingXI();
 }
+
+// BEGIN ARGENTINA REPORT VIEWS AND SOFASCORE SOURCE
+// A verified link is not an API feed. Keep provider observations separate
+// from the game parameters and existing Wyscout data.
+const SOFA_TEAMS={
+ ARG:['Argentina','argentina/4819'],KOR:['Corea del Sur','south-korea/4735'],JPN:['Japón','japan/4770'],
+ BRA:['Brasil','brazil/4748'],URU:['Uruguay','uruguay/4725'],COL:['Colombia','colombia/4820'],ECU:['Ecuador','ecuador/4757'],
+ PAR:['Paraguay','paraguay/4789'],VEN:['Venezuela','venezuela/4722'],CHI:['Chile','chile/4754'],PER:['Perú','peru/4790'],BOL:['Bolivia','bolivia/4746'],
+ USA:['Estados Unidos','usa/4724'],MEX:['México','mexico/4781'],CAN:['Canadá','canada/4752'],PAN:['Panamá','panama/5164'],
+ CRC:['Costa Rica','costa-rica/4756'],JAM:['Jamaica','jamaica/4769'],HON:['Honduras','honduras/4827'],HAI:['Haití','haiti/7229'],
+ CUW:['Curazao','curacao/55827'],GUA:['Guatemala','guatemala/5163'],CUB:['Cuba','cuba/4824'],GUY:['Guyana','guyana/22113'],
+ LCA:['Santa Lucía','saint-lucia/21820'],VIN:['San Vicente y las Granadinas','saint-vincent-and-the-grenadines/21821'],
+ ARU:['Aruba','aruba/21806'],PUR:['Puerto Rico','puerto-rico/21818'],NCA:['Nicaragua','nicaragua/21817'],
+ GUF:['Guayana Francesa','french-guiana/52906'],DOM:['República Dominicana','dominican-republic/21813'],
+ SLV:['El Salvador','el-salvador/4825'],SUR:['Surinam','suriname/21822'],TRI:['Trinidad y Tobago','trinidad-and-tobago/5162'],
+ SAU:['Arabia Saudita','saudi-arabia/4834'],BFA:['Burkina Faso','burkina-faso/4749']
+};
+const SOFA_BASE='https://www.sofascore.com/es/football/';
+const SOFA_ARG_MATCHES={
+ '2026-10-04':'argentina-burkina-faso/ZUbsuWb','2026-11-14':'argentina-uruguay/AUbsuWb','2026-11-18':'argentina-costa-rica/gVbsuWb'
+};
+const SOFA_RIVAL_MATCHES={
+ KOR:{'2026-11-17':'qatar-south-korea/KUbsRVb','2026-11-13':'saudi-arabia-south-korea/KUbsJWb','2026-10-06':'south-korea-uzbekistan/yUbsKUb','2026-10-02':'south-korea-venezuela/xUbsKUb','2026-09-28':'south-korea-uruguay/AUbsKUb','2026-09-24':'ecuador-south-korea/KUbshVb'},
+ JPN:{'2026-11-14':'japan-brazil/YUbsvVb','2026-11-17':'paraguay-japan/vVbsOVb','2026-10-05':'new-zealand-japan/vVbsJVb','2026-10-01':'japan-ecuador/hVbsvVb','2026-09-28':'japan-venezuela/xUbsvVb','2026-09-24':'japan-uruguay/AUbsvVb'},
+ URU:{'2026-11-14':SOFA_ARG_MATCHES['2026-11-14']},CRC:{'2026-11-18':SOFA_ARG_MATCHES['2026-11-18']}
+};
+const SOFA_PLAYERS={nico_paz:'nico-paz/1171451',julian_alvarez:'julian-alvarez/944656',mastantuono:'franco-mastantuono/1403559',enzo:'enzo-fernandez/974505',perrone:'maximo-perrone/1086286'};
+function sofaTeamUrl(id){return SOFA_TEAMS[id]?SOFA_BASE+'team/'+SOFA_TEAMS[id][1]:''}
+function sofaMatchUrl(id,m){
+ const exact=SOFA_RIVAL_MATCHES[id]?.[m?.date];if(exact)return SOFA_BASE+'match/'+exact;
+ for(const url of [m?.positionUrl,m?.url,m?.lineupSource]){if(typeof url==='string'&&/^https:\/\/(?:www\.)?sofascore\.com\/(?:es(?:-la)?\/)?football\/match\//.test(url))return url}
+ return '';
+}
+function sofaPill(url,label){return url?'<a class="sofa-source-pill" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' ↗</a>':''}
+function sofaTeamStrip(id){const url=sofaTeamUrl(id);return url?'<div class="sofa-source-strip"><span><b>SofaScore · '+escape(SOFA_TEAMS[id][0])+'</b><small>Partidos, plantel, notas y estadísticas en la fuente.</small></span>'+sofaPill(url,'Abrir seguimiento')+'</div>':''}
+let sofaFollowTeam='';
+function sofaFollowSelector(active){
+ const selected=sofaFollowTeam||((active==='weekly'&&SOFA_TEAMS[weeklyTeam])?weeklyTeam:'ARG');
+ return '<div class="sofa-source-strip sofa-follow-strip"><div><strong>SofaScore</strong><small>Actualidad y rendimiento · consulta en línea</small></div><label class="sofa-select-label"><select id="sofa-follow-team" aria-label="Selección en SofaScore">'+Object.entries(SOFA_TEAMS).sort((a,b)=>a[0]==='ARG'?-1:b[0]==='ARG'?1:a[1][0].localeCompare(b[1][0],'es')).map(([id,p])=>'<option value="'+id+'" '+(id===selected?'selected':'')+'>'+escape(p[0])+'</option>').join('')+'</select></label><a id="sofa-follow-open" class="sofa-source-pill" href="'+escape(sofaTeamUrl(selected))+'" target="_blank" rel="noopener noreferrer">Abrir seguimiento ↗</a></div>';
+}
+const reportWithSofaFollow=followTabs;
+followTabs=function(active){return reportWithSofaFollow(active)+sofaFollowSelector(active)};
+const reportWithSofaRival=rivalView;
+rivalView=function(){const id=planContext().op;return reportWithSofaRival().replace('<div class="row-actions rival-actions">','<div class="row-actions rival-actions">'+sofaPill(sofaTeamUrl(id),'SofaScore'))};
+const reportWithSofaClub=rivalClubPanel;
+rivalClubPanel=function(op,report={}){return sofaTeamStrip(op)+reportWithSofaClub(op,report)};
+const reportWithSofaCopa=copaDossierView;
+copaDossierView=function(s,id){
+ return reportWithSofaCopa(s,id).replace('<div class="row-actions">','<div class="row-actions">'+sofaPill(sofaTeamUrl(id),'SofaScore'))
+ .replace('Sin planilla inicial registrada.', 'Consultar las alineaciones de los últimos partidos. '+sofaPill(sofaTeamUrl(id),'Partidos en SofaScore'))
+ .replace('Sin coordenadas de seguimiento registradas.', 'Consultar la ficha de cada partido: alineaciones, posiciones y rendimiento. '+sofaPill(sofaTeamUrl(id),'SofaScore'));
+};
+const reportWithSofaRivalMatch=rivalMatchPanel;
+rivalMatchPanel=function(r,op,m,fed){
+ const url=sofaMatchUrl(op,m),team=sofaTeamUrl(op),link=url||team;
+ let html=reportWithSofaRivalMatch(r,op,m,fed);
+ if(!link)return html;
+ const action=sofaPill(link,url?'Ficha del partido · SofaScore':'Partidos · SofaScore');
+ // Never replace missing measured coordinates with nominal formations.
+ // Make the provider immediately actionable instead of showing empty warnings.
+ const positions='<span>Posiciones, notas y rendimiento: consultar la ficha interactiva en SofaScore.</span>'+action;
+ html=html.replace('Sin posiciones promedio comprobadas para este encuentro.',positions)
+ .replace('Sin posiciones promedio registradas.',positions)
+ .replace('Sin alineación comprobada.','Consultar el once inicial en la ficha del encuentro. '+action)
+ .replace('Once documentado · disposición sin confirmar.','Once registrado · consultar disposición en SofaScore. '+action)
+ .replace('<div class="rival-match-details">','<div class="rival-match-details"><div class="sofa-match-actions">'+action+'</div>');
+ return html;
+};
+const reportWithSofaPlayer=profileModal;
+profileModal=function(id){
+ const result=reportWithSofaPlayer(id),path=SOFA_PLAYERS[id];
+ if(path&&typeof document!=='undefined')document.querySelector('#modal .modal-box .row-actions')?.insertAdjacentHTML('beforeend',sofaPill(SOFA_BASE+'player/'+path,'SofaScore · rendimiento'));
+ return result;
+};
+// Initial positions are the nominal formation in the Wyscout lineup page.
+// The measured/observed map and the pass matrix remain separate.
+const ARG_REPORT_FORMATIONS={
+ '2026-10-04':{shape:'4-4-2',rows:[[92,[23]],[72,[25,6,13,4]],[47,[16,8,20,18]],[18,[9,22]]]},
+ '2026-11-14':{shape:'4-3-3',rows:[[92,[12]],[72,[25,6,2,4]],[56,[14]],[43,[20,8]],[19,[11,9,18]]]},
+ '2026-11-18':{shape:'4-3-3',rows:[[92,[23]],[72,[33,25,6,19]],[56,[16]],[43,[20,8]],[19,[17,9,18]]]}
+};
+function argStartingPoints(m){
+ const form=ARG_REPORT_FORMATIONS[m.date],xs={1:[50],2:[33,67],3:[15,50,85],4:[12,37,63,88]};
+ if(!form)return [];
+ return form.rows.flatMap(([y,nums])=>nums.map((n,i)=>{const p=m.points.find(q=>q.number===n&&q.starter);return p?{...p,x:xs[nums.length][i],y}:null}).filter(Boolean));
+}
+function argReportShort(name){const aliases={'Lisandro Martínez':'Lisandro','Enzo Fernández':'Enzo','Alexis Mac Allister':'Mac Allister','Lautaro Martínez':'Lautaro','J. Álvarez':'Julián','E. Martínez':'Dibu'};return aliases[name]||name.replace(/^[A-Z]\. /,'')}
+function argStartingPitch(m){
+ const pts=argStartingPoints(m);
+ return '<div class="pitch rival-pitch rival-study-pitch arg-starting-pitch" data-arg-starting="'+m.date+'">'+fieldLines()+pts.map(p=>'<div class="rival-match-token arg-network-node '+(p.keeper?'arg-starting-gk':'')+'" style="left:'+p.x+'%;top:'+p.y+'%" title="'+escape(p.name)+'"><i>'+p.number+'</i><b>'+escape(argReportShort(p.name))+'</b></div>').join('')+'</div><p class="note">'+ARG_REPORT_FORMATIONS[m.date].shape+' · Formación nominal del informe Wyscout, no posiciones medidas.</p><div class="rival-number-legend">'+pts.map(p=>'<span><b>'+p.number+'</b>'+escape(p.name)+'</span>').join('')+'</div>';
+}
+const SOFA_ARG_COSTA_RICA=[
+ ['Nico Paz',9.4,'2 goles · 33/39 pases'],['Franco Mastantuono',9.1,'2 goles · 37/38 pases'],['Julián Álvarez',8.9,'2 goles · 4 pases clave'],['Alexis Mac Allister',8.2,'1 gol · 76/85 pases'],['Máximo Perrone',7.7,'2 asistencias · 101/105 pases']
+];
+function argSofaMatchPanel(m){
+ const path=SOFA_ARG_MATCHES[m.date];if(!path)return '';
+ const ratings=m.date==='2026-11-18'?'<div class="sofa-ratings"><h4>Puntuaciones publicadas · SofaScore</h4>'+SOFA_ARG_COSTA_RICA.map(([name,rating,detail])=>'<div><b>'+escape(name)+'</b><span>'+escape(detail)+'</span><strong>'+rating.toFixed(1)+'</strong></div>').join('')+'<p class="note">Selección de jugadores destacada por SofaScore, no lista completa. '+sourceLink('https://www.sofascore.com/news/argentina-7-0-costa-rica-youth-and-control-in-cordoba','Informe original')+'</p></div>':'';
+ return '<section class="arg-sofa-match"><div class="sofa-source-strip"><span><b>SofaScore · ficha del encuentro</b><small>Consultar calificaciones, minutos, estadísticas y posiciones en la fuente.</small></span>'+sofaPill(SOFA_BASE+'match/'+path,'Ver partido')+'</div>'+ratings+'</section>';
+}
+const reportWithSofaHistory=argentinaReportBody;
+argentinaReportBody=function(m,selection='all'){
+ const old=reportWithSofaHistory(m,selection),start=old.indexOf('<h3>Posiciones y mapa de pases</h3>'),end=old.indexOf('<div class="report-pair-highlight">',start);
+ if(!ARG_REPORT_FORMATIONS[m.date]||start<0||end<0)return old;
+ const select='<label class="arg-report-switch"><span>Partido</span><select id="arg-report-match-selector" aria-label="Partido de Argentina">'+argentinaReports().slice().sort((a,b)=>b.date.localeCompare(a.date)).map(q=>'<option value="'+q.date+'" '+(q.date===m.date?'selected':'')+'>Argentina '+q.gf+'–'+q.ga+' '+escape(q.op)+'</option>').join('')+'</select></label>';
+ const graphics='<h3>Once inicial y posiciones promedio</h3><div class="report-two-col report-pitches arg-match-pitches"><div><h4>Once inicial</h4>'+argStartingPitch(m)+'</div><div class="arg-average-pitch"><h4>Posiciones promedio</h4>'+argentinaReportPositionMap(m)+'</div></div><section class="arg-pass-section"><h3>Mapa de pases</h3><p class="note">Red de pases de Wyscout · seleccioná un futbolista para ver sus conexiones.</p><select id="arg-pass-selector" data-date="'+m.date+'" aria-label="Relaciones de pase"><option value="all">Titulares · principales conexiones</option>'+m.columns.map(p=>'<option value="'+p.number+'" '+(String(p.number)===String(selection)?'selected':'')+'>'+escape(p.name)+'</option>').join('')+'</select>'+argentinaNetwork(m,String(selection))+'</section>'+argSofaMatchPanel(m);
+ return old.slice(0,start).replace('<div class="arg-report-modal">','<div class="arg-report-modal">'+select+'<p class="note arg-wyscout-label">Estadísticas del informe Wyscout</p>')+graphics+old.slice(end);
+};
+if(typeof document!=='undefined'){
+ document.addEventListener('change',e=>{
+  if(e.target.id==='arg-report-match-selector'){openArgentinaReport(e.target.value);return}
+  if(e.target.id==='sofa-follow-team'&&SOFA_TEAMS[e.target.value]){sofaFollowTeam=e.target.value;const link=document.getElementById('sofa-follow-open');if(link)link.href=sofaTeamUrl(sofaFollowTeam)}
+ });
+ const style=document.createElement('style');
+ style.textContent=`
+.sofa-source-strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f4f8fb;margin:10px 0 14px;color:#17394f}.sofa-source-strip small{display:block;font-size:12px;color:#527181;margin-top:3px}.sofa-source-strip>span,.sofa-source-strip>div{flex:1;min-width:145px}.sofa-source-pill{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 12px;border:1px solid #bed7e8;border-radius:8px;color:#174e73;background:#e9f4fc;text-decoration:none;font-size:13px;font-weight:750;line-height:1.25;white-space:normal}.sofa-source-pill:hover,.sofa-source-pill:focus-visible{background:#cce7f8}.sofa-select-label{flex:0 1 240px;min-width:130px}.sofa-select-label select{width:100%;min-height:42px}.sofa-match-actions{margin:0 0 8px}.rival-map-empty .sofa-source-pill{margin-top:8px}.arg-report-switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.arg-report-switch span{font-weight:700}.arg-report-switch select{min-width:0;flex:1;min-height:42px}.arg-wyscout-label{margin:4px 0 7px}.arg-match-pitches{align-items:start}.arg-match-pitches h4{margin:0 0 9px}.arg-starting-pitch .arg-network-node b{max-width:90px;font-size:clamp(10px,1.2vw,13px)}.arg-starting-pitch .arg-starting-gk i{background:#f6ce62!important}.arg-pass-section{max-width:560px;margin:20px auto}.arg-pass-section select{width:100%;min-height:42px;margin-bottom:9px}.arg-pass-section .arg-network{max-width:440px;margin:0 auto}.arg-network button.arg-network-node{pointer-events:auto;cursor:pointer;z-index:4}.arg-network button.arg-network-node:focus-visible{outline:2px solid #fff;outline-offset:4px}.sofa-ratings{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.sofa-ratings h4{margin:0 0 10px}.sofa-ratings>div{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(90px,1fr) 44px;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.sofa-ratings strong{background:#d7ebf7;color:#163f57;border-radius:6px;text-align:center;padding:5px}.sofa-ratings>div span{font-size:12px;color:#536b78}.arg-sofa-match{margin:16px 0}.sofa-ratings .note{margin:10px 0 0}@media(max-width:680px){.sofa-source-strip{padding:10px}.sofa-source-pill{min-height:44px}.sofa-select-label{flex:1 1 130px}.arg-report-switch select{flex:1 1 180px}.arg-starting-pitch .arg-network-node b{font-size:10px}.sofa-ratings>div{grid-template-columns:minmax(95px,1fr) minmax(80px,1fr) 36px}.arg-pass-section .arg-network{max-width:340px}.sofa-follow-strip>div{flex-basis:100%}}
+ `;
+ document.head.append(style);
+}
+// END ARGENTINA REPORT VIEWS AND SOFASCORE SOURCE
