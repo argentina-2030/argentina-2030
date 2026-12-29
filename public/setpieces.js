@@ -39,7 +39,7 @@ function collection(blank=false){return templateNames.map(t=>template(t,blank))}
 function cleanBoard(b){
  if(!b||typeof b!=='object')return null;
  return {id:/^[a-z0-9_-]{1,80}$/i.test(b.id||'')?b.id:uid(),title:str(b.title||'Nueva jugada',65),category:b.category==='defense'?'defense':'attack',note:str(b.note,150),blank:!!b.blank,
- tokens:(Array.isArray(b.tokens)?b.tokens:[]).slice(0,45).map(t=>({id:str(t.id,80)||uid(),kind:t.kind==='ball'?'ball':'shirt',side:t.side==='rival'?'rival':'arg',keeper:!!t.keeper,playerId:str(t.playerId,100),name:str(t.name,40),number:str(t.number,3).replace(/[^0-9]/g,''),...point(t)})),
+ tokens:(Array.isArray(b.tokens)?b.tokens:[]).slice(0,45).map(t=>({id:str(t.id,80)||uid(),kind:t.kind==='ball'?'ball':'shirt',side:t.side==='rival'?'rival':'arg',keeper:!!t.keeper,playerId:str(t.playerId,100),name:str(t.name,40),number:str(t.number,3).replace(/[^0-9]/g,''),...(Number.isInteger(t.xiSlot)&&t.xiSlot>=0&&t.xiSlot<11?{xiSlot:t.xiSlot}:{}),...point(t)})),
  marks:(Array.isArray(b.marks)?b.marks:[]).slice(0,100).filter(m=>['pass','run','zone','line'].includes(m.kind)).map(m=>({kind:m.kind,from:point(m.from),to:point(m.to)}))};
 }
 function cleanCollection(v){return (Array.isArray(v)?v:[]).slice(0,40).map(cleanBoard).filter(Boolean)}
@@ -54,6 +54,57 @@ function useXI(b,roster,xi){
  b.blank=false;
 }
 function substitute(boards,outId,p){for(const b of boards)for(const t of b.tokens)if(t.playerId===outId&&t.side==='arg'){const prevKeeper=t.keeper;assign(t,p);t.keeper=p?!!p.keeper:prevKeeper}}
+// Plan sheets follow the current XI. Only identity fields are changed: coordinates,
+ // tokens, ball, drawings, notes, active sheet and white-shirt preference stay intact.
+function normalizedXI(xi,roster){
+ const allowed=new Set(roster.map(p=>p.id)),used=new Set();
+ return Array.from({length:11},(_,i)=>{const id=xi?.[i];if(!allowed.has(id)||used.has(id))return null;used.add(id);return id});
+}
+function reconcilePlanBoard(b,oldXI,roster,xi,refreshLineup){
+ const byId=new Map(roster.map(p=>[p.id,p])),starters=xi.map(id=>byId.get(id)).filter(Boolean);
+ const shirts=(b.tokens||[]).filter(t=>t.kind==='shirt'&&t.side==='arg'),used=new Set(),vacant=[];
+ for(const t of shirts){
+  const id=t.playerId,oldIndex=oldXI.indexOf(id),currentIndex=xi.indexOf(id),p=byId.get(id);
+  if(id&&p&&(!refreshLineup||currentIndex>=0)&&!used.has(id)){
+   assign(t,p);if(currentIndex>=0)t.xiSlot=currentIndex;else delete t.xiSlot;used.add(id);continue;
+  }
+  // A free-text label is an intentional coach annotation, not a linked player.
+  if(!id&&t.name&&!Number.isInteger(t.xiSlot))continue;
+  if(!refreshLineup&&!id&&!Number.isInteger(t.xiSlot))continue;
+  const slot=id&&oldIndex>=0?oldIndex:Number.isInteger(t.xiSlot)?t.xiSlot:-1;
+  assign(t,null);if(slot>=0)t.xiSlot=slot;else delete t.xiSlot;
+  vacant.push(t);
+ }
+ // Match direct replacements first, even if other vacant shirts precede them.
+ for(const t of vacant){
+  const p=byId.get(xi[t.xiSlot]);if(!p||used.has(p.id)||p.keeper!==!!t.keeper)continue;
+  assign(t,p);used.add(p.id);
+ }
+ for(const t of vacant){
+  if(t.playerId||Number.isInteger(t.xiSlot)&&!xi[t.xiSlot])continue;
+  const p=starters.find(p=>!used.has(p.id)&&p.keeper===!!t.keeper);
+  if(p){assign(t,p);t.xiSlot=xi.indexOf(p.id);used.add(p.id)}
+ }
+}
+function syncPlanData(data,inputRoster,inputXI,force=false){
+ if(!data||!Array.isArray(data.boards))return false;
+ const roster=rosterClean(inputRoster),xi=normalizedXI(inputXI,roster),previous=Array.isArray(data.xi)?data.xi.slice(0,11):[];
+ const migrate=data.xiSyncVersion!==2,rosterChanged=JSON.stringify(data.roster)!==JSON.stringify(roster),xiChanged=JSON.stringify(previous)!==JSON.stringify(xi);
+ if(!migrate&&!rosterChanged&&!xiChanged&&!force)return false;
+ // A change of order alone never resets tactical assignments.
+ const refreshLineup=migrate||force||previous.some(id=>id&&!xi.includes(id))||xi.some(id=>id&&!previous.includes(id));
+ for(const b of data.boards)reconcilePlanBoard(b,previous,roster,xi,refreshLineup);
+ data.roster=roster;data.xi=xi;data.xiSyncVersion=2;
+ return true;
+}
+function syncStoredPlans(roster,xi){
+ // Process each previously saved match plan, not just the open worksheet.
+ // The independent offline bank intentionally retains its own roster.
+ try{
+  const keys=Array.from({length:global.localStorage.length},(_,i)=>global.localStorage.key(i)).filter(k=>k?.startsWith(KEY)&&k.endsWith(':plan'));
+  let count=0;for(const key of keys){const data=storageGet(key);if(syncPlanData(data,roster,xi)&&storagePut(key,data))count++}return count;
+ }catch{return 0}
+}
 function storageGet(k){try{return JSON.parse(global.localStorage.getItem(k)||'null')}catch{return null}}
 function storagePut(k,v){try{global.localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 const CSS=`
@@ -158,12 +209,14 @@ function offlineHTML(payload={}, hosted=false){
 function mount(host,opts={}){
  addStyle();host.classList.add('abp');
  const key=KEY+str(opts.key||'general',100)+(opts.bench?':bench':':plan'),persisted=storageGet(key);
- let boards=cleanCollection(persisted?.boards?.length?persisted.boards:opts.boards?.length?opts.boards:collection(!!opts.bench)),roster=rosterClean([...(opts.roster||[]),...(persisted?.roster||[]).filter(p=>!(opts.roster||[]).some(q=>q.id===p.id))]),xi=Array.isArray(opts.xi)?opts.xi.slice(0,11):persisted?.xi||[];
- if(!persisted?.boards?.length&&!opts.boards?.length&&!opts.bench&&xi.length)for(const b of boards)useXI(b,roster,xi);
+ const managed=!opts.bench&&Array.isArray(opts.roster)&&Array.isArray(opts.xi);
+ let boards=cleanCollection(persisted?.boards?.length?persisted.boards:opts.boards?.length?opts.boards:collection(!!opts.bench)),roster=rosterClean(managed?opts.roster:[...(opts.roster||[]),...(persisted?.roster||[]).filter(p=>!(opts.roster||[]).some(q=>q.id===p.id))]),xi=managed?normalizedXI(opts.xi,roster):Array.isArray(opts.xi)?opts.xi.slice(0,11):persisted?.xi||[];
+ if(managed)syncPlanData({...(persisted||{}),boards},roster,xi);
+ else if(!persisted?.boards?.length&&!opts.boards?.length&&!opts.bench&&xi.length)for(const b of boards)useXI(b,roster,xi);
  let active=boards.find(b=>b.id===persisted?.active)?.id||boards[0].id,selected='',selectedMark=-1,mode='select',gesture=null,undo=[],full=false,color=hex(opts.color||persisted?.color),status='';
  const board=()=>boards.find(b=>b.id===active)||boards[0],token=()=>board().tokens.find(t=>t.id===selected),get=sel=>host.querySelector(sel);
  function stash(){undo.push(copy(boards));if(undo.length>40)undo.shift()}
- function save(){const ok=storagePut(key,{boards,roster,xi,active,color});status=ok?'Guardado en este dispositivo':'Guardá una copia: el navegador no permite guardar automáticamente.';const s=get('.abp-status');if(s)s.textContent=status}
+ function save(){const ok=storagePut(key,{boards,roster,xi,active,color,...(managed?{xiSyncVersion:2}:{})});status=ok?'Guardado en este dispositivo':'Guardá una copia: el navegador no permite guardar automáticamente.';const s=get('.abp-status');if(s)s.textContent=status}
  function say(s){status=s;const e=get('.abp-status');if(e)e.textContent=s}
  function pick(id){active=id;selected='';selectedMark=-1;mode='select';gesture=null;save();render()}
  function buttons(label,action,cls='',attrs=''){return '<button type="button" data-abp="'+action+'" class="'+cls+'" '+attrs+'>'+safe(label)+'</button>'}
@@ -274,10 +327,10 @@ get('.abp-inspector').innerHTML='<h3>'+(t?t.kind==='ball'?'Pelota':t.side==='arg
  };
  host.onchange=async e=>{
   if(e.target.matches('[data-abp-mark]')){const i=e.target.value===''?-1:Number(e.target.value);selectedMark=board().marks[i]?i:-1;selected='';mode='edit-mark';render();return}
-  if(e.target.matches('[data-abp-import]')){try{const file=e.target.files[0];if(!file||file.size>1000000)throw Error();const data=JSON.parse(await file.text());if(data.format!=='arg2030-setpieces-v1')throw Error();const next=cleanCollection(data.boards);if(!next.length)throw Error();stash();boards=next;if(data.roster?.length)roster=rosterClean([...roster,...data.roster.filter(p=>!roster.some(q=>q.id===p.id))]);active=boards[0].id;selected='';selectedMark=-1;save();render();say('Colección importada en este dispositivo.')}catch{say('No se pudo importar la colección. Revisá el archivo JSON.')}return}
+  if(e.target.matches('[data-abp-import]')){try{const file=e.target.files[0];if(!file||file.size>1000000)throw Error();const data=JSON.parse(await file.text());if(data.format!=='arg2030-setpieces-v1')throw Error();const next=cleanCollection(data.boards);if(!next.length)throw Error();stash();boards=next;if(managed)syncPlanData({boards,roster:data.roster,xi:data.xi},roster,xi,true);else if(data.roster?.length)roster=rosterClean([...roster,...data.roster.filter(p=>!roster.some(q=>q.id===p.id))]);active=boards[0].id;selected='';selectedMark=-1;save();render();say('Colección importada en este dispositivo.')}catch{say('No se pudo importar la colección. Revisá el archivo JSON.')}return}
   const k=e.target.dataset.abpField;if(!k||['title','note','name','number'].includes(k))return;const b=board(),t=token();stash();
   if(k==='title'||k==='note')b[k]=str(e.target.value,k==='title'?65:150);
-  else if(t){if(k==='player')assign(t,roster.find(p=>p.id===e.target.value));else if(k==='keeper')t.keeper=e.target.value==='1';else if(k==='name'||k==='number'){t[k]=k==='number'?str(e.target.value,3).replace(/[^0-9]/g,''):str(e.target.value,40);if(k==='name')t.playerId=''}}
+  else if(t){if(k==='player'){assign(t,roster.find(p=>p.id===e.target.value));delete t.xiSlot;}else if(k==='keeper')t.keeper=e.target.value==='1';else if(k==='name'||k==='number'){t[k]=k==='number'?str(e.target.value,3).replace(/[^0-9]/g,''):str(e.target.value,40);if(k==='name'){t.playerId='';delete t.xiSlot}}}
   save();render()
  };
 
@@ -285,7 +338,7 @@ get('.abp-inspector').innerHTML='<h3>'+(t?t.kind==='ball'?'Pelota':t.side==='arg
   const k=e.target.dataset.abpField;if(!['title','note','name','number'].includes(k))return;
   const t=token(),b=board();if(!e.target.dataset.editing){stash();e.target.dataset.editing='1'}
   if(k==='title'||k==='note'){b[k]=str(e.target.value,k==='title'?65:150);if(k==='title'){const tab=get('[data-abp="choose:'+b.id+'"]');if(tab)tab.textContent=b.title||'Sin título'}}
-  else if(t){t[k]=k==='number'?str(e.target.value,3).replace(/[^0-9]/g,''):str(e.target.value,40);if(k==='name')t.playerId=''}
+  else if(t){t[k]=k==='number'?str(e.target.value,3).replace(/[^0-9]/g,''):str(e.target.value,40);if(k==='name'){t.playerId='';delete t.xiSlot}}
   save();refresh();
  };
  host.onkeydown=e=>{
@@ -301,5 +354,5 @@ function startBench(hosted){
  const el=document.getElementById('abp-data'),data=JSON.parse(el?.textContent||'{}'),seed=hosted?storageGet(SEED):null;
  const p=seed||data;mount(document.querySelector('#abp-bench'),{...p,bench:true,hosted,key:p.key||'banco-general'});
 }
-global.ARG_SETPIECES={mount,offlineHTML,startBench,template,collection,cleanBoard,cleanCollection,blankCopy,useXI,substitute,rosterClean,markHit,findMark,movedMark,hitToken};
+global.ARG_SETPIECES={syncPlanData,syncStoredPlans,mount,offlineHTML,startBench,template,collection,cleanBoard,cleanCollection,blankCopy,useXI,substitute,rosterClean,markHit,findMark,movedMark,hitToken};
 })(globalThis);

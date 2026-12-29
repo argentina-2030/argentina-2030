@@ -27,7 +27,7 @@ test('offline app includes its entire editor with no external script references 
 });
 test('standalone hosted route, explicit offline cache, and plan disclosure integration',()=>{
  const game=fs.readFileSync('public/game.js','utf8'),index=fs.readFileSync('public/index.html','utf8'),sw=fs.readFileSync('public/banco-sw.js','utf8');
- assert.match(game,/id="arg-setpieces-detail"/);assert.match(game,/ARG_SETPIECES\.mount/);assert.match(index,/src="setpieces.js"/);assert.match(sw,/c\.match\(PAGE\)/);assert.match(sw,/u\.pathname!==PAGE/);assert.match(sw,/PAGE='\/banco'/);
+ assert.match(game,/id="arg-setpieces-detail"/);assert.match(game,/ARG_SETPIECES\.mount/);assert.match(index,/src="setpieces.js(?:\?v=cf68)?"/);assert.match(sw,/c\.match\(PAGE\)/);assert.match(sw,/u\.pathname!==PAGE/);assert.match(sw,/PAGE='\/banco'/);
  assert.match(fs.readFileSync('public/setpieces.js','utf8'),/scope:'\/banco'/);
 });
 test('downloadable full app embeds scripts without replacement-string corruption',()=>{
@@ -72,4 +72,53 @@ test('ball tool is visible above every pitch, including the offline bench and a 
  assert.match(html,/action==='ball-tool'/);
  assert.match(html,/tokens:\[ballToken\(50,45\)\]/);
  assert.match(html,/tokens\.filter\(t=>t\.kind==='ball'\)/);
+});
+
+test('all ten sheets and every saved fixture follow XI substitutions without moving any drawing or ficha',()=>{
+ const roster=Array.from({length:14},(_,i)=>({id:'p'+i,name:'Jugador '+i,number:String(i+1),keeper:i===0||i===13}));
+ const original=roster.slice(0,11).map(p=>p.id);
+ const data={boards:sp.collection(),roster,xi:original,active:'test',color:'#aa1111'};
+ for(const b of data.boards){sp.useXI(b,roster,original);b.note='Consigna';b.tokens[0].x=25.5;b.marks[0].to.x=31.7}
+ const shape=d=>d.boards.map(b=>({id:b.id,note:b.note,title:b.title,category:b.category,blank:b.blank,marks:b.marks,tokens:b.tokens.map(t=>({id:t.id,x:t.x,y:t.y,kind:t.kind,side:t.side,keeper:t.keeper}))}));
+ const geometry=JSON.stringify(shape(data));
+ const positions=data.boards.map(b=>b.tokens.find(t=>t.playerId==='p7')?.id);
+ assert(sp.syncPlanData(data,roster,original));
+ const xi=original.slice();xi[7]='p11';
+ assert(sp.syncPlanData(data,roster,xi));
+ data.boards.forEach((b,i)=>{assert(!b.tokens.some(t=>t.playerId==='p7'));assert.equal(b.tokens.find(t=>t.id===positions[i]).playerId,'p11');});
+ assert.equal(JSON.stringify(shape(data)),geometry);
+ // Remove from the squad, leave an empty shirt, then fill the same tactical place.
+ xi[7]=null;const reduced=roster.filter(p=>p.id!=='p11');
+ sp.syncPlanData(data,reduced,xi);assert(data.boards.every(b=>!b.tokens.some(t=>t.playerId==='p11')));
+ xi[7]='p12';sp.syncPlanData(data,reduced,xi);
+ data.boards.forEach((b,i)=>{assert.equal(b.tokens.find(t=>t.id===positions[i]).playerId,'p12');assert.equal(new Set(b.tokens.filter(t=>t.side==='arg'&&t.playerId).map(t=>t.playerId)).size,b.tokens.filter(t=>t.side==='arg'&&t.playerId).length)});
+ // Reordering an unchanged XI does not move the aerial or delivery responsibilities.
+ [xi[5],xi[7]]=[xi[7],xi[5]];
+ sp.syncPlanData(data,reduced,xi);data.boards.forEach((b,i)=>assert.equal(b.tokens.find(t=>t.id===positions[i]).playerId,'p12'));
+ const renamed=reduced.map(p=>p.id==='p12'?{...p,name:'Nuevo nombre',number:'77'}:p);
+ sp.syncPlanData(data,renamed,xi);data.boards.forEach((b,i)=>assert.equal(b.tokens.find(t=>t.id===positions[i]).number,'77'));
+ assert.equal(JSON.stringify(shape(data)),geometry);
+ assert.equal(data.active,'test');assert.equal(data.color,'#aa1111');
+ assert(!sp.syncPlanData(data,renamed,xi));
+});
+test('stored plan migration updates every fixture but independent offline bank is not altered',()=>{
+ const r=Array.from({length:12},(_,i)=>({id:'p'+i,name:'Jugador '+i,number:String(i+1),keeper:i===0}));
+ const old=r.slice(0,11).map(p=>p.id),next=old.slice();next[1]='p11';
+ const boards=sp.collection();boards.forEach(b=>sp.useXI(b,r,old));
+ const data=JSON.stringify({boards,roster:r,xi:old});
+ const prefix='arg2030-setpieces-v1:',values=new Map([[prefix+'korea:plan',data],[prefix+'japan:plan',data],[prefix+'bench:bench',data],['unrelated',data]]);
+ const context=vm.createContext({localStorage:{get length(){return values.size},key:i=>Array.from(values.keys())[i],getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}});
+ vm.runInContext(fs.readFileSync('public/setpieces.js','utf8'),context);
+ assert.equal(context.ARG_SETPIECES.syncStoredPlans(r,next),2);
+ for(const k of ['korea:plan','japan:plan']){const d=JSON.parse(values.get(prefix+k));assert.equal(d.xi[1],'p11');assert(!d.boards.some(b=>b.tokens.some(t=>t.playerId==='p1')))}
+ assert.equal(values.get(prefix+'bench:bench'),data);assert.equal(values.get('unrelated'),data);
+});
+test('a short custom play keeps its vacated tactical role for the eventual starting replacement',()=>{
+ const roster=Array.from({length:12},(_,i)=>({id:'p'+i,name:'Jugador '+i,number:String(i+1),keeper:i===0}));
+ const xi=roster.slice(0,11).map(p=>p.id);
+ const b=sp.template('Frontal');sp.useXI(b,roster,xi);b.tokens=b.tokens.filter(t=>t.side!=='arg'||t.playerId==='p6');
+ const data={boards:[b],roster,xi:xi.slice()};sp.syncPlanData(data,roster,xi);
+ xi[6]=null;sp.syncPlanData(data,roster,xi);
+ const t=b.tokens.find(t=>t.side==='arg');assert.equal(t.playerId,'');assert.equal(t.xiSlot,6);
+ xi[6]='p11';sp.syncPlanData(data,roster,xi);assert.equal(t.playerId,'p11');
 });

@@ -139,15 +139,34 @@ function synchronizeTrainingRoster(){
   return changed||rosterChanged||lineupChanged;
  }finally{trainingSyncBusy=false;}
 }
+// Save hooks catch every roster mutation.
+// Reconcile stored set-piece sheets even when the user is on another page.
+let setPieceRosterSignature='';
+function synchronizeSetPieceRoster(){
+ if(teamCode!=='ARG'||!Array.isArray(state.squad)||!Array.isArray(state.lineup)||!window.ARG_SETPIECES?.syncStoredPlans)return;
+ const roster=state.squad.map(player).filter(Boolean).map(p=>({id:p.id,name:displayShort(p),number:shirtNumber(p.id)??'',keeper:p.group==='GK'})),xi=state.lineup.slice();
+ const signature=JSON.stringify([roster,xi]);
+ if(signature===setPieceRosterSignature)return;
+ setPieceRosterSignature=signature;
+ window.ARG_SETPIECES.syncStoredPlans(roster,xi);
+}
+// The three imported match reports already contain the complete available
+// Wyscout graphs and extracted data. Give them a direct entry in Trayectoria.
+const previousArgentinaOverview=argentinaOverview;
+argentinaOverview=function(){
+ const content=previousArgentinaOverview.apply(this,arguments);
+ if(page!=='history')return content;
+ return content.replace('Argentina · análisis post Mundial','Partidos anteriores').replace('Tres informes Wyscout · nueva etapa sin Messi ni Otamendi.','Argentina · Post Mundial 2026 · Informes Wyscout').replaceAll('Ver mapa, pases y datos ↗','Ver informe Wyscout ↗');
+};
 // Save hooks catch every route that changes the squad, including offline,
 // restoring a list, adding a new player and applying the last XI.
 const workflowSave=save,workflowRender=render;
-save=function(){synchronizeTrainingRoster();return workflowSave.apply(this,arguments)};
-render=function(){synchronizeTrainingRoster();const result=workflowRender.apply(this,arguments);mountLatestStartingXI();return result};
+save=function(){synchronizeTrainingRoster();synchronizeSetPieceRoster();return workflowSave.apply(this,arguments)};
+render=function(){synchronizeTrainingRoster();synchronizeSetPieceRoster();const result=workflowRender.apply(this,arguments);mountLatestStartingXI();return result};
 if(typeof document!=='undefined'){
  const style=document.createElement('style');
  style.textContent='.lineup-section-head{flex-wrap:wrap}.latest-xi-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.latest-xi-actions .btn{min-height:40px}@media(max-width:620px){.latest-xi-actions .btn{min-height:44px}}';
  document.head.append(style);
- if(synchronizeTrainingRoster())workflowSave();
+ if(synchronizeTrainingRoster())workflowSave();synchronizeSetPieceRoster();
  mountLatestStartingXI();
 }

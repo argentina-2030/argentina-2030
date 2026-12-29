@@ -52,6 +52,16 @@ test('custom drills do not get extra fichas simply because the squad grew, and c
 });
 test('workflow is compiled into online and standalone builds exactly once',()=>{
  assert.equal((game.match(/BEGIN GENERATED GAME WORKFLOW EXTENSION/g)||[]).length,1);
- assert.match(read('public/index.html'),/game\.js\?v=cf67/);
+ assert.match(read('public/index.html'),/game\.js\?v=cf68/);
  assert.match(read('public/Argentina-2030.html'),/function synchronizeTrainingRoster\(/);
+});
+test('Trayectoria contains an explicit Partidos anteriores entry for the three imported Wyscout reports',()=>{
+ const context=vm.createContext({page:'history',argentinaOverview:()=>'<h2>Argentina · análisis post Mundial</h2>Tres informes Wyscout · nueva etapa sin Messi ni Otamendi.<button>Ver mapa, pases y datos ↗</button>'});
+ const start=source.indexOf('const previousArgentinaOverview='),end=source.indexOf('// Save hooks catch every route');
+ vm.runInContext(source.slice(start,end),context);
+ assert.match(context.argentinaOverview(),/<h2>Partidos anteriores<\/h2>/);
+ assert.match(context.argentinaOverview(),/Ver informe Wyscout/);
+ context.page='minutes';assert.match(context.argentinaOverview(),/análisis post Mundial/);
+ assert.match(game,/followTabs\('history'\)\+argentinaOverview\(\)/);
+ assert.match(read('public/Argentina-2030.html'),/function syncStoredPlans\(/);
 });
