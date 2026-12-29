@@ -1026,7 +1026,7 @@ function rivalSamplePanel(op){
 }
 function rivalView(){let f=planContext();return (f.copaId?'<div class="row-actions" style="margin-bottom:14px">'+btn('Dossier Copa América · '+copaName(f.op),'copadossier:'+f.op,'primary')+'</div>':'')+normalRivalView()}
 function normalRivalView(){
- let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+rivalVideoLink(f.op)+(f.op!=='TBD'?btn('Balón parado','rivalabpopen:'+f.op,'secondary'):'')+btn('Plan de partido','nav:tactics','primary')+copaEntry('rival')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
+ let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+rivalVideoLink(f.op)+(f.op!=='TBD'?btn('Balón parado','rivalabpopen:'+f.op,'secondary'):'')+copaEntry('rival')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
  if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+rivalClubPanel(f.op)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>')+(f.op!=='TBD'?rivalAnalysisSection(f.op)+rivalChatSection(f.op):'');
  if(rivalObservedOp!==f.op){rivalMatch=0;rivalObservedOp=f.op}
  let m=r.matches[Math.min(rivalMatch,r.matches.length-1)],ref=positionRef(f.op,m),updates=[...new Map([...(r.news||[]),...(reality.opponentUpdates||[]).filter(x=>x.op===f.op)].map(x=>[x.date+'|'+x.title,x])).values()].sort((a,b)=>b.date.localeCompare(a.date)),fed=r.federation||'JFA';
