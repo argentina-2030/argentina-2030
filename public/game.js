@@ -2897,7 +2897,7 @@ function selectionsCalendar(){
 function workspaceHome(){
  const f=upcoming(),rival=f?loc(teams[f.op]?.name||'Rival por definir'):'Rival por definir',n=state.squad.length;
  const cards=[['squad','Convocatoria',n+' / 30 convocados','squad'],['tactics','Plan de partido','Con balón · Sin balón','tactics'],['training','Entrenamiento','Microciclo · Tareas','training']];
- return top('Argentina 2030','',state.manager==='Seleccionador'?btn('Mi nombre','identify','secondary'):btn(escape(state.manager),'settings','secondary'))+
+ return top('Argentina 2030')+
  '<section class="card home-next"><div><span class="home-kicker">Próximo partido</span><h2>'+ (f?teamSmall(f.op):'')+' '+escape(rival)+'</h2><p class="note">'+escape(f?.range||'Fecha por definir')+' · '+escape(f?.status||'Por confirmar')+'</p></div><div class="row-actions">'+btn('Ver rival','nav:rival','secondary')+btn('Agenda FIFA','nav:competition','secondary')+((state.records.length||state.match)?btn('Reiniciar simulación','restartsimconfirm','secondary'):'')+'</div></section>'+
  '<div class="work-launchers">'+cards.map(([page,label,sub,style])=>'<button class="work-launcher '+style+'" data-action="nav:'+page+'"><div class="mini-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><h2>'+label+'</h2><small>'+sub+'</small></div><span class="launch-arrow">›</span></button>').join('')+'</div>'+
  
