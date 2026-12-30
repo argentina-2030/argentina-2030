@@ -8,7 +8,7 @@ const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexO
 const match=(date,id)=>({id,date,time:'15:00',label:id,players:[],status:'scheduled'});
 const rows=[match('2026-12-30','Wednesday'),match('2026-12-26','Saturday'),match('2026-12-29','Tuesday'),match('2026-12-27','Sunday')];
 test('compact agenda keeps all matches in a focusable scrolling region, with today first and past dates archived',()=>{
- const ctx=vm.createContext({clubZone:'America/Argentina/Buenos_Aires',reality:{clubAgenda:rows},escape:String,btn:label=>label,clubFeedNote:()=> 'Source',clubMatchRow:m=>'<article>'+m.label+'</article>'});
+ const ctx=vm.createContext({clubZone:'America/Argentina/Buenos_Aires',reality:{clubAgenda:rows},clubTrackedAgenda:()=>rows,escape:String,btn:label=>label,clubFeedNote:()=> 'Source',clubMatchRow:m=>'<article>'+m.label+'</article>'});
  vm.runInContext(slice('function argentinaDate(','function clubKickoff(')+'\n'+slice('function clubDayTitle(','function clubFollowContent('),ctx);
  const render=now=>ctx.clubAgendaContent(Date.parse(now));
  const sunday=render('2026-12-27T20:00:00Z');

@@ -1027,10 +1027,10 @@ function rivalSamplePanel(op){
 function rivalView(){let f=planContext();return (f.copaId?'<div class="row-actions" style="margin-bottom:14px">'+btn('Dossier Copa América · '+copaName(f.op),'copadossier:'+f.op,'primary')+'</div>':'')+normalRivalView()}
 function normalRivalView(){
  let f=planContext(),r=reality.opponents?.[f.op],side=loc(teams[f.op]?.name||'Por definir'),right='<div class="row-actions rival-actions">'+rivalChooser(f)+rivalVideoLink(f.op)+(f.op!=='TBD'?btn('Balón parado','rivalabpopen:'+f.op,'secondary'):'')+copaEntry('rival')+'</div>',subtitle=escape([nextLabel(f),f.venue,f.status].filter(Boolean).join(' · '));
- if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+rivalClubPanel(f.op)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>')+(f.op!=='TBD'?rivalAnalysisSection(f.op)+rivalChatSection(f.op):'');
+ if(!r)return top('Informe del rival · '+escape(side),subtitle,right)+rivalLivePanel(f.op)+rivalClubPanel(f.op)+block('Pendiente de investigación','<p class="note">Todavía no hay una convocatoria, once o análisis comprobado incorporado para este rival. El dossier se incorporará cuando haya información comprobada.</p>')+(f.op!=='TBD'?rivalAnalysisSection(f.op)+rivalChatSection(f.op):'');
  if(rivalObservedOp!==f.op){rivalMatch=0;rivalObservedOp=f.op}
  let m=r.matches[Math.min(rivalMatch,r.matches.length-1)],ref=positionRef(f.op,m),updates=[...new Map([...(r.news||[]),...(reality.opponentUpdates||[]).filter(x=>x.op===f.op)].map(x=>[x.date+'|'+x.title,x])).values()].sort((a,b)=>b.date.localeCompare(a.date)),fed=r.federation||'JFA';
- return top(teamSmall(f.op)+' '+escape(side),subtitle,right)+rivalClubPanel(f.op,r)+
+ return top(teamSmall(f.op)+' '+escape(side),subtitle,right)+rivalLivePanel(f.op)+rivalClubPanel(f.op,r)+
  '<div class="card pad rival-head"><div><h2>'+escape(r.coach.name)+'</h2><p><b>'+escape(r.coach.status)+'</b></p><p>'+escape(r.coach.bio)+'</p>'+sourceLink(r.coach.official,'Nombramiento '+fed)+' · '+sourceLink(r.coach.url,'Declaraciones / información')+'</div><div><small class="note">Revisión · '+escape(r.date)+'</small><p class="note">'+escape(r.context||'La evidencia corresponde al ciclo Moriyasu. Se actualizará con el primer material de Oiwa.')+'</p></div></div>'+
  dossierCoachPanel(f.op)+rivalRosterSection(r,f.op,fed)+
  (r.recentResults?block('Últimos partidos','<div class="rival-results">'+r.recentResults.map(q=>'<div><small>'+escape(q.date)+'</small><b>'+escape(q.score)+'</b><span>'+escape(q.op)+'</span></div>').join('')+'</div>'+sourceLink(r.resultsSource,'Historial oficial')):'')+
@@ -1265,7 +1265,7 @@ function copaDossierView(s,id){
  const prefix='<div id="copa-dossier-start"></div>'+block(copaTeam(id),'<div class="row-actions">'+(isPriority?'<span class="badge green">Rival confirmado · seguimiento CT</span>':'')+'<span class="badge">'+escape(copaStatus(id,s))+'</span>'+btn('Balón parado','rivalabpopen:'+id,'secondary small')+'</div><h3>Entrenador y ciclo</h3>'+(r.coach?'<p><b>'+escape(r.coach.name)+'</b> · '+escape(r.coach.status||'')+'</p><p>'+escape(r.coach.bio||'')+'</p>'+sourceLink(r.coach.official,'Fuente'):coach?'<p><b>'+escape(coach[0])+'</b> · <small>'+escape(coach[1])+'</small></p><p>'+escape(coach[2])+'</p>'+sourceLink(coach[3],'Fuente / convocatoria'):'<p class="note">Sin entrenador verificado.</p>')+(r.squadNote?'<p class="note">'+escape(r.squadNote)+'</p>':'')+(historic?'<p>'+btn('Informe Wyscout ante Argentina','argreport:'+historic,'secondary')+'</p>':''));
  const games=r.matches||[];if(rivalMatch>=games.length)rivalMatch=0;const m=games[rivalMatch];
  const matchPanel=m?rivalMatchPanel(r,id,m,r.federation||'Federación'):block('Partidos y posiciones promedio','<div class="rival-match-maps"><div><h3>Once inicial</h3><div class="rival-map-empty"><p class="note">Sin planilla inicial registrada.</p></div></div><div><h3>Posiciones promedio</h3><div class="rival-map-empty"><p class="note">Sin coordenadas de seguimiento registradas.</p></div></div></div>');
- return prefix+dossierCoachPanel(id)+rivalClubPanel(id,r)+rivalRosterSection(r,id,r.federation||'Federación')+matchPanel+(r.extraMatches?.length?block('Otros partidos · ciclo diferenciado',copaExtraMatches(r)):'')+rivalSamplePanel(id)+copaPassView(id,r)+rivalAnalysisSection(id)+block('Simulación y observaciones','<details class="copa-detail"><summary>Resultados del escenario simulado</summary>'+copaMatchRows([...gold,...cm])+'</details><label for="copa-note">Observaciones del cuerpo técnico</label><textarea id="copa-note" rows="4" style="width:100%">'+escape(s.notes[id]||'')+'</textarea>'+btn('Guardar observaciones','copanote:'+id,'primary'));
+ return prefix+rivalLivePanel(id)+dossierCoachPanel(id)+rivalClubPanel(id,r)+rivalRosterSection(r,id,r.federation||'Federación')+matchPanel+(r.extraMatches?.length?block('Otros partidos · ciclo diferenciado',copaExtraMatches(r)):'')+rivalSamplePanel(id)+copaPassView(id,r)+rivalAnalysisSection(id)+block('Simulación y observaciones','<details class="copa-detail"><summary>Resultados del escenario simulado</summary>'+copaMatchRows([...gold,...cm])+'</details><label for="copa-note">Observaciones del cuerpo técnico</label><textarea id="copa-note" rows="4" style="width:100%">'+escape(s.notes[id]||'')+'</textarea>'+btn('Guardar observaciones','copanote:'+id,'primary'));
 }
 function copaRivalButton(id,s,priority=false){return '<button data-action="copadossier:'+id+'" class="copa-rival '+(id===copaOp?'active':'')+'"><b>'+copaTeam(id)+'</b><small>'+escape(priority?'Seguimiento confirmado · CT':copaStatus(id,s))+'</small></button>'}
 function copaRivalsView(s){const A=copaAPI(),first=[...A.south.filter(x=>x!=='ARG'),...A.priorityRivals],others=A.candidates.filter(id=>!first.includes(id));return block('Rivales confirmados · seguimiento CT','<p class="note">Estados Unidos, Canadá y México integran el escenario de trabajo. Su plaza oficial de Concacaf se define en Copa Oro 2027.</p><div class="copa-roster">'+first.map(id=>copaRivalButton(id,s,A.priorityRivals.includes(id))).join('')+'</div><details class="copa-detail"><summary>Otros posibles rivales ('+others.length+')</summary><div class="copa-roster">'+others.map(id=>copaRivalButton(id,s)).join('')+'</div></details>')+copaDossierView(s,copaOp)}
@@ -2557,7 +2557,19 @@ function safeClubAgenda(raw){
 }
 function clubKickoff(m){return Date.parse(m.date+'T'+m.time+':00-03:00')}
 let clubLive={checkedAt:0,online:false,matches:{},agenda:[]},clubLiveBusy=false,clubLiveSeen=new Map();
-function clubTrackedAgenda(){return safeClubAgenda([...new Map([...safeClubAgenda(reality.clubAgenda),...safeClubAgenda(clubLive.agenda)].map(m=>[m.id,m])).values()])}
+function clubPlayerTeam(m,id){
+ const p=clubLive.matches?.[m.id]?.players?.find(p=>p.id===id);
+ return p?.op||m.playerNames?.[id]?.op||(/^([A-Z]{3})\//.exec(id)?.[1])||'ARG';
+}
+function clubTrackedAgenda(op='ARG'){
+ const all=safeClubAgenda([...new Map([...safeClubAgenda(reality.clubAgenda),...safeClubAgenda(clubLive.agenda)].map(m=>[m.id,m])).values()]);
+ return all.map(m=>({...m,players:m.players.filter(id=>clubPlayerTeam(m,id)===op)})).filter(m=>m.players.length);
+}
+function clubLiveScope(){
+ if(page==='rival')return planContext().op;
+ if(page==='copa'&&copaTab==='rivals')return copaOp;
+ return 'ARG';
+}
 function clubPerson(m,p){return p.name||m.playerNames?.[p.id]?.name||player(p.id)?.name||p.id}
 function clubRoleLabel(p,d){
  const names={playing:'En cancha',on:'Ingresó',off:'Salió',starter:'Titular',bench:'Suplente',played:'Jugó',entered:'Ingresó',unused:'No ingresó',not_selected:'No convocado',unavailable:'No disponible',unknown:'Alineación pendiente'};
@@ -2588,7 +2600,7 @@ function clubMatchState(m,now=Date.now()){
 function clubPlayerStatus(p,d,m){
  const active=['playing','on'].includes(p.state)&&d.status==='live'&&!['HT','INT','SUSP','BT'].includes(d.phase);
  const label=clubRoleLabel(p,d),op=p.op||m.playerNames?.[p.id]?.op;
- const extra=[p.minute?p.minute+'′':null,p.goals?p.goals+' G':null,p.assists?p.assists+' A':null,['played','not_selected','unavailable'].includes(p.state)&&p.minutes!=null?p.minutes+' min':null].filter(Boolean).join(' · ');
+ const extra=[p.minute?p.minute+'′':null,p.goals?p.goals+' G':null,p.assists?p.assists+' A':null,Number.isFinite(p.minutes)&&p.minutes>=0&&p.state!=='not_selected'?p.minutes+' min jugados':null].filter(Boolean).join(' · ');
  return '<div class="club-player '+(active?'on-pitch':'')+'"><span class="club-player-dot"></span><b>'+escape(clubPerson(m,p)+(op&&op!=='ARG'?' · '+op:''))+'</b><small>'+escape(label)+(extra?' · '+escape(extra):'')+'</small></div>';
 }
 function clubMatchRow(m,now=Date.now()){
@@ -2604,11 +2616,11 @@ function clubMatchRow(m,now=Date.now()){
  (showPlayers?'<div class="club-players">'+participant.map(p=>clubPlayerStatus(p,d||{status:status.key},m)).join('')+'</div>':status.key==='window'?'<small class="club-match-notice">Participación pendiente de confirmación</small>':'')+'</div></article>';
 }
 function clubLiveSummary(now=Date.now()){
- const relevant=clubTrackedAgenda().map(m=>({m,d:liveSnapshot(m,now)})).filter(x=>x.d?.status==='live');
+ const relevant=clubTrackedAgenda('ARG').map(m=>({m,d:liveSnapshot(m,now)})).filter(x=>x.d?.status==='live');
  const names=relevant.flatMap(({d,m})=>d.players.filter(p=>['playing','on'].includes(p.state)&&!m.playerEvidence?.some(q=>q.id===p.id&&['unavailable','not_selected'].includes(q.state))).map(p=>clubPerson(m,p)));
  const el=$('#club-live-banner');if(el){
   el.hidden=!relevant.length;
-  if(relevant.length)el.innerHTML='<button class="live-banner-link" data-action="nav:scouting"><i></i><b>'+escape(names.length?names.join(' · '):relevant.length+' partido'+(relevant.length>1?'s':''))+'</b><span>'+escape(names.length?'En juego / seguimiento':'En directo · alineaciones por confirmar')+'</span><span>›</span></button>';
+  if(relevant.length)el.innerHTML='<button class="live-banner-link" data-action="nav:scouting"><i></i><b>'+escape(names.length?names.join(' · '):relevant.length+' partido'+(relevant.length>1?'s':''))+'</b><span>'+escape(names.length?'En juego / seguimiento':'En directo · ver participación')+'</span><span>›</span></button>';
  }
 }
 async function loadClubLive(){
@@ -2620,13 +2632,13 @@ async function loadClubLive(){
   const data=await res.json();if(!data.matches||typeof data.checkedAt!=='number')throw Error();
   clubLive=data;
   const changes=[];
-  for(const m of clubTrackedAgenda()){const d=liveSnapshot(m);if(!d||!['scheduled','live'].includes(d.status))continue;
+  for(const m of clubTrackedAgenda(clubLiveScope())){const d=liveSnapshot(m);if(!d||!['scheduled','live'].includes(d.status))continue;
    for(const p of d.players||[]){if(p.state==='unknown')continue;
     const key=m.id+':'+p.id,value=(p.role||'')+':'+p.state;if(clubLiveSeen.get(key)===value)continue;clubLiveSeen.set(key,value);
     changes.push(clubPerson(m,p)+' · '+clubRoleLabel(p,d));
    }
   }
-  if(changes.length)notify(changes.slice(0,3).join(' | ')+(changes.length>3?' · +'+(changes.length-3)+' novedades en Seguimiento':''));
+  if(changes.length)notify(changes.slice(0,3).join(' | ')+(changes.length>3?' · +'+(changes.length-3)+' novedades en '+(clubLiveScope()==='ARG'?'Seguimiento':'Rival'):''));
   if(clubLiveSeen.size>2000)clubLiveSeen.clear();
  }catch{clubLive.online=false}finally{clubLiveBusy=false;refreshClubClock();clubLiveSummary()}
 }
@@ -2642,19 +2654,20 @@ function clubDayGroups(rows,now){
  return '<div class="club-days">'+days.map(date=>'<section class="club-day"><h3>'+escape(clubDayTitle(date))+(date===today?'<span class="club-today">Hoy</span>':'')+'</h3>'+rows.filter(m=>m.date===date).map(m=>clubMatchRow(m,now)).join('')+'</section>').join('')+'</div>';
 }
 function clubAgendaContent(now=Date.now()){
- const rows=safeClubAgenda(reality.clubAgenda),today=argentinaDate(now),future=rows.filter(m=>m.date>=today),past=rows.filter(m=>m.date<today);
+ const rows=clubTrackedAgenda('ARG'),today=argentinaDate(now),future=rows.filter(m=>m.date>=today),past=rows.filter(m=>m.date<today);
  return '<section class="card club-agenda-card"><div class="club-agenda-head"><div><h2>Agenda de partidos</h2><small>Jugadores a seguir · Hora argentina</small></div>'+btn('Seguimiento','nav:scouting','secondary small')+'</div><div class="club-agenda-scroll" data-agenda-date="'+today+'" role="region" aria-label="Partidos de hoy y próximos días" tabindex="0">'+
  (future.length?clubDayGroups(future,now):'<p class="note club-empty">No hay próximos encuentros incorporados. La agenda se actualiza con la revisión diaria.</p>')+
  (past.length?'<details class="club-past"><summary>Partidos anteriores ('+past.length+')</summary>'+clubDayGroups(past,now)+'</details>':'')+
  '</div><p class="club-source">'+clubFeedNote()+'</p></section>';
 }
-function clubFollowContent(now=Date.now()){
- const today=argentinaDate(now),rows=clubTrackedAgenda(),active=rows.filter(m=>['window','live'].includes(clubMatchState(m,now).key)),upcoming=rows.filter(m=>m.date===today&&clubMatchState(m,now).key==='upcoming'),other=rows.filter(m=>m.date===today&&!active.includes(m)&&!upcoming.includes(m)),next=rows.find(m=>m.date>today&&clubMatchState(m,now).key==='upcoming');
+function clubFollowContent(now=Date.now(),op='ARG'){
+ const today=argentinaDate(now),rows=clubTrackedAgenda(op),active=rows.filter(m=>['window','live'].includes(clubMatchState(m,now).key)),upcoming=rows.filter(m=>m.date===today&&clubMatchState(m,now).key==='upcoming'),other=rows.filter(m=>m.date===today&&!active.includes(m)&&!upcoming.includes(m)),next=rows.find(m=>m.date>today&&clubMatchState(m,now).key==='upcoming');
  const show=[...active,...upcoming,...other];
- return '<section class="card club-follow-card"><div class="club-agenda-head"><div><h2>'+(active.length?'Partidos en seguimiento':'Partidos de hoy')+'</h2><small>'+escape(clubDayTitle(today))+' · Argentina y rivales · Hora argentina</small></div>'+btn('Agenda completa','nav:home','secondary small')+'</div>'+
+ return '<section class="card club-follow-card"><div class="club-agenda-head"><div><h2>'+(op==='ARG'?(active.length?'Partidos en seguimiento':'Partidos de hoy'):'Seguimiento de clubes · '+(active.length?'En vivo':'Hoy'))+'</h2><small>'+escape(clubDayTitle(today))+' · '+(op==='ARG'?'Jugadores argentinos':'Jugadores del rival')+' · Hora argentina</small></div>'+(op==='ARG'?btn('Agenda completa','nav:home','secondary small'):'')+'</div>'+
  (show.length?show.map(m=>clubMatchRow(m,now)).join(''):next?'<p class="note club-empty">Sin partidos programados hoy. Próximo: '+escape(clubDayTitle(next.date))+' · '+escape(next.time)+' · '+escape(next.label)+'</p>':'<p class="note club-empty">Sin partidos programados hoy.</p>')+
  '<p class="club-source">'+clubFeedNote()+'</p>'+'</section>';
 }
+function rivalLivePanel(op){return op&&op!=='ARG'&&op!=='TBD'?'<div id="rival-live-follow" data-team="'+escape(op)+'">'+clubFollowContent(Date.now(),op)+'</div>':''}
 function refreshClubClock(){
  clubLiveSummary();
  if(page==='home'&&state.cycle===0){
@@ -2669,6 +2682,7 @@ function refreshClubClock(){
   }
  }
  else if(['news','scouting','weekly','history','minutes'].includes(page)){const el=$('#club-agenda-follow');if(el)el.innerHTML=clubFollowContent()}
+ else if(page==='rival'||page==='copa'){const el=$('#rival-live-follow');if(el?.dataset.team)el.innerHTML=clubFollowContent(Date.now(),el.dataset.team)}
 }
 function activityToday(limit=12){
  const bits=new Intl.DateTimeFormat('en-US',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=k=>bits.find(x=>x.type===k)?.value;const today=get('year')+'-'+get('month')+'-'+get('day');
