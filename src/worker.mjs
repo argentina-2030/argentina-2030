@@ -2,9 +2,10 @@ import {storage} from './store.mjs';
 import {refreshRadarSlot,radarView} from './lib/radar.mjs';
 import {positionStatus} from './lib/position-provider.mjs';
 import {getDaily,refreshPart,PARTS} from './lib/live.mjs';
-import {refreshClubCurrent,refreshRivalProfile,currentView} from './lib/club-current.mjs';
+import {refreshClubCurrent,refreshRivalProfile,currentView,rivalRoster} from './lib/club-current.mjs';
 import {archiveCached,archiveProfile,archiveMatchRows,archiveReport,archiveView,weeklyPublicPositions} from './lib/club-archive.mjs';
 import {getClubLive} from './lib/club-live.mjs';
+import {currentClub} from './lib/club-identity.mjs';
 import {refreshAgendaSlot,mergeAgenda} from './lib/agenda-refresh.mjs';
 import {previousWeek,refreshWeekFixtures,refreshWeekGroup,publishWeek,dailyRoster} from './lib/weekly.mjs';
 import {validateEditorial,mergeNationalMinutes} from './lib/editorial-schema.mjs';
@@ -208,7 +209,9 @@ export default {
         if(cached?.checkedAt&&Date.now()-cached.checkedAt<60000)return json(cached,200,'public,max-age=30');
         const lease=await env.DB.prepare("INSERT INTO kv(namespace,key,value,updated_ms) VALUES('jobs','live','{}',?) ON CONFLICT(namespace,key) DO UPDATE SET updated_ms=excluded.updated_ms WHERE kv.updated_ms<excluded.updated_ms").bind(minute).run();
         if(!lease.meta?.changes)return json(cached||{matches:{},online:false,checkedAt:Date.now()},200,'no-store');
-        const result=await getClubLive(s.live,{get:()=>editorialView(s)});
+        const doc=await editorialView(s),own=dailyRoster(doc),daily=await getDaily(s.daily,own),profiles=(await s.current.get('profiles'))?.players||{};
+        const tracked=Object.fromEntries([...own.map(p=>({...p,key:p.id,op:'ARG',club:currentClub(p.id,doc.clubs,daily.profiles,now)})),...rivalRoster(doc,now).map(p=>({...p,club:profiles[p.key]?.club||p.club}))].filter(p=>p.club).map(p=>[p.key,p]));
+        const result=await getClubLive(s.live,{get:()=>doc},{now,tracked});
         return json(result,200,'public,max-age=30');
       }
       if(name==='status'){

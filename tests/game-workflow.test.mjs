@@ -52,7 +52,7 @@ test('custom drills do not get extra fichas simply because the squad grew, and c
 });
 test('workflow is compiled into online and standalone builds exactly once',()=>{
  assert.equal((game.match(/BEGIN GENERATED GAME WORKFLOW EXTENSION/g)||[]).length,1);
- assert.match(read('public/index.html'),/game\.js\?v=cf70/);
+ assert.match(read('public/index.html'),/game\.js\?v=cf71/);
  assert.match(read('public/Argentina-2030.html'),/function synchronizeTrainingRoster\(/);
 });
 test('Trayectoria contains an explicit Partidos anteriores entry for the three imported Wyscout reports',()=>{
