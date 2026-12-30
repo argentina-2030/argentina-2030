@@ -26,7 +26,7 @@ test('mobile navigation tracks the active page and preserves every secondary des
  assert.equal(buttons[4]['aria-current'],'page');
  assert.equal(buttons[1]['aria-current'],undefined);
  context.mobileMore();
- for(const dest of ['rival','competition','follow','iglu','match','news','offline','settings'])assert.match(menu,new RegExp('mobilego:'+dest));
+ for(const dest of ['rival','competition','follow','history','iglu','match','news','offline','settings'])assert.match(menu,new RegExp('mobilego:'+dest));
 });
 test('mobile tactical sections expose lineup, ABP and each of the four actual board phases',()=>{
  const context=vm.createContext({state:{lineup:['a','b'],squad:['a','b']}});

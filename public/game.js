@@ -379,7 +379,7 @@ function squadSummary(){
  return '<div class="squad-summary-main"><div class="squad-total"><strong>'+n+'</strong><span>/ '+MAX_SQUAD+'</span></div><div><b>'+ (n===0?'Sin convocados':valid?'Convocatoria lista':n<MIN_SQUAD?'Faltan '+(MIN_SQUAD-n)+' para confirmar':'Supera el máximo')+'</b><small>22–30 jugadores</small></div></div>'+
  '<div class="squad-confirm">'+imageButtons('squad',!n,true)+btn('Ir al plan de partido','confirmsquad','primary',!valid?'disabled':'')+'</div>';
 }
-function squadActions(){return btn('Lista anterior','latestconfirm','secondary')+btn('Nueva','clearsquad','secondary',!state.squad.length?'disabled':'')}
+function squadActions(){return btn('Lista anterior','latestconfirm','secondary')+btn('Nueva','clearsquad','secondary',!state.squad.length?'disabled':'')+btn('Administrar jugadores','nav:scouting','secondary')}
 function squadSelectedAction(){
  const p=state.squad.includes(selectedMapPlayer)?player(selectedMapPlayer):null;
  return p&&!relationMode?btn('Quitar '+escape(mapName(p)),'call:'+escape(p.id),'secondary small'):'';
@@ -1186,7 +1186,7 @@ function mobilePlanControls(){
 function mobilePhaseControls(){
  return '<div class="mobile-phase-tabs mobile-segments" role="group" aria-label="Pizarra táctica">'+[['attack','Con balón'],['defense','Sin balón'],['press','Presión'],['build','Salida']].map(([key,label])=>'<button type="button" data-action="mobilephase:'+key+'" aria-pressed="'+(mobilePlanPhase===key)+'">'+label+'</button>').join('')+'<button type="button" class="desktop-compare" data-action="compareboards" aria-pressed="'+compareBoards+'">'+(compareBoards?'Ver una':'Ver todas')+'</button></div>';
 }
-function mobileMore(){modal('Más secciones','<div class="mobile-more-grid">'+[['rival','◎','Rival'],['competition','▣','Agenda FIFA'],['follow','◷','Seguimiento'],['iglu','◉','Iglu'],['match','▶','Simulación'],['news','↻','Novedades'],['offline','✈','Modo avión'],['settings','⚙','Configuración']].map(([key,icon,name])=>'<button type="button" data-action="mobilego:'+key+'"><span aria-hidden="true">'+icon+'</span><b>'+name+'</b><i aria-hidden="true">›</i></button>').join('')+'</div>',true)}
+function mobileMore(){modal('Más secciones','<div class="mobile-more-grid">'+[['rival','◎','Rival'],['competition','▣','Agenda FIFA'],['follow','◷','Seguimiento'],['history','▤','Partidos anteriores'],['iglu','◉','Iglu'],['match','▶','Simulación'],['news','↻','Novedades'],['offline','✈','Modo avión'],['settings','⚙','Configuración']].map(([key,icon,name])=>'<button type="button" data-action="mobilego:'+key+'"><span aria-hidden="true">'+icon+'</span><b>'+name+'</b><i aria-hidden="true">›</i></button>').join('')+'</div>',true)}
 function updateMobileNavigation(){
  const active=['home','squad','tactics','training'].includes(page)?page:'more';
  document.querySelectorAll('[data-mobile-page]').forEach(b=>{const selected=b.dataset.mobilePage===active;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -1297,7 +1297,7 @@ function copaActions(a,b){const s=copaState(),A=copaAPI();if(a==='copaplayer'){c
 function competitionView(){if(state.cycle===0)return agendaView();if(state.cycle===1&&state.fixtures.some(f=>f.copaId))return copaView();let s=currentStage(),t=tableData(),cat=t.find(r=>r.id===teamCode);return top('Competició','Escenario simulado futuro · no es un fixture oficial',state.stageDone?btn(state.done?'Trajectòria':'Següent cicle',state.done?'nav:history':'nextcycle','primary'):'')+'<div class="competition-tabs">'+stages.map((x,i)=>'<div class="cycle-chip '+(i===state.cycle?'current':'')+'"><strong>'+x.name+'</strong><small>'+x.year+' · '+(i<state.cycle?'Completada':i===state.cycle?'En curs':'Pendent')+'</small></div>').join('')+'</div><div class="layout"><div class="stack">'+block('Classificació del grup',tableHTML(true),'<span class="badge">'+cat.pts+' punts</span>')+block('Calendari i resultats',fixturesHTML(true))+'</div><div class="stack">'+block('Format de competició','<p class="note">'+s.rounds+' jornades de fase de grups. Els dos primers avancen a la fase d’eliminació. Les rondes són una simplificació del format real.</p><div class="mini-row" style="margin-top:14px"><b>Ronda actual</b><span class="badge yellow">'+escape(upcoming()?.label||state.stageResult)+'</span></div>')+(state.stageDone?nextCard():block('Proper partit','<div class="fixture"><div class="date">'+upcoming().day+'<br>'+upcoming().month+'</div><div class="flag">'+teams[upcoming().op].flag+'</div><div><b>'+teams[upcoming().op].name+'</b><small>'+upcoming().label+'</small></div></div>'+btn('Preparar partit','nav:tactics','primary block')))+'</div></div>'}
 const scaloniSource='https://www.afa.com.ar/a/posts/el-detalle-de-los-97-partidos-de-lionel-scaloni-al-mando-de-la-seleccion-argentina';
 const historyDetailsCache=new Map();
-function fullHistoryRows(){const base=reality.scaloniHistory||[],extra=nationalMinuteMatches().filter(m=>!base.some(x=>m.mid&&m.mid===x.mid||m.date===x.date&&norm(m.op)===norm(x.op))),rows=[...base.map(x=>{const m=nationalMinuteMatches().find(m=>m.mid&&x.mid&&m.mid===x.mid||m.date===x.date&&norm(m.op)===norm(x.op));return m?{...x,date:m.date,afa:m.official||x.afa,url:x.url||m.source}:x}),...extra.map((m,i)=>({...m,n:base.length+i+1,url:m.source,afa:m.official}))];return rows}
+function fullHistoryRows(){const base=reality.scaloniHistory||[],extra=nationalMinuteMatches().filter(m=>!base.some(x=>m.mid&&m.mid===x.mid||m.date===x.date&&norm(m.op)===norm(x.op))),rows=[...base.map(x=>{const m=nationalMinuteMatches().find(m=>m.mid&&x.mid&&m.mid===x.mid||m.date===x.date&&norm(m.op)===norm(x.op));return m?{...x,date:m.date,afa:m.official||x.afa,url:x.url||m.source}:x}),...extra.map((m,i)=>({...m,n:base.length+i+1,url:m.source,afa:m.official}))];return rows.sort((a,b)=>a.date.localeCompare(b.date))}
 
 function argentinaReports(){return positionData.argentinaReports||[]}
 function argentinaReport(date){return argentinaReports().find(m=>m.date===date)}
@@ -1341,7 +1341,7 @@ function historyView(){
  const w=rows.filter(x=>x.gf>x.ga).length,d=rows.filter(x=>x.gf===x.ga).length,l=rows.filter(x=>x.gf<x.ga).length;
  const gf=rows.reduce((a,x)=>a+x.gf,0),ga=rows.reduce((a,x)=>a+x.ga,0);
  const row=x=>'<article class="history-row"><div class="history-date"><b>'+escape(x.date.slice(8,10)+'/'+x.date.slice(5,7))+'</b><small>#'+x.n+'</small></div><div class="history-op"><b>'+escape(x.op)+'</b><small>'+escape(x.competition)+(x.pens?' · Penales '+escape(x.pens):'')+'</small></div><span class="score-pill '+(x.gf>x.ga?'win':x.gf<x.ga?'loss':'')+'">'+x.gf+' – '+x.ga+'</span><div class="history-actions">'+(argentinaReport(x.date)?btn('Informe Wyscout','argreport:'+x.date,'primary small'):x.mid?btn('Ficha','historymatch:'+x.n,'secondary small'):'')+(x.afa?sourceLink(x.afa,'Ficha AFA'):x.url?sourceLink(x.url,'Fuente'):'')+'</div></article>';
- return top('Seguimiento','')+followTabs('history')+argentinaOverview()+'<div class="card pad history-hero"><div class="career-hero"><div class="avatar">LS</div><div><h2>Lionel Scaloni</h2><p>Selección Argentina · Septiembre 2018 – actualidad</p></div></div><div class="history-titles"><span>Copa América 2021</span><span>Finalissima 2022</span><span>Mundial 2022</span><span>Copa América 2024</span></div></div><div class="stat-grid history-stats"><div class="stat"><div class="label">Partidos</div><div class="value">'+rows.length+'</div></div><div class="stat"><div class="label">Victorias</div><div class="value">'+w+'</div><small>'+d+' empates · '+l+' derrotas</small></div><div class="stat"><div class="label">Goles</div><div class="value">'+gf+' : '+ga+'</div></div></div><section class="card pad history-archive"><div class="section-header"><h2>Partidos del ciclo</h2>'+sourceLink(scaloniSource,'Archivo oficial AFA')+'</div><p class="note">Resultados reales. Definiciones por penales registradas aparte. Hasta '+escape(rows.at(-1)?.date?.split('-').reverse().join('/')||'—')+'.</p><div class="history-years">'+years.map((y,i)=>{const list=rows.filter(x=>x.date.startsWith(y));return '<details class="history-year" '+(i===0?'open':'')+'><summary><span>'+y+'</span><small>'+list.length+' partidos</small></summary>'+list.slice().reverse().map(row).join('')+'</details>'}).join('')+'</div></section>'+
+ return top('Partidos anteriores','')+'<div class="card pad history-hero"><div class="career-hero"><div class="avatar">LS</div><div><h2>Lionel Scaloni</h2><p>Selección Argentina · Septiembre 2018 – actualidad</p></div></div><div class="history-titles"><span>Copa América 2021</span><span>Finalissima 2022</span><span>Mundial 2022</span><span>Copa América 2024</span></div></div><div class="stat-grid history-stats"><div class="stat"><div class="label">Partidos</div><div class="value">'+rows.length+'</div></div><div class="stat"><div class="label">Victorias</div><div class="value">'+w+'</div><small>'+d+' empates · '+l+' derrotas</small></div><div class="stat"><div class="label">Goles</div><div class="value">'+gf+' : '+ga+'</div></div></div><section class="card pad history-archive"><div class="section-header"><h2>Partidos del ciclo</h2>'+sourceLink(scaloniSource,'Archivo oficial AFA')+'</div><p class="note">Resultados reales. Definiciones por penales registradas aparte. Hasta '+escape(rows.at(-1)?.date?.split('-').reverse().join('/')||'—')+'.</p><div class="history-years">'+years.map((y,i)=>{const list=rows.filter(x=>x.date.startsWith(y));return '<details class="history-year" '+(i===0?'open':'')+'><summary><span>'+y+'</span><small>'+list.length+' partidos</small></summary>'+list.slice().reverse().map(row).join('')+'</details>'}).join('')+'</div></section>'+argentinaOverview()+
  '<details class="card pad history-year history-sim"><summary><span>Mis partidos simulados</span><small>'+simulated.length+'</small></summary>'+(simulated.length?simulated.slice().reverse().map(x=>'<article class="history-row"><span>'+escape(String(x.year))+'</span><div><b>'+escape(teams[x.op]?.name||x.op)+'</b><small>'+escape(x.label)+'</small></div><b>'+x.gf+' – '+x.ga+'</b><small>Simulación</small></article>').join(''):'<p class="note">Todavía no disputaste partidos simulados.</p>')+'</details>';
 }
 function historyEvent(e){
@@ -2012,7 +2012,7 @@ document.addEventListener('fullscreenchange',drillFullscreenChanged);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drillExpanded&&$('#modal')?.hidden){e.preventDefault();e.stopImmediatePropagation();closeDrillFullscreen()}},true);
 
 function render(){const squadScroll=page==='squad'?$('#player-table')?.scrollTop||0:0;const drillScroll=page==='training'?$('.drill-presets')?.scrollLeft||0:0,dayScroll=page==='training'?$('.drill-days')?.scrollLeft||0:0;const views={home:homeView,squad:squadView,tactics:tacticsView,match:matchView,competition:competitionView,history:historyView,minutes:minutesView,weekly:weeklyMinutesView,scouting:scoutingView,news:newsView,iglu:igluView,share:squadShareView,rival:rivalView,training:trainingView,copa:copaView};$('#view').innerHTML=(['copa','scouting','iglu','share','news','rival','tactics','squad','training','minutes','weekly','history'].includes(page)||state.cycle===0&&['home','competition'].includes(page))?views[page]():loc(views[page]());if(page==='squad'&&$('#player-table'))$('#player-table').scrollTop=squadScroll;if(page==='tactics')mountSetPieces();if(page==='training'){if($('.drill-presets'))$('.drill-presets').scrollLeft=drillScroll;if($('.drill-days'))$('.drill-days').scrollLeft=dayScroll}updateShell();updateMobileNavigation();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',(b.dataset.page===page||page==='copa'&&b.dataset.page===copaOrigin||b.dataset.page==='iglu'&&page==='share'||b.dataset.page==='follow'&&followPages.includes(page))));$('#nav-count').textContent=state.squad.length+'/'+MAX_SQUAD;$('#manager-name').textContent=state.manager;$('.manager .avatar').textContent=initials(state.manager);save()}
-function go(p){if(typeof pauseSimulation==='function'&&p!=='match'&&page==='match')pauseSimulation();if(p==='competition'&&page!==p)copaTab='overview';const proposalShortcut=p==='share';if(p==='chat')p='iglu';if(p==='follow'){p='weekly';weeklyTeam='ARG';weeklyScope='priority';weeklyWeek='';weeklyWeekPinned=false}if(!['home','squad','tactics','match','competition','history','minutes','scouting','iglu','share','news','rival','training','weekly','copa'].includes(p))return;if(p!==page){spStop(true);if(drillExpanded&&p!=='training')closeDrillFullscreen();lineupPending='';arrowMode=phaseState(false);arrowStart=phaseState(null)}page=p;render();if(p==='iglu')loadChat();if(p==='weekly'){loadWeekly();loadClubWeekly()};window.scrollTo(0,0);if(proposalShortcut)focusSquadProposal()}
+function go(p){if(typeof pauseSimulation==='function'&&p!=='match'&&page==='match')pauseSimulation();if(p==='competition'&&page!==p)copaTab='overview';const proposalShortcut=p==='share';if(p==='chat')p='iglu';if(p==='follow'||p==='weekly'){p='weekly';weeklyTeam='ARG';weeklyScope='priority';weeklyWeek='';weeklyWeekPinned=false}if(!['home','squad','tactics','match','competition','history','minutes','scouting','iglu','share','news','rival','training','weekly','copa'].includes(p))return;if(p!==page){spStop(true);if(drillExpanded&&p!=='training')closeDrillFullscreen();lineupPending='';arrowMode=phaseState(false);arrowStart=phaseState(null)}page=p;render();if(p==='iglu')loadChat();if(p==='weekly'){loadWeekly();loadClubWeekly()};window.scrollTo(0,0);if(proposalShortcut)focusSquadProposal()}
 function modal(title,content,raw=false){if(typeof pauseSimulation==='function'&&page==='match')pauseSimulation(true);$('#modal').innerHTML=(raw?x=>x:loc)('<div class="modal-box" role="dialog" aria-modal="true" aria-label="'+escape(title)+'"><div class="section-header"><h2>'+escape(title)+'</h2><button class="close" data-action="close" aria-label="Cerrar">×</button></div>'+content+'</div>');$('#modal').hidden=false;$('#modal .close').focus()}
 function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML=''}
 function slotModal(i){const role=formations[state.formation][i][0];const ids=state.match?matchLineup():state.lineup,active=ids[i];let pool=matchSquad().map(player).filter(p=>p&&p.id!==active&&(role==='POR'?p.group==='GK':p.group!=='GK')&&(!state.match||(!ids.includes(p.id)&&!state.match.used.includes(p.id)))).sort((a,b)=>effective(b,role)-effective(a,role));modal((state.match?'Substituir':'Seleccionar')+' · '+role,'<p class="note">'+(active?'Actual: '+escape(player(active).name)+'. ':'')+(state.match?'Canvis disponibles: '+(5-state.match.subs):'Tria un futbolista convocat.')+'</p><div class="choose-list">'+pool.map(p=>'<button class="choose-row" data-action="pick:'+i+':'+p.id+'"><div class="initials">'+initials(p.name)+'</div><div><b>'+escape(p.name)+'</b><small>'+p.roles.join(' / ')+' · Condició '+attrs(p).fitness+'%'+(ids.includes(p.id)?' · Titular':'')+'</small></div><div class="pick-right"><span class="rating">'+round(effective(p,role))+'</span></div></button>').join('')+'</div>')}
@@ -2147,7 +2147,7 @@ function updateShell(){
  $('#active-banner').innerHTML='<i></i>'+nationalName();
  document.querySelectorAll('[data-team]').forEach(b=>b.classList.toggle('active',b.dataset.team===teamCode));
  const labels={home:'Despatx',squad:'Convocatòria',tactics:'Tàctica i onze',match:'Partit',competition:'Agenda FIFA',history:'Trajectòria'};
- const labelsEs={home:'Inicio',squad:'Convocatoria',tactics:'Plan de partido',match:'Simulación',competition:'Agenda FIFA',history:'Trayectoria'};
+ const labelsEs={home:'Inicio',squad:'Convocatoria',tactics:'Plan de partido',match:'Simulación',competition:'Agenda FIFA',history:'Partidos anteriores'};
  document.querySelectorAll('[data-nav-label]').forEach(el=>el.textContent=(teamCode==='CAT'?labels:labelsEs)[el.dataset.navLabel]);
  $('#side-kicker').textContent='';
  const ok=players.filter(p=>feedFor(p)?.updated&&feedFor(p)?.status==='ok').length;
@@ -2215,8 +2215,8 @@ async function syncOneFromModal(id){
 }
 function scoutingView(){
  const updated=players.filter(p=>feedFor(p)?.status==='ok').length,latest=Math.max(0,...players.map(p=>feedFor(p)?.updated||0));
- return top('Seguimiento','','<div class="row-actions">'+btn('Añadir candidato','addplayer','primary')+btn('Carga múltiple / Sub-20','bulkadd')+btn('Buscar por club','discover')+'</div>')+followTabs('scouting')+
- '<div id="club-agenda-follow">'+clubFollowContent()+'</div>'+weekTeaser()+'<div class="card pad" style="margin-bottom:18px"><div class="section-header"><h2>Administrar universo</h2><span class="badge">Edición local</span></div><p class="note">Base común ordenada por la última convocatoria del 3/11/2026, otras llamadas de 2026 y candidatos. Los clubes iniciales citados corresponden a noviembre; se contrastan con las fichas públicas cuando hay datos posteriores. Añadí futbolistas, editá fichas, archivá candidatos y compartí altas. La base inicial no incluye a Messi ni a Otamendi. Cada integrante puede incorporar libremente cualquier futbolista.</p><div class="row-actions" style="margin-top:12px">'+btn('Ver archivados','archived')+btn('Exportar altas','rosterexport')+btn('Importar altas','rosterimport')+'</div></div><div class="scout-kpis"><div class="stat"><div class="label">Candidatos activos</div><div class="value">'+players.length+'</div><small>Universo ampliable</small></div><div class="stat"><div class="label">Perfiles conectados</div><div class="value">'+updated+'</div><small>Fuente gratuita</small></div><div class="stat"><div class="label">Última consulta</div><div class="value" style="font-size:20px">'+(latest?dateLabel(latest):'Pendiente')+'</div><small>Actualiza al abrir la app</small></div></div>'+
+ return top('Candidatos','','<div class="row-actions">'+btn('Añadir candidato','addplayer','primary')+btn('Carga múltiple / Sub-20','bulkadd')+btn('Buscar por club','discover')+'</div>')+
+ '<div class="card pad" style="margin-bottom:18px"><div class="section-header"><h2>Administrar universo</h2><span class="badge">Edición local</span></div><p class="note">Base común ordenada por la última convocatoria del 3/11/2026, otras llamadas de 2026 y candidatos. Los clubes iniciales citados corresponden a noviembre; se contrastan con las fichas públicas cuando hay datos posteriores. Añadí futbolistas, editá fichas, archivá candidatos y compartí altas. La base inicial no incluye a Messi ni a Otamendi. Cada integrante puede incorporar libremente cualquier futbolista.</p><div class="row-actions" style="margin-top:12px">'+btn('Ver archivados','archived')+btn('Exportar altas','rosterexport')+btn('Importar altas','rosterimport')+'</div></div><div class="scout-kpis"><div class="stat"><div class="label">Candidatos activos</div><div class="value">'+players.length+'</div><small>Universo ampliable</small></div><div class="stat"><div class="label">Perfiles conectados</div><div class="value">'+updated+'</div><small>Fuente gratuita</small></div><div class="stat"><div class="label">Última consulta</div><div class="value" style="font-size:20px">'+(latest?dateLabel(latest):'Pendiente')+'</div><small>Actualiza al abrir la app</small></div></div>'+
  '<section class="card pad" style="margin-bottom:18px"><div class="section-header"><h2>Actualización de datos</h2><span class="badge green">Sin cuenta ni clave</span></div><div id="sync-progress">'+progressHTML()+'</div><div class="row-actions" style="margin:14px 0">'+btn('Actualizar 30 fichas','sync','primary',syncing?'disabled':'')+btn('Actualizar todos los pendientes','syncall','secondary',syncing?'disabled':'')+'</div><label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px"><input id="auto-sync" type="checkbox" '+(syncOptions.auto?'checked':'')+'> Consulta complementaria al abrir la app, solo si todavía no hay consulta diaria del servidor</label><p class="note" style="margin-top:10px">Consulta pública de <a class="data-link" href="https://almanacstats.com/api-docs" target="_blank" rel="noopener">AlmanacStats</a> (sin registro), con caché diaria y ritmo de una petición cada 1,2 segundos. Su cobertura y actualidad pueden variar. Si no hay rendimiento disponible, se deja en blanco. Las notas recientes solo ajustan ligeramente la fuerza simulada; no son el valor del juego.</p></section>'+
  '<section class="card sticky-filters"><div class="table-top"><div class="row-actions"><input id="scout-search" type="search" placeholder="Buscar jugador o club" value="'+escape(scoutSearch)+'" aria-label="Buscar jugador o club"><select id="scout-order" aria-label="Ordenar"><option value="priority" '+(scoutOrder==='priority'?'selected':'')+'>Convocatorias 2026</option><option value="form" '+(scoutOrder==='form'?'selected':'')+'>Momento reciente</option><option value="minutes" '+(scoutOrder==='minutes'?'selected':'')+'>Minutos últimos 5</option><option value="name" '+(scoutOrder==='name'?'selected':'')+'>Nombre</option></select></div><span class="badge">Clic en jugador para ficha</span></div><div id="scout-table">'+scoutTable()+'</div></section><p class="source-note">Procedencia inicial: <a href="https://www.afa.com.ar/newsroom/posts/seleccion-mayor-prelista-de-convocados" target="_blank" rel="noopener">AFA, prelista 2026</a> · candidatos adicionales curados para simulación. No se garantiza que todos estén activos o sean elegibles.</p>'
 }
@@ -2346,7 +2346,7 @@ function confirmGame(){
 function confirmGameModal(){modal('¿Adoptar esta carrera?','<p class="notice">Esta acción sustituye el progreso de esa selección en tu navegador. Si lo querés conservar, exportalo antes.</p><div class="row-actions" style="margin-top:14px">'+btn('Cancelar','close')+btn('Reemplazar carrera','replacegame','danger')+'</div>')}
 function validSquad(){if(state.squad.length<MIN_SQUAD||state.squad.length>MAX_SQUAD){notify('Necesitás entre 22 y 30 convocados para confirmar o compartir.');return false}return true}
 function safeSlug(value){let x=String(value||'').trim();if(x.startsWith('https://')){try{const u=new URL(x);if(!['almanacstats.com','www.almanacstats.com','api.almanacstats.com'].includes(u.hostname))return '';x=u.pathname.match(/\/player\/([a-z0-9-]+)/)?.[1]||''}catch{return ''}}return /^[a-z0-9-]{2,100}$/.test(x)?x:''}
-function archiveModal(id){const p=player(id);if(!p||state.match)return;modal('Archivar candidato','<p>Retirá a <b>'+escape(p.name)+'</b> del universo activo de '+nationalName()+'. También se quitará de la convocatoria y del once. Se podrá recuperar desde Seguimiento → Ver archivados.</p><div class="row-actions" style="margin-top:16px">'+btn('Cancelar','close')+btn('Archivar','archiveconfirm:'+id,'danger')+'</div>')}
+function archiveModal(id){const p=player(id);if(!p||state.match)return;modal('Archivar candidato','<p>Retirá a <b>'+escape(p.name)+'</b> del universo activo de '+nationalName()+'. También se quitará de la convocatoria y del once. Se podrá recuperar desde Convocatoria → Administrar jugadores → Ver archivados.</p><div class="row-actions" style="margin-top:16px">'+btn('Cancelar','close')+btn('Archivar','archiveconfirm:'+id,'danger')+'</div>')}
 function archivePlayer(id){if(state.match||!player(id))return;archived[teamCode].push(id);put('argentina2030-archived',archived);players=buildPlayers(teamCode);state.squad=state.squad.filter(i=>i!==id);if(state.squadPositions)delete state.squadPositions[id];state.lineup=state.lineup.map(i=>i===id?null:i);closeModal();render();notify('Jugador archivado.')}
 function archiveList(){const ps=buildPlayers(teamCode,true).filter(p=>archived[teamCode].includes(p.id));modal('Candidatos archivados','<p class="note">Quitados de la lista activa de este navegador. Se pueden rehabilitar.'+(teamCode==='ARG'?' Messi y Otamendi no figuran en la base inicial; las altas son libres.':'')+'</p><div class="choose-list">'+(ps.length?ps.map(p=>'<div class="choose-row"><div><b>'+escape(p.name)+'</b><small>'+escape(p.roles.join('/'))+'</small></div>'+btn('Rehabilitar','restore:'+p.id)+'</div>').join(''):'<p class="note">No hay candidatos archivados manualmente.</p>')+'</div>')}
 function restorePlayer(id){if(state.match)return notify('Finalizá el partido antes de editar el universo.');archived[teamCode]=archived[teamCode].filter(i=>i!==id);put('argentina2030-archived',archived);players=buildPlayers(teamCode);let p=player(id);if(p&&!state.playerData[id])state.playerData[id]={rating:p.rating,fitness:98,form:70,caps:0,goals:0};render();archiveList();notify('Jugador rehabilitado.')}
@@ -2620,7 +2620,7 @@ function clubLiveSummary(now=Date.now()){
  const names=relevant.flatMap(({d,m})=>d.players.filter(p=>['playing','on'].includes(p.state)&&!m.playerEvidence?.some(q=>q.id===p.id&&['unavailable','not_selected'].includes(q.state))).map(p=>clubPerson(m,p)));
  const el=$('#club-live-banner');if(el){
   el.hidden=!relevant.length;
-  if(relevant.length)el.innerHTML='<button class="live-banner-link" data-action="nav:scouting"><i></i><b>'+escape(names.length?names.join(' · '):relevant.length+' partido'+(relevant.length>1?'s':''))+'</b><span>'+escape(names.length?'En juego / seguimiento':'En directo · ver participación')+'</span><span>›</span></button>';
+  if(relevant.length)el.innerHTML='<button class="live-banner-link" data-action="nav:follow"><i></i><b>'+escape(names.length?names.join(' · '):relevant.length+' partido'+(relevant.length>1?'s':''))+'</b><span>'+escape(names.length?'En juego / seguimiento':'En directo · ver participación')+'</span><span>›</span></button>';
  }
 }
 async function loadClubLive(){
@@ -2655,7 +2655,7 @@ function clubDayGroups(rows,now){
 }
 function clubAgendaContent(now=Date.now()){
  const rows=clubTrackedAgenda('ARG'),today=argentinaDate(now),future=rows.filter(m=>m.date>=today),past=rows.filter(m=>m.date<today);
- return '<section class="card club-agenda-card"><div class="club-agenda-head"><div><h2>Agenda de partidos</h2><small>Jugadores a seguir · Hora argentina</small></div>'+btn('Seguimiento','nav:scouting','secondary small')+'</div><div class="club-agenda-scroll" data-agenda-date="'+today+'" role="region" aria-label="Partidos de hoy y próximos días" tabindex="0">'+
+ return '<section class="card club-agenda-card"><div class="club-agenda-head"><div><h2>Agenda de partidos</h2><small>Jugadores a seguir · Hora argentina</small></div>'+btn('Seguimiento','nav:follow','secondary small')+'</div><div class="club-agenda-scroll" data-agenda-date="'+today+'" role="region" aria-label="Partidos de hoy y próximos días" tabindex="0">'+
  (future.length?clubDayGroups(future,now):'<p class="note club-empty">No hay próximos encuentros incorporados. La agenda se actualiza con la revisión diaria.</p>')+
  (past.length?'<details class="club-past"><summary>Partidos anteriores ('+past.length+')</summary>'+clubDayGroups(past,now)+'</details>':'')+
  '</div><p class="club-source">'+clubFeedNote()+'</p></section>';
@@ -2681,7 +2681,7 @@ function refreshClubClock(){
    }
   }
  }
- else if(['news','scouting','weekly','history','minutes'].includes(page)){const el=$('#club-agenda-follow');if(el)el.innerHTML=clubFollowContent()}
+ else if(page==='weekly'){const el=$('#club-agenda-follow');if(el)el.innerHTML=clubFollowContent()}
  else if(page==='rival'||page==='copa'){const el=$('#rival-live-follow');if(el?.dataset.team)el.innerHTML=clubFollowContent(Date.now(),el.dataset.team)}
 }
 function activityToday(limit=12){
@@ -2695,7 +2695,7 @@ function dailySummary(){
  const date=dailyStatus.lastAttempt?new Date(dailyStatus.lastAttempt).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',dateStyle:'short',timeStyle:'short'}):'Primera consulta nocturna pendiente';
  return '<div class="daily-status"><div><strong>Actualización diaria</strong><small>Informe editorial: '+escape(reality.reviewed||reality.updated)+' · Estadísticas compartidas: '+escape(date)+'</small></div><span class="badge '+(n?'green':'yellow')+'">'+n+'/'+total+' fichas consultadas</span></div><p class="note">Consulta de partidos finalizados cada 10 minutos; revisión de fichas completa al cierre del día. Una ficha sin actualizar queda pendiente; no se inventan estadísticas, lesiones ni altas.</p>';
 }
-function dailyUpdates(){return dailySummary()+currentArgentinaPanel()+block('Agenda de clubes y actuaciones',activityToday(),btn('Ver seguimiento','nav:scouting','secondary small'))+block('Disponibilidad y lesiones',[...new Set([...Object.keys(reality.availability||{}),...Object.keys(clubCurrent.arg||{}).filter(id=>clubCurrent.arg[id].availability)])].map(id=>[id,player(id)?availabilityOf(player(id)):null]).filter(([id,n])=>n&&player(id)&&isPriority(player(id))).map(([id])=>'<article class="activity-row"><div><button class="text-player" data-action="profile:'+escape(id)+'"><b>'+escape(player(id).name)+'</b></button>'+availabilityPanel(player(id))+'</div></article>').join('')||'<p class="note">No hay partes documentados incorporados en esta revisión. No equivale a que todos estén disponibles.</p>')}
+function dailyUpdates(){return dailySummary()+currentArgentinaPanel()+block('Agenda de clubes y actuaciones',activityToday(),btn('Ver seguimiento','nav:follow','secondary small'))+block('Disponibilidad y lesiones',[...new Set([...Object.keys(reality.availability||{}),...Object.keys(clubCurrent.arg||{}).filter(id=>clubCurrent.arg[id].availability)])].map(id=>[id,player(id)?availabilityOf(player(id)):null]).filter(([id,n])=>n&&player(id)&&isPriority(player(id))).map(([id])=>'<article class="activity-row"><div><button class="text-player" data-action="profile:'+escape(id)+'"><b>'+escape(player(id).name)+'</b></button>'+availabilityPanel(player(id))+'</div></article>').join('')||'<p class="note">No hay partes documentados incorporados en esta revisión. No equivale a que todos estén disponibles.</p>')}
 function refreshVisibleData(){updateShell();if(page==='rival'&&(spPlayback.running||document.activeElement?.closest('#chat-room,.rival-analysis')||document.querySelector('#rival-abp-panel:not([hidden])')))return;if($('#modal').hidden&&(page==='home'||page==='news'||page==='competition'||page==='rival'||page==='minutes'||page==='history'))render();else if(page==='squad'&&$('#player-table')&&!squadDrag)refreshSquadCandidates();else if(page==='scouting'&&$('#scout-table'))$('#scout-table').innerHTML=scoutTable();}
 function mergeEditorial(b){
  if(!b?.reviewed||b.reviewed<(reality.reviewed||reality.updated)||!Array.isArray(b.news)||!Array.isArray(b.activity))return;
@@ -2751,8 +2751,8 @@ async function loadDailyData(){
 }
 function newsView(){
  let shared=[...reality.news].sort((a,b)=>b.date.localeCompare(a.date)),mine=[...personalNews].sort((a,b)=>b.date.localeCompare(a.date));
- return top('Seguimiento','',btn('Registrar novedad','newnote','primary'))+followTabs('news')+
- '<div id="club-agenda-follow">'+clubFollowContent()+'</div><div class="layout"><div class="stack">'+dailyUpdates()+block('Base común · '+reality.updated,shared.map(n=>newsHTML(n)).join(''),'<span class="badge green">Fuentes públicas</span>')+'</div><div class="stack">'+block('Mi cuaderno',mine.length?mine.map(n=>newsHTML(n)).join(''):'<p class="note">Todavía no registraste observaciones. Podés anotar interpretaciones, informes públicos, rumores o datos de seguimiento y marcar un jugador en foco.</p><div style="margin-top:12px">'+btn('Añadir una observación','newnote','primary')+'</div>','<span class="badge">Solo este navegador</span>')+block('Cómo se actualiza','<p class="note">La revisión diaria publica novedades verificadas y consulta las fichas prioritarias en el servidor, sin que tengas que abrir la plataforma. El navegador conserva la última información y puede consultar fichas adicionales. Los rumores de fichajes nunca sustituyen el club confirmado. Tus notas no se publican en el chat.</p>')+'</div></div>';
+ return top('Novedades','',btn('Registrar novedad','newnote','primary'))+
+ '<div class="layout"><div class="stack">'+dailyUpdates()+block('Base común · '+reality.updated,shared.map(n=>newsHTML(n)).join(''),'<span class="badge green">Fuentes públicas</span>')+'</div><div class="stack">'+block('Mi cuaderno',mine.length?mine.map(n=>newsHTML(n)).join(''):'<p class="note">Todavía no registraste observaciones. Podés anotar interpretaciones, informes públicos, rumores o datos de seguimiento y marcar un jugador en foco.</p><div style="margin-top:12px">'+btn('Añadir una observación','newnote','primary')+'</div>','<span class="badge">Solo este navegador</span>')+block('Cómo se actualiza','<p class="note">La revisión diaria publica novedades verificadas y consulta las fichas prioritarias en el servidor, sin que tengas que abrir la plataforma. El navegador conserva la última información y puede consultar fichas adicionales. Los rumores de fichajes nunca sustituyen el club confirmado. Tus notas no se publican en el chat.</p>')+'</div></div>';
 }
 function agendaHero(f){
  const status=f.legacy?'Simulación previa':f.status||'Escenario';
@@ -2861,9 +2861,8 @@ function weeklyArchive(){
  const ordered=[...all.values()].sort((a,b)=>Number(b.priority)-Number(a.priority)||a.name.localeCompare(b.name,'es'));
  return '<section class="card pad weekly-archive"><div class="section-header"><h2>Planilla semana a semana</h2><label class="weekly-window-label"><select id="weekly-window" aria-label="Semanas a mostrar"><option value="12" '+(weeklyWindow==='12'?'selected':'')+'>12 semanas</option><option value="all" '+(weeklyWindow==='all'?'selected':'')+'>Todas las semanas</option></select></label></div><div class="table-wrap weekly-matrix"><table><thead><tr><th>Jugador</th>'+visible.map(w=>'<th class="'+(w===selected?'weekly-selected':'')+'">'+escape(weekDate(w).slice(0,5))+'<small>'+escape(w.slice(0,4))+'</small></th>').join('')+'<th>Total registrado</th></tr></thead><tbody>'+ordered.map(p=>{const values=[...p.values.values()].filter(Number.isFinite);return '<tr><td><b>'+escape(p.name)+'</b></td>'+visible.map(w=>'<td class="'+(w===selected?'weekly-selected ':'')+(p.values.get(w)>0?'played-minute':p.values.get(w)===0?'bench-minute':'absent-minute')+'">'+(p.values.get(w)??'—')+'</td>').join('')+'<td><b>'+(values.length?values.reduce((a,b)=>a+b,0):'—')+'</b></td></tr>'}).join('')+'</tbody></table></div><p class="note">Minutos de club registrados. 0 = sin ingresar, comprobado. — = sin datos confirmados. Total de todas las semanas archivadas.</p></section>'
 }
-const followPages=['minutes','news','history','weekly','scouting'];
-const followLabels=[['weekly','Semana de clubes'],['minutes','Minutos Selección'],['news','Novedades'],['history','Trayectoria'],['scouting','Candidatos']];
-function followTabs(active){return '<nav class="follow-tabs" aria-label="Seguimiento">'+followLabels.map(([id,label])=>'<button class="follow-tab '+(id===active?'active':'')+'" aria-pressed="'+(id===active)+'" data-action="nav:'+id+'">'+label+'</button>').join('')+'</nav>'+(['weekly','history','minutes'].includes(active)?'<div id="club-agenda-follow">'+clubFollowContent()+'</div>':'')}
+const followPages=['weekly'];
+function followTabs(active){return active==='weekly'?'<div id="club-agenda-follow">'+clubFollowContent()+'</div>':''}
 let nationalMinuteScope='played';
 function nationalMinuteMatches(){return (Array.isArray(reality.nationalMinutes)?reality.nationalMinutes:[]).filter(m=>m&&typeof m.id==='string'&&typeof m.date==='string'&&typeof m.op==='string'&&Array.isArray(m.rows)).sort((a,b)=>a.date.localeCompare(b.date))}
 function nationalMinuteRows(matches=nationalMinuteMatches(),scope=nationalMinuteScope){
@@ -2879,15 +2878,15 @@ function nationalMinutesCSV(){
 }
 function minutesView(){
  const ms=nationalMinuteMatches(),rows=nationalMinuteRows(ms),max=ms.reduce((a,m)=>a+(m.duration||90),0);
- return top('Seguimiento','',btn('Descargar CSV','nationalminutecsv','secondary'))+followTabs('minutes')+argentinaOverview()+
+ return top('Minutos en Selección','',btn('Descargar CSV','nationalminutecsv','secondary'))+
  '<section class="card pad national-minutes-panel"><div class="national-minutes-heading"><div><h2>Minutos · Selección mayor</h2><p class="note">Post Mundial 2026 · '+ms.length+' partidos · '+max+' minutos posibles</p></div><label class="national-minutes-filter"><span>Jugadores</span><select id="national-minute-scope"><option value="played" '+(nationalMinuteScope==='played'?'selected':'')+'>Con minutos</option><option value="latest" '+(nationalMinuteScope==='latest'?'selected':'')+'>Lista anterior</option><option value="all" '+(nationalMinuteScope==='all'?'selected':'')+'>Todos en acta</option></select></label></div>'+
  '<div class="table-wrap national-minutes-scroll"><table class="national-minutes-table"><thead><tr><th>Jugador</th><th>Total</th><th>PJ</th>'+ms.map(m=>'<th>'+sourceLink(m.source,m.op)+'<small>'+escape(m.date.slice(8,10)+'/'+m.date.slice(5,7))+'</small></th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td><b>'+escape(r.name)+'</b></td><td class="national-minutes-total"><b>'+r.minutes+'</b><i style="--minute-percent:'+Math.min(100,Math.round(r.minutes/Math.max(1,max)*100))+'%"></i></td><td>'+r.played+'</td>'+ms.map(m=>{const v=r.cells[m.id];return '<td class="'+(v>0?'played-minute':v===0?'bench-minute':'absent-minute')+'">'+(v??'—')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'+
  '<p class="note national-minute-note">Minutos reglamentarios, sin descuento. 0 = suplente sin ingresar; — = no figura en esa acta. Cada encabezado abre la ficha del partido; los retirados figuran únicamente como registro histórico.</p></section>';
 }
 function weeklyMinutesView(){
  const report=weeklySelected(),rows=report?weeklySummaryRows(report):[],ok=rows.filter(p=>p.matches?.length).length,detailsOpen=!!$('#weekly-detail-collapse')?.open;
- const codes=clubWeekly?.teams||['ARG',...new Set(Object.values(reality.matches||{}).filter(m=>m.status==='Confirmado').map(m=>m.op))],weeks=clubWeekly?.team===weeklyTeam?clubWeekly.weeks:weeklyTeam==='ARG'?weeklyReports.map(r=>r.start):[];
- const selectors='<section class="card pad weekly-toolbar"><label>Selección<select id="weekly-team">'+codes.map(c=>'<option value="'+escape(c)+'" '+(c===weeklyTeam?'selected':'')+'>'+escape(clubWeeklyTeamName(c))+'</option>').join('')+'</select></label><label>Semana<select id="weekly-week">'+weeks.map(w=>'<option value="'+escape(w)+'" '+(w===report?.start?'selected':'')+'>'+escape(weekDate(w))+' – '+escape(weekDate(new Date(Date.parse(w+'T12:00:00Z')+6*864e5).toISOString().slice(0,10)))+'</option>').join('')+'</select></label>'+(weeklyTeam==='ARG'?'<label>Jugadores<select id="weekly-scope"><option value="priority" '+(weeklyScope==='priority'?'selected':'')+'>Última convocatoria</option><option value="all" '+(weeklyScope==='all'?'selected':'')+'>Todos los seguidos</option></select></label>':'')+'<div class="weekly-coverage"><b>'+ok+'/'+rows.length+' con partidos registrados</b><small>'+(report?.open?'Semana en curso · se actualiza tras los partidos':'Semana archivada · revisión los lunes')+'</small></div></section>';
+ const weeks=clubWeekly?.team===weeklyTeam?clubWeekly.weeks:weeklyTeam==='ARG'?weeklyReports.map(r=>r.start):[];
+ const selectors='<section class="card pad weekly-toolbar"><label>Semana<select id="weekly-week">'+weeks.map(w=>'<option value="'+escape(w)+'" '+(w===report?.start?'selected':'')+'>'+escape(weekDate(w))+' – '+escape(weekDate(new Date(Date.parse(w+'T12:00:00Z')+6*864e5).toISOString().slice(0,10)))+'</option>').join('')+'</select></label>'+(weeklyTeam==='ARG'?'<label>Jugadores<select id="weekly-scope"><option value="priority" '+(weeklyScope==='priority'?'selected':'')+'>Última convocatoria</option><option value="all" '+(weeklyScope==='all'?'selected':'')+'>Todos los seguidos</option></select></label>':'')+'<div class="weekly-coverage"><b>'+ok+'/'+rows.length+' con partidos registrados</b><small>'+(report?.open?'Semana en curso · se actualiza tras los partidos':'Semana archivada · revisión los lunes')+'</small></div></section>';
  const head=top('Seguimiento','','<div class="row-actions">'+btn('Copiar resumen','weeklycopy','secondary',!report?'disabled':'')+btn('Descargar planilla CSV','weeklycsv','primary',!report?'disabled':'')+'</div>')+followTabs('weekly')+selectors;
  if(!report)return head+block('Minutos de club','<p class="note">'+(clubWeeklyLoading?'Consultando el archivo…':'Sin registros para esta semana. Se mantienen los datos históricos al cambiar de rival.')+'</p>');
  return head+weeklyPlayerSummary(report)+'<details class="card pad weekly-detail-collapse" id="weekly-detail-collapse" '+(detailsOpen?'open':'')+'><summary>Planilla histórica y detalle de partidos</summary>'+weeklyArchive()+
@@ -2926,7 +2925,7 @@ function workspaceHome(){
  '<section class="card home-next"><div><span class="home-kicker">Próximo partido</span><h2>'+ (f?teamSmall(f.op):'')+' '+escape(rival)+'</h2><p class="note">'+escape(f?.range||'Fecha por definir')+' · '+escape(f?.status||'Por confirmar')+'</p></div><div class="row-actions">'+btn('Ver rival','nav:rival','secondary')+btn('Agenda FIFA','nav:competition','secondary')+((state.records.length||state.match)?btn('Reiniciar simulación','restartsimconfirm','secondary'):'')+'</div></section>'+
  '<div class="work-launchers">'+cards.map(([page,label,sub,style])=>'<button class="work-launcher '+style+'" data-action="nav:'+page+'"><div class="mini-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><h2>'+label+'</h2><small>'+sub+'</small></div><span class="launch-arrow">›</span></button>').join('')+'</div>'+
  
- '<div id="club-agenda-home">'+clubAgendaContent()+'</div><section class="card weekly-teaser"><div><h3>Minutos en Selección</h3><small>Post Mundial 2026</small></div>'+btn('Ver planilla','nav:minutes','secondary small')+'</section><section class="card weekly-teaser"><div><h3>Minutos en clubes</h3><small>Argentina y rivales · semana a semana</small></div>'+btn('Ver planilla','nav:weekly','secondary small')+'</section><div class="home-links">'+btn('Novedades','nav:news','secondary')+btn('Iglu','nav:iglu','secondary')+'</div>'+
+ '<div id="club-agenda-home">'+clubAgendaContent()+'</div><section class="card weekly-teaser"><div><h3>Minutos en Selección</h3><small>Post Mundial 2026</small></div>'+btn('Ver planilla','nav:minutes','secondary small')+'</section><section class="card weekly-teaser"><div><h3>Minutos en clubes</h3><small>Argentina · semana a semana</small></div>'+btn('Ver planilla','nav:weekly','secondary small')+'</section><div class="home-links">'+btn('Novedades','nav:news','secondary')+btn('Iglu','nav:iglu','secondary')+'</div>'+
  '<p class="source-note">Guardado en este navegador. No compartas información confidencial en el chat abierto de Iglu.</p>';
 }
 
@@ -3048,6 +3047,292 @@ window.addEventListener('online',autoSyncCheck);
 
 
 
+/* BEGIN GENERATED GAME WORKFLOW EXTENSION */
+// This source is compiled inside the game closure by build.mjs.
+const ARG_LATEST_STARTING_XI={
+ date:'2026-11-18',opponent:'Costa Rica',score:'7–0',formation:'4-3-3',
+ ids:['dibu','vega','medina','licha','giay','alexis','perrone','enzo','prestianni','julian_alvarez','nico_paz']
+};
+function latestStartingXIPlan(squad,ids,max=30){
+ const missing=ids.filter(id=>!squad.includes(id));
+ return {missing,excess:Math.max(0,squad.length+missing.length-max),removable:squad.filter(id=>!ids.includes(id))};
+}
+function applyLatestStartingXI(remove=[]){
+ const ref=ARG_LATEST_STARTING_XI,change=latestStartingXIPlan(state.squad,ref.ids,MAX_SQUAD);
+ if(state.match)return notify('Cargá el último once antes de iniciar o al terminar la simulación.');
+ if(ref.ids.some(id=>!player(id)))return notify('Falta un titular en la base de jugadores. Revisá los jugadores archivados.');
+ const excluded=new Set(remove);
+ if(excluded.size!==change.excess||[...excluded].some(id=>!change.removable.includes(id)))return false;
+ const next=[...state.squad.filter(id=>!excluded.has(id)),...change.missing];
+ if(next.length>MAX_SQUAD)return false;
+ state.squad=next;state.squadPositions=fillSquadPositions(next,state.squadPositions);
+ state.squadLinks=cleanLinks(state.squadLinks,next);
+ state.formation=ref.formation;state.lineup=ref.ids.slice();lineupPending='';
+ // Reposition only our player layer in this plan. Keep rival, ball, arrows and notes.
+ const b=boardsFor();
+ for(const phase of phases){
+  b[phase]={};
+  if(specialPhase(phase))b[phase]=specialBoardPositions(phase,state.lineup,player,b);
+  else for(const [i,id] of state.lineup.entries())b[phase][id]=boardPoint(phase,i,id,b,state.formation);
+ }
+ save();render();
+ notify('Último once cargado · Costa Rica · 4-3-3'+(change.missing.length?' · '+change.missing.length+' convocados añadidos':'')+'.');
+ return true;
+}
+function requestLatestStartingXI(){
+ const ref=ARG_LATEST_STARTING_XI;
+ if(state.match)return notify('Cargá el último once antes de iniciar o al terminar la simulación.');
+ if(ref.ids.some(id=>!player(id)))return notify('Falta un titular en tu base. Revisá los jugadores archivados.');
+ const change=latestStartingXIPlan(state.squad,ref.ids,MAX_SQUAD);
+ if(!change.excess)return applyLatestStartingXI();
+ modal('Último once','<p>Argentina '+ref.score+' '+ref.opponent+' · 4-3-3</p><p>Faltan '+change.missing.length+' titulares en tu lista ('+change.missing.map(id=>escape(player(id).name)).join(', ')+'). Elegí '+change.excess+' para dejar lugar sin superar los 30 convocados.</p><div id="latest-xi-replacements" class="choose-list" style="max-height:45vh;overflow:auto">'+change.removable.map(id=>'<label class="choose-row"><input type="checkbox" value="'+escape(id)+'"> <b>'+escape(player(id)?.name||id)+'</b></label>').join('')+'</div><div class="row-actions">'+btn('Cancelar','close','secondary')+'<button type="button" class="btn primary" id="latest-xi-confirm" disabled>Cargar último once</button></div>',true);
+ const root=document.getElementById('latest-xi-replacements'),ok=document.getElementById('latest-xi-confirm');
+ if(!root||!ok)return;
+ root.addEventListener('click',e=>e.stopPropagation());
+ const picks=()=>Array.from(root.querySelectorAll('input:checked'),q=>q.value);
+ root.addEventListener('change',()=>{ok.disabled=picks().length!==change.excess});
+ ok.addEventListener('click',e=>{e.stopPropagation();const chosen=picks();if(chosen.length!==change.excess)return;closeModal();applyLatestStartingXI(chosen);});
+}
+function mountLatestStartingXI(){
+ if(page!=='tactics')return;
+ const head=document.querySelector('.lineup-starter-section .lineup-section-head');
+ if(!head||head.querySelector('.latest-xi-button'))return;
+ const dorsals=head.querySelector('[data-action="numbers"]');
+ if(!dorsals)return;
+ const actions=document.createElement('div');actions.className='latest-xi-actions';
+ const button=document.createElement('button');button.type='button';button.className='btn secondary small latest-xi-button';
+ button.textContent='Último once';button.title='Argentina 7–0 Costa Rica · informe 18/11/2026 · 4-3-3. Añade los titulares faltantes sin quitar convocados automáticamente.';
+ button.addEventListener('click',e=>{e.stopPropagation();requestLatestStartingXI();});
+ dorsals.before(actions);actions.append(button,dorsals);
+}
+function syncTrainingTokenIdentity(token,p){
+ token.kind=p?'player':'vacant';token.player=p?.id||'';token.name=p?mapName(p):'';token.fullName=p?.name||'';
+}
+function syncTrainingRecordRoster(d,available,roster,added,starters,rosterChanged,lineupChanged,initialSync=false){
+ if(!Array.isArray(d.tokens))return false;
+ const current=new Map(available.map(p=>[p.id,p]));
+ const called=new Set(roster);
+ const oldUnavailable=Array.isArray(d.unavailable)?d.unavailable:[];
+ const unavailable=new Set(oldUnavailable.filter(id=>called.has(id)));
+ if(!initialSync)for(const id of added){const p=current.get(id);if(p&&reportedOut(p))unavailable.add(id);}
+ d.unavailable=[...unavailable];
+ const eligible=available.filter(p=>!unavailable.has(p.id)),byId=new Map(eligible.map(p=>[p.id,p]));
+ const preset=drillPresetTypes.includes(d.type);
+ const lost=[];
+ for(const t of d.tokens){
+  if(t.kind!=='player')continue;
+  if(called.has(t.player)&&!unavailable.has(t.player)&&current.has(t.player))continue;
+  const former=player(t.player);
+  if(!t.slotRole)t.slotRole=former?.roles?.find(r=>drillPresetRoles.includes(r))||'COM';
+  syncTrainingTokenIdentity(t,null);lost.push(t);
+ }
+ if(!rosterChanged&&!lineupChanged&&!lost.length)return false;
+ // Keep colors, marks, coordinates and all existing valid players. For 11v0,
+ // exchange identities rather than rebuilding the paired positions.
+ if(d.type==='doble'&&(rosterChanged||lineupChanged)){
+  const desired=starters.filter(id=>byId.has(id)),desiredSet=new Set(desired);
+  const first=d.tokens.filter(t=>(t.kind==='player'||t.kind==='vacant')&&t.color==='celeste');
+  const claimed=new Set(first.filter(t=>desiredSet.has(t.player)).map(t=>t.player));
+  for(const t of first.filter(t=>!desiredSet.has(t.player))){
+   const candidate=desired.filter(id=>!claimed.has(id)).map(id=>byId.get(id)).sort((a,b)=>drillFit(b,t.slotRole||'COM')-drillFit(a,t.slotRole||'COM'))[0];
+   if(!candidate)continue;
+   const other=d.tokens.find(q=>q!==t&&q.kind==='player'&&q.player===candidate.id);
+   const prev=byId.get(t.player);
+   if(other)syncTrainingTokenIdentity(other,prev);
+   syncTrainingTokenIdentity(t,candidate);claimed.add(candidate.id);
+  }
+ }
+ const used=new Set(d.tokens.filter(t=>t.kind==='player').map(t=>t.player));
+ // A designed exercise never pulls extra people onto the pitch; incoming
+ // players can occupy a vacated place. A preset fills its defined slots.
+ const vacancies=d.tokens.filter(t=>t.kind==='vacant');
+ const slots=vacancies.map(t=>({role:t.slotRole||'COM',starter:t.color==='celeste'}));
+ const pool=eligible.filter(p=>!used.has(p.id)&&((d.type==='doble'||initialSync&&preset||!rosterChanged&&lost.length&&preset)||added.includes(p.id)));
+ if(slots.length&&pool.length){
+  const picks=drillSlotAssignment(slots,pool,starters,preset?d.type:'presion');
+  for(const [i,p] of picks.entries())if(p){syncTrainingTokenIdentity(vacancies[i],p);used.add(p.id);}
+ }
+ // 11v0 includes every available called player, even when more than 22.
+ if(d.type==='doble'&&d.presetKey){
+  const anchors=d.tokens.filter(t=>(t.kind==='player'||t.kind==='vacant')&&t.color==='celeste');
+  for(const p of eligible.filter(p=>!used.has(p.id))){
+   if(d.tokens.length>=85||!anchors.length)break;
+   const anchor=anchors.slice().sort((a,b)=>drillFit(p,b.slotRole||'COM')-drillFit(p,a.slotRole||'COM'))[0];
+   const pos=drillPairPoint(anchor,d.tokens,true);
+   d.tokens.push({id:drillId(),kind:'player',player:p.id,name:mapName(p),fullName:p.name,x:pos.x,y:pos.y,color:'blanco',slotRole:anchor.slotRole||'COM'});
+  }
+ }
+ if(rosterChanged&&preset&&d.presetKey&&d.type!=='doble')d.presetKey=drillPresetRosterKey(eligible,[],[],d.type);
+ return true;
+}
+let trainingSyncBusy=false,trainingSyncState=null;
+function synchronizeTrainingRoster(){
+ if(trainingSyncBusy||teamCode!=='ARG'||!Array.isArray(state.squad))return false;
+ trainingSyncBusy=true;
+ try{
+  const roster=[...new Set(state.squad)],starters=state.lineup.filter(id=>id&&roster.includes(id));
+  const previous=state.trainingRosterSyncV1;
+  const changedState=trainingSyncState!==state;trainingSyncState=state;
+  const rosterChanged=!previous||JSON.stringify(previous.roster)!==JSON.stringify(roster);
+  const lineupChanged=!previous||JSON.stringify(previous.starters)!==JSON.stringify(starters);
+  const added=roster.filter(id=>!previous?.roster?.includes(id));
+  if(!Array.isArray(state.trainings))return false;
+  const available=roster.map(player).filter(Boolean);
+  let changed=false;
+  for(const d of state.trainings){
+   const stale=d.tokens?.some(t=>t.kind==='player'&&!roster.includes(t.player));
+   if(rosterChanged||lineupChanged&&d.type==='doble'||changedState&&stale||stale){
+    changed=syncTrainingRecordRoster(d,available,roster,added,starters,rosterChanged,lineupChanged,!previous)||changed;
+   }
+  }
+  if(rosterChanged||lineupChanged)state.trainingRosterSyncV1={roster,starters};
+  return changed||rosterChanged||lineupChanged;
+ }finally{trainingSyncBusy=false;}
+}
+// Save hooks catch every roster mutation.
+// Reconcile stored set-piece sheets even when the user is on another page.
+let setPieceRosterSignature='';
+function synchronizeSetPieceRoster(){
+ if(teamCode!=='ARG'||!Array.isArray(state.squad)||!Array.isArray(state.lineup)||!window.ARG_SETPIECES?.syncStoredPlans)return;
+ const roster=state.squad.map(player).filter(Boolean).map(p=>({id:p.id,name:displayShort(p),number:shirtNumber(p.id)??'',keeper:p.group==='GK'})),xi=state.lineup.slice();
+ const signature=JSON.stringify([roster,xi]);
+ if(signature===setPieceRosterSignature)return;
+ setPieceRosterSignature=signature;
+ window.ARG_SETPIECES.syncStoredPlans(roster,xi);
+}
+// The three imported match reports already contain the complete available
+// Wyscout graphs and extracted data. Give them a direct entry in Partidos anteriores.
+const previousArgentinaOverview=argentinaOverview;
+argentinaOverview=function(){
+ const content=previousArgentinaOverview.apply(this,arguments);
+ if(page!=='history')return content;
+ return content.replace('Argentina · análisis post Mundial','Informes post Mundial 2026').replace('Tres informes Wyscout · nueva etapa sin Messi ni Otamendi.','Argentina · Post Mundial 2026 · Informes Wyscout').replaceAll('Ver mapa, pases y datos ↗','Ver informe Wyscout ↗');
+};
+// Save hooks catch every route that changes the squad, including offline,
+// restoring a list, adding a new player and applying the last XI.
+const workflowSave=save,workflowRender=render;
+save=function(){synchronizeTrainingRoster();synchronizeSetPieceRoster();return workflowSave.apply(this,arguments)};
+render=function(){synchronizeTrainingRoster();synchronizeSetPieceRoster();const result=workflowRender.apply(this,arguments);mountLatestStartingXI();return result};
+if(typeof document!=='undefined'){
+ const style=document.createElement('style');
+ style.textContent='.lineup-section-head{flex-wrap:wrap}.latest-xi-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.latest-xi-actions .btn{min-height:40px}@media(max-width:620px){.latest-xi-actions .btn{min-height:44px}}';
+ document.head.append(style);
+ if(synchronizeTrainingRoster())workflowSave();synchronizeSetPieceRoster();
+ mountLatestStartingXI();
+}
+
+// BEGIN ARGENTINA REPORT VIEWS AND SOFASCORE SOURCE
+// A verified link is not an API feed. Keep provider observations separate
+// from the game parameters and existing Wyscout data.
+const SOFA_TEAMS={
+ ARG:['Argentina','argentina/4819'],KOR:['Corea del Sur','south-korea/4735'],JPN:['Japón','japan/4770'],
+ BRA:['Brasil','brazil/4748'],URU:['Uruguay','uruguay/4725'],COL:['Colombia','colombia/4820'],ECU:['Ecuador','ecuador/4757'],
+ PAR:['Paraguay','paraguay/4789'],VEN:['Venezuela','venezuela/4722'],CHI:['Chile','chile/4754'],PER:['Perú','peru/4790'],BOL:['Bolivia','bolivia/4746'],
+ USA:['Estados Unidos','usa/4724'],MEX:['México','mexico/4781'],CAN:['Canadá','canada/4752'],PAN:['Panamá','panama/5164'],
+ CRC:['Costa Rica','costa-rica/4756'],JAM:['Jamaica','jamaica/4769'],HON:['Honduras','honduras/4827'],HAI:['Haití','haiti/7229'],
+ CUW:['Curazao','curacao/55827'],GUA:['Guatemala','guatemala/5163'],CUB:['Cuba','cuba/4824'],GUY:['Guyana','guyana/22113'],
+ LCA:['Santa Lucía','saint-lucia/21820'],VIN:['San Vicente y las Granadinas','saint-vincent-and-the-grenadines/21821'],
+ ARU:['Aruba','aruba/21806'],PUR:['Puerto Rico','puerto-rico/21818'],NCA:['Nicaragua','nicaragua/21817'],
+ GUF:['Guayana Francesa','french-guiana/52906'],DOM:['República Dominicana','dominican-republic/21813'],
+ SLV:['El Salvador','el-salvador/4825'],SUR:['Surinam','suriname/21822'],TRI:['Trinidad y Tobago','trinidad-and-tobago/5162'],
+ SAU:['Arabia Saudita','saudi-arabia/4834'],BFA:['Burkina Faso','burkina-faso/4749']
+};
+const SOFA_BASE='https://www.sofascore.com/es/football/';
+const SOFA_ARG_MATCHES={
+ '2026-10-04':'argentina-burkina-faso/ZUbsuWb','2026-11-14':'argentina-uruguay/AUbsuWb','2026-11-18':'argentina-costa-rica/gVbsuWb'
+};
+const SOFA_RIVAL_MATCHES={
+ KOR:{'2026-11-17':'qatar-south-korea/KUbsRVb','2026-11-13':'saudi-arabia-south-korea/KUbsJWb','2026-10-06':'south-korea-uzbekistan/yUbsKUb','2026-10-02':'south-korea-venezuela/xUbsKUb','2026-09-28':'south-korea-uruguay/AUbsKUb','2026-09-24':'ecuador-south-korea/KUbshVb'},
+ JPN:{'2026-11-14':'japan-brazil/YUbsvVb','2026-11-17':'paraguay-japan/vVbsOVb','2026-10-05':'new-zealand-japan/vVbsJVb','2026-10-01':'japan-ecuador/hVbsvVb','2026-09-28':'japan-venezuela/xUbsvVb','2026-09-24':'japan-uruguay/AUbsvVb'},
+ URU:{'2026-11-14':SOFA_ARG_MATCHES['2026-11-14']},CRC:{'2026-11-18':SOFA_ARG_MATCHES['2026-11-18']}
+};
+const SOFA_PLAYERS={nico_paz:'nico-paz/1171451',julian_alvarez:'julian-alvarez/944656',mastantuono:'franco-mastantuono/1403559',enzo:'enzo-fernandez/974505',perrone:'maximo-perrone/1086286'};
+function sofaTeamUrl(id){return SOFA_TEAMS[id]?SOFA_BASE+'team/'+SOFA_TEAMS[id][1]:''}
+function sofaMatchUrl(id,m){
+ const exact=SOFA_RIVAL_MATCHES[id]?.[m?.date];if(exact)return SOFA_BASE+'match/'+exact;
+ for(const url of [m?.positionUrl,m?.url,m?.lineupSource]){if(typeof url==='string'&&/^https:\/\/(?:www\.)?sofascore\.com\/(?:es(?:-la)?\/)?football\/match\//.test(url))return url}
+ return '';
+}
+function sofaPill(url,label){return url?'<a class="sofa-source-pill" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' ↗</a>':''}
+function sofaTeamStrip(id){const url=sofaTeamUrl(id);return url?'<div class="sofa-source-strip"><span><b>SofaScore · '+escape(SOFA_TEAMS[id][0])+'</b><small>Partidos, plantel, notas y estadísticas en la fuente.</small></span>'+sofaPill(url,'Abrir seguimiento')+'</div>':''}
+const reportWithSofaRival=rivalView;
+rivalView=function(){const id=planContext().op;return reportWithSofaRival().replace('<div class="row-actions rival-actions">','<div class="row-actions rival-actions">'+sofaPill(sofaTeamUrl(id),'SofaScore'))};
+const reportWithSofaClub=rivalClubPanel;
+rivalClubPanel=function(op,report={}){return sofaTeamStrip(op)+reportWithSofaClub(op,report)};
+const reportWithSofaCopa=copaDossierView;
+copaDossierView=function(s,id){
+ return reportWithSofaCopa(s,id).replace('<div class="row-actions">','<div class="row-actions">'+sofaPill(sofaTeamUrl(id),'SofaScore'))
+ .replace('Sin planilla inicial registrada.', 'Consultar las alineaciones de los últimos partidos. '+sofaPill(sofaTeamUrl(id),'Partidos en SofaScore'))
+ .replace('Sin coordenadas de seguimiento registradas.', 'Consultar la ficha de cada partido: alineaciones, posiciones y rendimiento. '+sofaPill(sofaTeamUrl(id),'SofaScore'));
+};
+const reportWithSofaRivalMatch=rivalMatchPanel;
+rivalMatchPanel=function(r,op,m,fed){
+ const url=sofaMatchUrl(op,m),team=sofaTeamUrl(op),link=url||team;
+ let html=reportWithSofaRivalMatch(r,op,m,fed);
+ if(!link)return html;
+ const action=sofaPill(link,url?'Ficha del partido · SofaScore':'Partidos · SofaScore');
+ // Never replace missing measured coordinates with nominal formations.
+ // Make the provider immediately actionable instead of showing empty warnings.
+ const positions='<span>Posiciones, notas y rendimiento: consultar la ficha interactiva en SofaScore.</span>'+action;
+ html=html.replace('Sin posiciones promedio comprobadas para este encuentro.',positions)
+ .replace('Sin posiciones promedio registradas.',positions)
+ .replace('Sin alineación comprobada.','Consultar el once inicial en la ficha del encuentro. '+action)
+ .replace('Once documentado · disposición sin confirmar.','Once registrado · consultar disposición en SofaScore. '+action)
+ .replace('<div class="rival-match-details">','<div class="rival-match-details"><div class="sofa-match-actions">'+action+'</div>');
+ return html;
+};
+const reportWithSofaPlayer=profileModal;
+profileModal=function(id){
+ const result=reportWithSofaPlayer(id),path=SOFA_PLAYERS[id];
+ if(path&&typeof document!=='undefined')document.querySelector('#modal .modal-box .row-actions')?.insertAdjacentHTML('beforeend',sofaPill(SOFA_BASE+'player/'+path,'SofaScore · rendimiento'));
+ return result;
+};
+// Initial positions are the nominal formation in the Wyscout lineup page.
+// The measured/observed map and the pass matrix remain separate.
+const ARG_REPORT_FORMATIONS={
+ '2026-10-04':{shape:'4-4-2',rows:[[92,[23]],[72,[25,6,13,4]],[47,[16,8,20,18]],[18,[9,22]]]},
+ '2026-11-14':{shape:'4-3-3',rows:[[92,[12]],[72,[25,6,2,4]],[56,[14]],[43,[20,8]],[19,[11,9,18]]]},
+ '2026-11-18':{shape:'4-3-3',rows:[[92,[23]],[72,[33,25,6,19]],[56,[16]],[43,[20,8]],[19,[17,9,18]]]}
+};
+function argStartingPoints(m){
+ const form=ARG_REPORT_FORMATIONS[m.date],xs={1:[50],2:[33,67],3:[15,50,85],4:[12,37,63,88]};
+ if(!form)return [];
+ return form.rows.flatMap(([y,nums])=>nums.map((n,i)=>{const p=m.points.find(q=>q.number===n&&q.starter);return p?{...p,x:xs[nums.length][i],y}:null}).filter(Boolean));
+}
+function argReportShort(name){const aliases={'Lisandro Martínez':'Lisandro','Enzo Fernández':'Enzo','Alexis Mac Allister':'Mac Allister','Lautaro Martínez':'Lautaro','J. Álvarez':'Julián','E. Martínez':'Dibu'};return aliases[name]||name.replace(/^[A-Z]\. /,'')}
+function argStartingPitch(m){
+ const pts=argStartingPoints(m);
+ return '<div class="pitch rival-pitch rival-study-pitch arg-starting-pitch" data-arg-starting="'+m.date+'">'+fieldLines()+pts.map(p=>'<div class="rival-match-token arg-network-node '+(p.keeper?'arg-starting-gk':'')+'" style="left:'+p.x+'%;top:'+p.y+'%" title="'+escape(p.name)+'"><i>'+p.number+'</i><b>'+escape(argReportShort(p.name))+'</b></div>').join('')+'</div><p class="note">'+ARG_REPORT_FORMATIONS[m.date].shape+' · Formación nominal del informe Wyscout, no posiciones medidas.</p><div class="rival-number-legend">'+pts.map(p=>'<span><b>'+p.number+'</b>'+escape(p.name)+'</span>').join('')+'</div>';
+}
+const SOFA_ARG_COSTA_RICA=[
+ ['Nico Paz',9.4,'2 goles · 33/39 pases'],['Franco Mastantuono',9.1,'2 goles · 37/38 pases'],['Julián Álvarez',8.9,'2 goles · 4 pases clave'],['Alexis Mac Allister',8.2,'1 gol · 76/85 pases'],['Máximo Perrone',7.7,'2 asistencias · 101/105 pases']
+];
+function argSofaMatchPanel(m){
+ const path=SOFA_ARG_MATCHES[m.date];if(!path)return '';
+ const ratings=m.date==='2026-11-18'?'<div class="sofa-ratings"><h4>Puntuaciones publicadas · SofaScore</h4>'+SOFA_ARG_COSTA_RICA.map(([name,rating,detail])=>'<div><b>'+escape(name)+'</b><span>'+escape(detail)+'</span><strong>'+rating.toFixed(1)+'</strong></div>').join('')+'<p class="note">Selección de jugadores destacada por SofaScore, no lista completa. '+sourceLink('https://www.sofascore.com/news/argentina-7-0-costa-rica-youth-and-control-in-cordoba','Informe original')+'</p></div>':'';
+ return '<section class="arg-sofa-match"><div class="sofa-source-strip"><span><b>SofaScore · ficha del encuentro</b><small>Consultar calificaciones, minutos, estadísticas y posiciones en la fuente.</small></span>'+sofaPill(SOFA_BASE+'match/'+path,'Ver partido')+'</div>'+ratings+'</section>';
+}
+const reportWithSofaHistory=argentinaReportBody;
+argentinaReportBody=function(m,selection='all'){
+ const old=reportWithSofaHistory(m,selection),start=old.indexOf('<h3>Posiciones y mapa de pases</h3>'),end=old.indexOf('<div class="report-pair-highlight">',start);
+ if(!ARG_REPORT_FORMATIONS[m.date]||start<0||end<0)return old;
+ const select='<label class="arg-report-switch"><span>Partido</span><select id="arg-report-match-selector" aria-label="Partido de Argentina">'+argentinaReports().slice().sort((a,b)=>b.date.localeCompare(a.date)).map(q=>'<option value="'+q.date+'" '+(q.date===m.date?'selected':'')+'>Argentina '+q.gf+'–'+q.ga+' '+escape(q.op)+'</option>').join('')+'</select></label>';
+ const graphics='<h3>Once inicial y posiciones promedio</h3><div class="report-two-col report-pitches arg-match-pitches"><div><h4>Once inicial</h4>'+argStartingPitch(m)+'</div><div class="arg-average-pitch"><h4>Posiciones promedio</h4>'+argentinaReportPositionMap(m)+'</div></div><section class="arg-pass-section"><h3>Mapa de pases</h3><p class="note">Red de pases de Wyscout · seleccioná un futbolista para ver sus conexiones.</p><select id="arg-pass-selector" data-date="'+m.date+'" aria-label="Relaciones de pase"><option value="all">Titulares · principales conexiones</option>'+m.columns.map(p=>'<option value="'+p.number+'" '+(String(p.number)===String(selection)?'selected':'')+'>'+escape(p.name)+'</option>').join('')+'</select>'+argentinaNetwork(m,String(selection))+'</section>'+argSofaMatchPanel(m);
+ return old.slice(0,start).replace('<div class="arg-report-modal">','<div class="arg-report-modal">'+select+'<p class="note arg-wyscout-label">Estadísticas del informe Wyscout</p>')+graphics+old.slice(end);
+};
+if(typeof document!=='undefined'){
+ document.addEventListener('change',e=>{
+  if(e.target.id==='arg-report-match-selector'){openArgentinaReport(e.target.value);return}
+ });
+ const style=document.createElement('style');
+ style.textContent=`
+.sofa-source-strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f4f8fb;margin:10px 0 14px;color:#17394f}.sofa-source-strip small{display:block;font-size:12px;color:#527181;margin-top:3px}.sofa-source-strip>span,.sofa-source-strip>div{flex:1;min-width:145px}.sofa-source-pill{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 12px;border:1px solid #bed7e8;border-radius:8px;color:#174e73;background:#e9f4fc;text-decoration:none;font-size:13px;font-weight:750;line-height:1.25;white-space:normal}.sofa-source-pill:hover,.sofa-source-pill:focus-visible{background:#cce7f8}.sofa-select-label{flex:0 1 240px;min-width:130px}.sofa-select-label select{width:100%;min-height:42px}.sofa-match-actions{margin:0 0 8px}.rival-map-empty .sofa-source-pill{margin-top:8px}.arg-report-switch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.arg-report-switch span{font-weight:700}.arg-report-switch select{min-width:0;flex:1;min-height:42px}.arg-wyscout-label{margin:4px 0 7px}.arg-match-pitches{align-items:start}.arg-match-pitches h4{margin:0 0 9px}.arg-starting-pitch .arg-network-node b{max-width:90px;font-size:clamp(10px,1.2vw,13px)}.arg-starting-pitch .arg-starting-gk i{background:#f6ce62!important}.arg-pass-section{max-width:560px;margin:20px auto}.arg-pass-section select{width:100%;min-height:42px;margin-bottom:9px}.arg-pass-section .arg-network{max-width:440px;margin:0 auto}.arg-network button.arg-network-node{pointer-events:auto;cursor:pointer;z-index:4}.arg-network button.arg-network-node:focus-visible{outline:2px solid #fff;outline-offset:4px}.sofa-ratings{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.sofa-ratings h4{margin:0 0 10px}.sofa-ratings>div{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(90px,1fr) 44px;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.sofa-ratings strong{background:#d7ebf7;color:#163f57;border-radius:6px;text-align:center;padding:5px}.sofa-ratings>div span{font-size:12px;color:#536b78}.arg-sofa-match{margin:16px 0}.sofa-ratings .note{margin:10px 0 0}@media(max-width:680px){.sofa-source-strip{padding:10px}.sofa-source-pill{min-height:44px}.sofa-select-label{flex:1 1 130px}.arg-report-switch select{flex:1 1 180px}.arg-starting-pitch .arg-network-node b{font-size:10px}.sofa-ratings>div{grid-template-columns:minmax(95px,1fr) minmax(80px,1fr) 36px}.arg-pass-section .arg-network{max-width:340px}.sofa-follow-strip>div{flex-basis:100%}}
+ `;
+ document.head.append(style);
+}
+// END ARGENTINA REPORT VIEWS AND SOFASCORE SOURCE
+
+/* END GENERATED GAME WORKFLOW EXTENSION */
 })();
 
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&simTimer!==null)pauseSimulation(true)});

@@ -52,17 +52,17 @@ test('custom drills do not get extra fichas simply because the squad grew, and c
 });
 test('workflow is compiled into online and standalone builds exactly once',()=>{
  assert.equal((game.match(/BEGIN GENERATED GAME WORKFLOW EXTENSION/g)||[]).length,1);
- assert.match(read('public/index.html'),/game\.js\?v=cf72/);
+ assert.match(read('public/index.html'),/game\.js\?v=cf73/);
  assert.match(read('public/Argentina-2030.html'),/function synchronizeTrainingRoster\(/);
 });
-test('Trayectoria contains an explicit Partidos anteriores entry for the three imported Wyscout reports',()=>{
+test('Partidos anteriores contains a dedicated entry for the three imported Wyscout reports',()=>{
  const context=vm.createContext({page:'history',argentinaOverview:()=>'<h2>Argentina · análisis post Mundial</h2>Tres informes Wyscout · nueva etapa sin Messi ni Otamendi.<button>Ver mapa, pases y datos ↗</button>'});
  const start=source.indexOf('const previousArgentinaOverview='),end=source.indexOf('// Save hooks catch every route');
  vm.runInContext(source.slice(start,end),context);
- assert.match(context.argentinaOverview(),/<h2>Partidos anteriores<\/h2>/);
+ assert.match(context.argentinaOverview(),/<h2>Informes post Mundial 2026<\/h2>/);
  assert.match(context.argentinaOverview(),/Ver informe Wyscout/);
  context.page='minutes';assert.match(context.argentinaOverview(),/análisis post Mundial/);
- assert.match(game,/followTabs\('history'\)\+argentinaOverview\(\)/);
+ assert.match(game,/top\('Partidos anteriores',''\)/);
  assert.match(read('public/Argentina-2030.html'),/function syncStoredPlans\(/);
 });
 
@@ -83,7 +83,6 @@ test('Argentina match reports show eleven nominal starters, the measured map, pa
   assert.match(html,/arg-report-match-selector/);assert.match(html,/report-pair-highlight/);
   assert.equal(html.includes('9.4'),m.date==='2026-11-18');
  }
- assert.match(vm.runInContext('followTabs("weekly")',ctx),/sofa-follow-team/);
  assert.match(vm.runInContext('rivalMatchPanel({},"KOR",{date:"2026-09-24"},"KFA")',ctx),/ecuador-south-korea\/KUbshVb/);
  assert.doesNotMatch(vm.runInContext('rivalMatchPanel({},"KOR",{date:"2026-09-24"},"KFA")',ctx),/Sin posiciones promedio/);
  assert.match(vm.runInContext('copaDossierView({},"USA")',ctx),/usa\/4724/);

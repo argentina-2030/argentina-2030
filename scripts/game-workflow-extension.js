@@ -151,12 +151,12 @@ function synchronizeSetPieceRoster(){
  window.ARG_SETPIECES.syncStoredPlans(roster,xi);
 }
 // The three imported match reports already contain the complete available
-// Wyscout graphs and extracted data. Give them a direct entry in Trayectoria.
+// Wyscout graphs and extracted data. Give them a direct entry in Partidos anteriores.
 const previousArgentinaOverview=argentinaOverview;
 argentinaOverview=function(){
  const content=previousArgentinaOverview.apply(this,arguments);
  if(page!=='history')return content;
- return content.replace('Argentina · análisis post Mundial','Partidos anteriores').replace('Tres informes Wyscout · nueva etapa sin Messi ni Otamendi.','Argentina · Post Mundial 2026 · Informes Wyscout').replaceAll('Ver mapa, pases y datos ↗','Ver informe Wyscout ↗');
+ return content.replace('Argentina · análisis post Mundial','Informes post Mundial 2026').replace('Tres informes Wyscout · nueva etapa sin Messi ni Otamendi.','Argentina · Post Mundial 2026 · Informes Wyscout').replaceAll('Ver mapa, pases y datos ↗','Ver informe Wyscout ↗');
 };
 // Save hooks catch every route that changes the squad, including offline,
 // restoring a list, adding a new player and applying the last XI.
@@ -205,13 +205,6 @@ function sofaMatchUrl(id,m){
 }
 function sofaPill(url,label){return url?'<a class="sofa-source-pill" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+' ↗</a>':''}
 function sofaTeamStrip(id){const url=sofaTeamUrl(id);return url?'<div class="sofa-source-strip"><span><b>SofaScore · '+escape(SOFA_TEAMS[id][0])+'</b><small>Partidos, plantel, notas y estadísticas en la fuente.</small></span>'+sofaPill(url,'Abrir seguimiento')+'</div>':''}
-let sofaFollowTeam='';
-function sofaFollowSelector(active){
- const selected=sofaFollowTeam||((active==='weekly'&&SOFA_TEAMS[weeklyTeam])?weeklyTeam:'ARG');
- return '<div class="sofa-source-strip sofa-follow-strip"><div><strong>SofaScore</strong><small>Actualidad y rendimiento · consulta en línea</small></div><label class="sofa-select-label"><select id="sofa-follow-team" aria-label="Selección en SofaScore">'+Object.entries(SOFA_TEAMS).sort((a,b)=>a[0]==='ARG'?-1:b[0]==='ARG'?1:a[1][0].localeCompare(b[1][0],'es')).map(([id,p])=>'<option value="'+id+'" '+(id===selected?'selected':'')+'>'+escape(p[0])+'</option>').join('')+'</select></label><a id="sofa-follow-open" class="sofa-source-pill" href="'+escape(sofaTeamUrl(selected))+'" target="_blank" rel="noopener noreferrer">Abrir seguimiento ↗</a></div>';
-}
-const reportWithSofaFollow=followTabs;
-followTabs=function(active){return reportWithSofaFollow(active)+sofaFollowSelector(active)};
 const reportWithSofaRival=rivalView;
 rivalView=function(){const id=planContext().op;return reportWithSofaRival().replace('<div class="row-actions rival-actions">','<div class="row-actions rival-actions">'+sofaPill(sofaTeamUrl(id),'SofaScore'))};
 const reportWithSofaClub=rivalClubPanel;
@@ -280,7 +273,6 @@ argentinaReportBody=function(m,selection='all'){
 if(typeof document!=='undefined'){
  document.addEventListener('change',e=>{
   if(e.target.id==='arg-report-match-selector'){openArgentinaReport(e.target.value);return}
-  if(e.target.id==='sofa-follow-team'&&SOFA_TEAMS[e.target.value]){sofaFollowTeam=e.target.value;const link=document.getElementById('sofa-follow-open');if(link)link.href=sofaTeamUrl(sofaFollowTeam)}
  });
  const style=document.createElement('style');
  style.textContent=`

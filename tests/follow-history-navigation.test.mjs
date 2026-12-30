@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const game=fs.readFileSync('public/game.js','utf8'), html=fs.readFileSync('public/index.html','utf8');
+test('Partidos anteriores is an independent sidebar and mobile destination; live tracking only opens Argentina',()=>{
+ assert.match(html,/data-page="history"[^>]*>.*Partidos anteriores/);
+ assert.match(game,/\['history','▤','Partidos anteriores'\]/);
+ assert.match(game,/const followPages=\['weekly'\]/);
+ assert.match(game,/data-action="nav:follow"><i><\/i>/);
+ assert.match(game,/btn\('Administrar jugadores','nav:scouting'/);
+ const ctx=vm.createContext({clubFollowContent:()=>'<article>Argentina live</article>'});
+ vm.runInContext(game.slice(game.indexOf('function followTabs('),game.indexOf('let nationalMinuteScope=')),ctx);
+ assert.match(ctx.followTabs('weekly'),/Argentina live/);
+ for(const p of ['history','scouting','minutes','news'])assert.equal(ctx.followTabs(p),'');
+ assert.doesNotMatch(ctx.followTabs('weekly'),/follow-tabs|Trayectoria|Candidatos/);
+});
+test('the full existing real archive is retained in history, not the club tracking view',()=>{
+ const data=vm.createContext({window:{}});
+ vm.runInContext(fs.readFileSync('public/reality.js','utf8'),data);
+ const reality=data.window.ARG_REALITY;
+ const ctx=vm.createContext({reality,nationalMinuteMatches:()=>reality.nationalMinutes,norm:x=>x.toLowerCase(),allRecords:()=>[],escape:String,top:t=>'<h1>'+t+'</h1>',sourceLink:()=>'',argentinaReport:()=>null,btn:()=>'',argentinaOverview:()=>'<section>Wyscout</section>',scaloniSource:''});
+ vm.runInContext(game.slice(game.indexOf('function fullHistoryRows('),game.indexOf('function argentinaReports(')),ctx);
+ vm.runInContext(game.slice(game.indexOf('function historyView('),game.indexOf('function historyEvent(')),ctx);
+ const rows=ctx.fullHistoryRows(), view=ctx.historyView();
+ assert(rows.length>=109);
+ assert.equal((view.match(/class="history-row"/g)||[]).length,rows.length);
+ assert.match(view,/<h1>Partidos anteriores<\/h1>/);
+ assert.match(view,/2018/);assert.match(view,/2026/);
+ assert.match(view,/Wyscout/);
+ assert.doesNotMatch(view,/club-agenda-follow|follow-tabs/);
+});
