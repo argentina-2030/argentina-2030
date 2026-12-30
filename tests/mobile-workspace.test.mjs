@@ -35,7 +35,14 @@ test('mobile tactical sections expose lineup, ABP and each of the four actual bo
  assert.match(tabs,/Once · 2\/11/);
  for(const v of ['board','lineup','abp'])assert.match(tabs,new RegExp('mobileplan:'+v));
  for(const v of ['attack','defense','press','build'])assert.match(phases,new RegExp('mobilephase:'+v));
+ assert.match(phases,/compareboards" aria-pressed="true">Ver una/);
+ assert.match(phases,/mobilephase:attack" aria-pressed="false"/);
+ vm.runInContext("compareBoards=false",context);
+ phases=context.mobilePhaseControls();
+ assert.match(phases,/compareboards" aria-pressed="false">Ver todas/);
  assert.match(phases,/mobilephase:attack" aria-pressed="true"/);
+ assert.match(source,/if\(p==='tactics'\)\{compareBoards=true;mobilePlanSection='board'\}/);
+ assert.doesNotMatch(css,/\.two-boards\[data-mobile-phase=/);
  assert.match(source,/data-board-phase="\\?['"]\+phase/);
  assert.match(source,/abpOpen\.add\(planKey\(planContext\(\)\)\)/);
 });

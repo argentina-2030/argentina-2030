@@ -828,10 +828,10 @@
  .mobile-plan-body[data-mobile-plan="board"]>.lineup-picker,.mobile-plan-body[data-mobile-plan="board"]>.abp-plan,
  .mobile-plan-body[data-mobile-plan="lineup"]>:not(.lineup-picker),
  .mobile-plan-body[data-mobile-plan="abp"]>:not(.abp-plan){display:none!important}
- .two-boards[data-mobile-phase="attack"]>.board-card:not([data-board-phase="attack"]),
- .two-boards[data-mobile-phase="defense"]>.board-card:not([data-board-phase="defense"]),
- .two-boards[data-mobile-phase="press"]>.board-card:not([data-board-phase="press"]),
- .two-boards[data-mobile-phase="build"]>.board-card:not([data-board-phase="build"]){display:none}
+ .two-boards:not([data-compare="true"])[data-mobile-phase="attack"]>.board-card:not([data-board-phase="attack"]),
+ .two-boards:not([data-compare="true"])[data-mobile-phase="defense"]>.board-card:not([data-board-phase="defense"]),
+ .two-boards:not([data-compare="true"])[data-mobile-phase="press"]>.board-card:not([data-board-phase="press"]),
+ .two-boards:not([data-compare="true"])[data-mobile-phase="build"]>.board-card:not([data-board-phase="build"]){display:none}
  .two-boards{grid-template-columns:minmax(0,1fr);gap:0}
  .mobile-plan-body .board-card{display:flex;flex-direction:column}
  .mobile-plan-body .board-card .table-top{order:0;padding:9px 10px;gap:6px;flex-wrap:wrap}
@@ -973,7 +973,8 @@
 .mobile-lineup-slot strong{font-size:20px;line-height:1}
 .mobile-lineup-slot small{font-size:10px;font-weight:700}
 .mobile-plan-body[data-mobile-plan="lineup"] .lineup-grip{display:none}
-.mobile-phase-tabs .desktop-compare{display:none}
+.mobile-phase-tabs .desktop-compare{display:block;grid-column:1/-1}
+@media(max-width:760px){.two-boards[data-compare="true"]{gap:12px}}
 .mobile-calendar-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;margin-bottom:8px;min-height:44px}
 .training-calendar-wrap[data-mobile-calendar="false"]>.drill-calendar{display:none}
 .drill-more-equipment{min-width:112px}
@@ -985,7 +986,7 @@
  .mobile-plan-tabs,.mobile-phase-tabs{background:#e3ebef;border:1px solid #d1dfe4;border-radius:12px;padding:4px;margin:8px 0 12px}
  .mobile-plan-tabs{max-width:620px}
  .mobile-phase-tabs{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(115px,auto);max-width:940px}
- .mobile-phase-tabs .desktop-compare{display:block}
+ .mobile-phase-tabs .desktop-compare{display:block;grid-column:auto}
  .mobile-plan-tabs button,.mobile-phase-tabs button{color:#315568;font-size:15px;font-weight:750;border-radius:8px;min-height:44px;padding:6px 12px;line-height:1.2}
  .mobile-plan-tabs button[aria-pressed=true],.mobile-phase-tabs button[aria-pressed=true]{background:#17445d;color:#fff;box-shadow:0 2px 5px #12324722}
  .two-boards:not([data-compare="true"]){grid-template-columns:minmax(0,1fr);max-width:940px}
