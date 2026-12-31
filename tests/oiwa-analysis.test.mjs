@@ -15,3 +15,13 @@ test('Oiwa dossier appears only under Japan and separates evidence from hypothes
  assert.match(html,/id="oiwa-analysis-detail"/);
  assert.match(html,/no una alineación confirmada/);
 });
+
+test('the analysis is initially visible and the explicit button hides and restores it',()=>{
+ const panel={hidden:false},button={setAttribute(k,v){this[k]=v}};
+ ctx.document={getElementById:()=>panel,querySelector:()=>button};
+ assert.doesNotMatch(ctx.oiwaAnalysisPanel('JPN'),/id="oiwa-analysis-detail" class="club-position-detail" hidden/);
+ ctx.toggleOiwaAnalysis();assert.equal(panel.hidden,true);assert.equal(button['aria-expanded'],'false');
+ assert.match(ctx.oiwaAnalysisPanel('JPN'),/id="oiwa-analysis-detail" class="club-position-detail" hidden/);
+ ctx.toggleOiwaAnalysis();assert.equal(panel.hidden,false);assert.equal(button['aria-expanded'],'true');
+ assert.match(source,/case 'oiwa-analysis-toggle':toggleOiwaAnalysis\(\);break/);
+});
