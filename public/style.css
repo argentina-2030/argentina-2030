@@ -1128,3 +1128,7 @@
 
 /* The expandable scouting card must span its full width, not the old two-column analysis grid. */
 .rival-analysis.rival-fold{display:block}
+
+/* Go Oiwa scouting dossier */
+.oiwa-analysis{margin:14px 0 18px}.oiwa-analysis .section-header{gap:10px;flex-wrap:wrap}.oiwa-analysis h3{margin:20px 0 10px}.oiwa-analysis #oiwa-analysis-detail{margin-bottom:0}.oiwa-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.oiwa-kpis>div{display:grid;gap:4px;min-width:0;padding:11px 12px;background:#f3f7fa;border:1px solid var(--line);border-radius:10px}.oiwa-kpis b{font-size:22px;color:#173a52;font-variant-numeric:tabular-nums}.oiwa-kpis small,.oiwa-shape small{font-size:12px;color:var(--muted)}.oiwa-shapes{display:grid;gap:11px;margin:12px 0}.oiwa-shape>div:first-child{display:flex;justify-content:space-between;gap:10px;color:#173a52}.oiwa-bar{height:10px;overflow:hidden;background:#e3e9ed;border-radius:5px;margin:4px 0}.oiwa-bar i{display:block;height:100%;background:#4b8bb9;border-radius:5px}.oiwa-video-list{padding-left:22px;line-height:1.65}.oiwa-analysis .table-wrap{max-width:100%;overflow:auto}.oiwa-analysis .table-tight{min-width:410px}.oiwa-analysis .report-coach-grid p{line-height:1.55}.oiwa-analysis summary{color:#17445d}
+@media(max-width:760px){.oiwa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.oiwa-analysis .report-coach-grid{grid-template-columns:1fr}.oiwa-analysis .section-header h2{font-size:20px}}
