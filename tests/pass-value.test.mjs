@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../public/pass-value.js',import.meta.url),'utf8'),ctx);const A=ctx.ARG_NETWORK_ANALYSIS;
+test('frozen grid reproduces the paper printed probabilities at corners and goal area',()=>{assert.equal(A.xt(0,0),.0021);assert.equal(A.xt(100,54),.3268);assert.throws(()=>A.xt(-1,0));});
+test('complete passes only; positive xT increments only; directional matrices and bins',()=>{const csv='fecha,rival,minuto,pasador,receptor,x_inicio,y_inicio,x_fin,y_fin,completado\n2027-03-25,Corea,1,Enzo Fernández,Alexis Mac Allister,0,0,100,0,1\n2027-03-25,Corea,7,Alexis Mac Allister,Enzo Fernández,100,0,0,0,1\n2027-03-25,Corea,8,Enzo Fernández,Alexis Mac Allister,0,0,100,54,0';const m=A.fromEvents(A.readCSV(csv));assert.equal(m.count,2);assert.equal(m.cpn[0][1],1);assert.equal(m.cpn[1][0],1);assert.ok(Math.abs(m.totalXT-.0943)<1e-10);assert.equal(m.vpn[1][0],0);assert.equal(m.bins.length,2);assert.equal(m.vmet[0].out,m.vpn[0][1]);assert.equal(m.vmet[1].in,m.vpn[0][1]);});
+test('partial report preserves unknown outgoing rows; incoming values are minima and VPN is null',()=>{const m=A.fromReport({date:'2026-10-04',op:'Burkina',columns:[{number:1,name:'a'},{number:2,name:'b'}],points:[],matrix:[[0,3],null],accurate:8,passPage:16});assert.equal(m.count,3);assert.equal(m.met[1].out,null);assert.equal(m.met[1].in,3);assert.equal(m.met[0].ec,null);assert.equal(m.vpn,null);});
+test('directed weighted shortest paths and zero matrices are handled',()=>{const a=A.weightedMetrics([[0,1,0],[0,0,1],[0,0,0]]);assert.equal(a[1].bc,.5);assert.equal(a[0].out,1);assert.equal(a[2].in,1);assert.equal(A.weightedMetrics([[0,0],[0,0]])[0].ec,0);});
