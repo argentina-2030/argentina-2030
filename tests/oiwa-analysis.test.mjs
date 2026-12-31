@@ -26,4 +26,6 @@ test('the analysis is initially visible and the explicit button hides and restor
  assert.match(source,/case 'oiwa-analysis-toggle':toggleOiwaAnalysis\(\);break/);
 });
 
-test('Spain U21 contrast includes match-specific evidence and uncertainty',()=>{const html=ctx.oiwaAnalysisPanel('JPN');for(const target of ['Contraste ante España U21','1,46','15,0','61 de 78 (78%)','29 pases Ichihara','8 / 4','Playlist de 2:40','no partido completo','no certezas'])assert.ok(html.includes(target),target);assert.equal(ctx.oiwaAnalysisPanel('KOR'),'');});
+test('Spain U21 contrast includes match-specific evidence and uncertainty',()=>{const html=ctx.oiwaAnalysisPanel('JPN');for(const target of ['Contraste ante España U21','1,46','15,0','61 de 78 (78%)','29 pases Ichihara','8 / 4','no certezas'])assert.ok(html.includes(target),target);assert.equal(ctx.oiwaAnalysisPanel('KOR'),'');});
+
+test('Spain U21 dossier excludes the mistakenly uploaded playlist',()=>{const html=ctx.oiwaAnalysisPanel('JPN');assert.doesNotMatch(html,/Vídeo aportado|Playlist de 2:40|Playlist Wyscout aportada|74:18|81:04|82:01|91:42/);assert.match(html,/25 páginas/);});
