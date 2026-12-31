@@ -25,3 +25,5 @@ test('the analysis is initially visible and the explicit button hides and restor
  ctx.toggleOiwaAnalysis();assert.equal(panel.hidden,false);assert.equal(button['aria-expanded'],'true');
  assert.match(source,/case 'oiwa-analysis-toggle':toggleOiwaAnalysis\(\);break/);
 });
+
+test('Spain U21 contrast includes match-specific evidence and uncertainty',()=>{const html=ctx.oiwaAnalysisPanel('JPN');for(const target of ['Contraste ante España U21','1,46','15,0','61 de 78 (78%)','29 pases Ichihara','8 / 4','Playlist de 2:40','no partido completo','no certezas'])assert.ok(html.includes(target),target);assert.equal(ctx.oiwaAnalysisPanel('KOR'),'');});
