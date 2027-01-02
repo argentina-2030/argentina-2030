@@ -2671,9 +2671,54 @@ function clubPlayerTeam(m,id){
  const p=clubLive.matches?.[m.id]?.players?.find(p=>p.id===id);
  return p?.op||m.playerNames?.[id]?.op||(/^([A-Z]{3})\//.exec(id)?.[1])||'ARG';
 }
-function clubTrackedAgenda(op='ARG'){
- const all=safeClubAgenda([...new Map([...safeClubAgenda(reality.clubAgenda),...safeClubAgenda(clubLive.agenda)].map(m=>[m.id,m])).values()]);
- return all.map(m=>({...m,players:m.players.filter(id=>clubPlayerTeam(m,id)===op)})).filter(m=>m.players.length);
+// Match the scheduled fixture with the live provider record even when their IDs
+// and official club names differ. Keep the live record's ID for player updates.
+function clubTeamKey(name){
+ return norm(name).replace(/\b(?:s\s*a\s*d|s\s*p\s*a|s\s*a|s\s*r\s*l|sad|spa|ltd|limited|plc)$/,'').replace(/\b(?:football|futbol|futebol|club|calcio|associazione|societa|sportiva|fc|cf|afc|ssc|ac|as|sc)\b/g,' ').replace(/\s+/g,' ').trim();
+}
+function clubFixtureTeams(m){
+ const teams=Array.isArray(m.teams)&&m.teams.length===2&&m.teams.every(t=>typeof t==='string')?m.teams:String(m.label||'').split(/\s+vs\.?\s+/i);
+ return teams.length===2?teams.map(clubTeamKey):[];
+}
+function clubTeamEqual(a,b){
+ if(!a||!b)return false;
+ if(a===b)return true;
+ // Do not conflate first teams with women's or youth/reserve teams.
+ const qualifiers=s=>(s.match(/\b(?:u\s?\d{2}|under\s?\d{2}|sub\s?\d{2}|women|femenino|femenina|femminile|reserves|reserve|ii|b)\b/g)||[]).join(' ');
+ if(qualifiers(a)!==qualifiers(b))return false;
+ const short=a.length<=b.length?a:b,long=short===a?b:a;
+ return short.length>=5&&(' '+long+' ').includes(' '+short+' ');
+}
+function sameClubFixture(a,b){
+ if(a.id===b.id)return true;
+ if(a.date!==b.date)return false;
+ if(a.providerMid&&b.providerMid)return String(a.providerMid)===String(b.providerMid);
+ if(Math.abs(clubKickoff(a)-clubKickoff(b))>10*60000)return false;
+ const x=clubFixtureTeams(a),y=clubFixtureTeams(b);
+ return x.length===2&&y.length===2&&clubTeamEqual(x[0],y[0])&&clubTeamEqual(x[1],y[1]);
+}
+function mergeClubFixture(a,b,now){
+ const rank=m=>{const d=liveSnapshot(m,now);return d?(d.status==='scheduled'?2:3):m.providerMid?1:0};
+ const preferred=rank(b)>=rank(a)?b:a,other=preferred===a?b:a;
+ const evidence=new Map([...(other.playerEvidence||[]),...(preferred.playerEvidence||[])].map(p=>[p.id,p]));
+ const names={...other.playerNames,...preferred.playerNames};
+ const ids=[...new Set([...preferred.players,...other.players])];
+ const people=new Set(),players=ids.filter(id=>{
+  const p=clubLive.matches?.[preferred.id]?.players?.find(p=>p.id===id);
+  const name=p?.name||names[id]?.name||player(id)?.name;
+  const key=name?(p?.op||names[id]?.op||(/^([A-Z]{3})\//.exec(id)?.[1])||'ARG')+':'+norm(name):'id:'+id;
+  if(people.has(key))return false;people.add(key);return true;
+ });
+ const label=a.label.length<=b.label.length&&clubFixtureTeams(a).length===2?a.label:preferred.label;
+ return {...other,...preferred,label,players,playerNames:names,playerEvidence:[...evidence.values()]};
+}
+function clubTrackedAgenda(op='ARG',now=Date.now()){
+ const rows=[];
+ for(const m of [...safeClubAgenda(reality.clubAgenda),...safeClubAgenda(clubLive.agenda)]){
+  const i=rows.findIndex(r=>sameClubFixture(r,m));
+  if(i===-1)rows.push(m);else rows[i]=mergeClubFixture(rows[i],m,now);
+ }
+ return safeClubAgenda(rows).map(m=>({...m,players:m.players.filter(id=>clubPlayerTeam(m,id)===op)})).filter(m=>m.players.length);
 }
 function clubLiveScope(){
  if(page==='rival')return planContext().op;
